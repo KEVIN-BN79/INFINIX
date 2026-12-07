@@ -46,7 +46,7 @@ formatters:
   settings:
     goimports:
       local-prefixes:
-        - github.com/KEVIN-BN79/infinix
+        - github.com/KEVIN-BN79/INFINIX/panel
   exclusions:
     paths:
       - frontend

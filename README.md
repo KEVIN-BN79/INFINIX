@@ -40,10 +40,21 @@ This repository holds the two parts of INFINIX:
 **Install (Linux server, as root):**
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/KEVIN-BN79/INFINIX/main/panel/install.sh)
+bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/install.sh)
 ```
 
-More: [`panel/README.md`](panel/README.md) · Build from source: [`panel/CONTRIBUTING.md`](panel/CONTRIBUTING.md)
+At the end the installer prints the panel address and login (also saved in `/etc/infinix/install-result.env`). Then manage the panel with the `infinix` command:
+
+| Command | What it does |
+|---|---|
+| `infinix` | management menu (port, login, SSL, firewall, BBR, …) |
+| `infinix start` / `stop` / `restart` / `status` | control the service |
+| `infinix settings` | show the panel URL, port and login user |
+| `infinix log` | panel logs |
+| `infinix update` | update to the latest release, data is kept |
+| `infinix uninstall` | remove the panel **and its database** |
+
+Full install guide, automatic install options and all commands: [`panel/README.md`](panel/README.md) · Build from source: [`panel/CONTRIBUTING.md`](panel/CONTRIBUTING.md)
 
 <p align="center">
   <img src="screenshots/panel/panel-dark-inbounds.png" width="49%" alt="Inbounds">
@@ -63,7 +74,20 @@ More: [`panel/README.md`](panel/README.md) · Build from source: [`panel/CONTRIB
 
 The client does not include servers: use your own servers (for example from INFINIX Panel) or a subscription from your provider.
 
-**Download:** [Releases page](https://github.com/KEVIN-BN79/INFINIX/releases) — Windows 10/11 installer and Android 11+ APKs.
+**Download (version 1.0.0):**
+
+| Platform | File |
+|---|---|
+| Windows 10 / 11 (64 and 32-bit) | [InfinixClient-Setup-1.0.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-Setup-1.0.0.exe) |
+| Android 11+ — most phones | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
+| Android 11+ — older 32-bit phones | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
+| Android 11+ — emulators, Chromebooks | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
+
+Checksums: [SHA256SUMS.txt](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · All files: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.0.0)
+
+- **Windows:** run the installer. It is not code-signed yet: on "Windows protected your PC" choose *More info → Run anyway*.
+- **Android:** open the APK and allow "install unknown apps" for your browser or file manager. Accept the connection request the first time you connect.
+
 Build from source: [`client/docs/BUILD.md`](client/docs/BUILD.md)
 
 <p align="center">
@@ -110,10 +134,23 @@ The client bundles third-party cores (Xray-core, sing-box, OpenVPN, WireGuard) u
 </div>
 
 ```bash
-bash <(curl -Ls https://raw.githubusercontent.com/KEVIN-BN79/INFINIX/main/panel/install.sh)
+bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/install.sh)
 ```
 
 <div dir="rtl">
+
+در پایان نصب، آدرس پنل و اطلاعات ورود نمایش داده می‌شود (در `/etc/infinix/install-result.env` هم ذخیره می‌شود). بعد از آن پنل را با دستور `infinix` مدیریت کنید:
+
+| دستور | کار |
+|---|---|
+| `infinix` | منوی مدیریت (پورت، رمز، SSL، فایروال، BBR و …) |
+| `infinix start` / `stop` / `restart` / `status` | کنترل سرویس |
+| `infinix settings` | نمایش آدرس پنل، پورت و نام کاربری |
+| `infinix log` | لاگ‌های پنل |
+| `infinix update` | آپدیت به آخرین نسخه، اطلاعات حفظ می‌شود |
+| `infinix uninstall` | حذف پنل **همراه دیتابیس** |
+
+راهنمای کامل نصب، نصب خودکار و همه دستورها: [`panel/README.md`](panel/README.md)
 
 <p align="center">
   <img src="screenshots/panel/panel-dark-nodes.png" width="49%" alt="نودها">
@@ -131,7 +168,19 @@ bash <(curl -Ls https://raw.githubusercontent.com/KEVIN-BN79/INFINIX/main/panel/
 
 کلاینت سرور ندارد: از سرورهای خودتان (مثلاً ساخته‌شده با پنل اینفینیکس) یا سابسکریپشن ارائه‌دهنده‌تان استفاده کنید.
 
-**دانلود:** صفحه [Releases](https://github.com/KEVIN-BN79/INFINIX/releases) — نصب‌کننده ویندوز ۱۰ و ۱۱ و APK اندروید ۱۱ به بالا.
+**دانلود (نسخه 1.0.0):**
+
+| سیستم | فایل |
+|---|---|
+| ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | [InfinixClient-Setup-1.0.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-Setup-1.0.0.exe) |
+| اندروید ۱۱ به بالا — بیشتر گوشی‌ها | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
+| اندروید — گوشی‌های قدیمی ۳۲ بیتی | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
+| اندروید — شبیه‌ساز و کروم‌بوک | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
+
+هش فایل‌ها: [SHA256SUMS.txt](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · همه فایل‌ها: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.0.0)
+
+- **ویندوز:** فایل نصب را اجرا کنید. هنوز امضای دیجیتال ندارد؛ اگر پیام «Windows protected your PC» آمد، *More info* و بعد *Run anyway* را بزنید.
+- **اندروید:** فایل APK را باز کنید و اجازه «نصب برنامه‌های ناشناس» را به مرورگر یا فایل‌منیجر بدهید. بار اول اتصال، درخواست اتصال اندروید را تأیید کنید.
 
 <p align="center">
   <img src="screenshots/client/dark-dashboard-connected-fa.png" width="64%" alt="کلاینت ویندوز">

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the Linux release into ./release (served by prinfinix.online under /dl/).
+# Builds the Linux release into ./release (published as assets of the GitHub release "panel").
 # Mirrors .github/workflows/release.yml, run inside Docker:
 #   bash scripts/build-release.sh            # amd64 + arm64
 #   ARCHES="amd64" bash scripts/build-release.sh

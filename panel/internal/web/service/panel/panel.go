@@ -41,7 +41,7 @@ type PanelUpdateInfo struct {
 }
 
 const (
-	panelUpdaterURL      = "https://prinfinix.online/dl/update.sh"
+	panelUpdaterURL      = "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/update.sh"
 	maxPanelUpdaterBytes = 2 << 20
 	maxPanelReleaseBytes = 2 << 20
 	// devReleaseTag is the fixed-tag rolling pre-release the CI force-moves to the
@@ -437,9 +437,9 @@ func fetchLatestPanelVersion() (string, error) {
 // fetchPanelRelease fetches a release from GitHub. An empty tag resolves the
 // latest stable release; a non-empty tag (e.g. dev-latest) resolves that tag.
 func fetchPanelRelease(tag string) (*service.Release, error) {
-	url := "https://prinfinix.online/dl/latest.json"
+	url := "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/latest.json"
 	if tag != "" {
-		url = "https://api.github.com/repos/KEVIN-BN79/infinix/releases/tags/" + tag
+		url = "https://api.github.com/repos/KEVIN-BN79/INFINIX/releases/tags/" + tag
 	}
 	client := (&service.SettingService{}).NewProxiedHTTPClient(10 * time.Second)
 	req, reqErr := http.NewRequestWithContext(context.Background(), http.MethodGet, url, nil)

@@ -129,7 +129,7 @@ before_show_menu() {
 }
 
 install() {
-    bash <(curl -Ls https://prinfinix.online/panel/install.sh)
+    bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/install.sh)
     if [[ $? == 0 ]]; then
         if [[ $# == 0 ]]; then
             start
@@ -148,7 +148,7 @@ update() {
         fi
         return 0
     fi
-    bash <(curl -Ls https://prinfinix.online/dl/update.sh)
+    bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/update.sh)
     if [[ $? == 0 ]]; then
         LOGI "Update is complete, Panel has automatically restarted "
         before_show_menu
@@ -156,7 +156,7 @@ update() {
 }
 
 update_dev() {
-    # prinfinix.online hosts only the latest stable release.
+    # The rolling GitHub release "panel" holds only the latest stable release.
     LOGI "Only the latest stable release is published; running a normal update instead."
     update
 }
@@ -199,7 +199,7 @@ replace_xui_script() {
 # The menu must match the installed panel, so update it from that release's
 # tag; fall back to main only when no script is published for the version.
 installed_script_url() {
-    echo "https://prinfinix.online/dl/infinix.sh"
+    echo "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix.sh"
 }
 
 update_menu() {
@@ -224,7 +224,7 @@ update_menu() {
 }
 
 legacy_version() {
-    # prinfinix.online hosts only the latest stable release.
+    # The rolling GitHub release "panel" holds only the latest stable release.
     LOGI "Only the latest stable release is published; running a normal update instead."
     update
 }
@@ -294,7 +294,7 @@ uninstall() {
     echo ""
     echo -e "Uninstalled Successfully.\n"
     echo "If you need to install this panel again, you can use below command:"
-    echo -e "${green}bash <(curl -Ls https://prinfinix.online/panel/install.sh)${plain}"
+    echo -e "${green}bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/install.sh)${plain}"
     echo ""
     # Trap the SIGTERM signal
     trap delete_script SIGTERM

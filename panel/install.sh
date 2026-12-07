@@ -1697,7 +1697,7 @@ _install_xui_service_unit() {
 # 60 req/h-per-IP limit that trips shared CI/CGNAT addresses (the install then
 # fails with "Failed to fetch infinix version"), and falls back to the API.
 resolve_latest_tag() {
-    curl -Ls --retry 5 --retry-delay 3 --connect-timeout 15 --max-time 60 "https://prinfinix.online/dl/latest.json" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/'
+    curl -Ls --retry 5 --retry-delay 3 --connect-timeout 15 --max-time 60 "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/latest.json" | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/'
 }
 
 # Releases publish <asset>.sha256 next to each archive. A mismatch or a failed
@@ -1736,7 +1736,7 @@ require_repo_files() {
     shift
     [[ "${ref}" == "main" ]] && return 0
     for name in "$@"; do
-        status=$(curl -sIL --retry 3 --connect-timeout 15 -o /dev/null -w '%{http_code}' "https://prinfinix.online/dl/${name}")
+        status=$(curl -sIL --retry 3 --connect-timeout 15 -o /dev/null -w '%{http_code}' "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/${name}")
         if [[ "${status}" != "200" ]]; then
             echo -e "${red}${name} is not available for ${ref} (HTTP ${status})${plain}"
             echo -e "${red}Install a release that ships it, or 'dev' for the rolling build. Your existing installation has not been touched.${plain}"
@@ -1761,7 +1761,7 @@ install_x-ui() {
             exit 1
         fi
         echo -e "Got infinix latest version: ${tag_version}, beginning the installation..."
-        curl -fLR --retry 5 --retry-delay 3 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o ${xui_folder}-linux-$(arch).tar.gz https://prinfinix.online/dl/infinix-linux-$(arch).tar.gz
+        curl -fLR --retry 5 --retry-delay 3 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o ${xui_folder}-linux-$(arch).tar.gz https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix-linux-$(arch).tar.gz
         if [[ $? -ne 0 ]]; then
             echo -e "${red}Downloading infinix failed, please be sure that your server can access GitHub ${plain}"
             exit 1
@@ -1771,7 +1771,7 @@ install_x-ui() {
             echo -e "${red}Downloaded infinix release archive is empty${plain}"
             exit 1
         fi
-        verify_release_checksum "https://prinfinix.online/dl/infinix-linux-$(arch).tar.gz" "${xui_folder}-linux-$(arch).tar.gz"
+        verify_release_checksum "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix-linux-$(arch).tar.gz" "${xui_folder}-linux-$(arch).tar.gz"
     else
         tag_version=$1
         # The rolling dev channel ships under a fixed, non-semver tag that is
@@ -1790,7 +1790,7 @@ install_x-ui() {
             fi
         fi
 
-        url="https://prinfinix.online/dl/infinix-linux-$(arch).tar.gz"
+        url="https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix-linux-$(arch).tar.gz"
         echo -e "Beginning to install infinix ${tag_version}"
         curl -fLR --retry 5 --retry-delay 3 --connect-timeout 15 --speed-limit 1 --speed-time 300 -o ${xui_folder}-linux-$(arch).tar.gz ${url}
         if [[ $? -ne 0 ]]; then
@@ -1817,7 +1817,7 @@ install_x-ui() {
     require_repo_files "${script_ref}" "${required_files[@]}"
     local xui_script_temp="/usr/bin/infinix-temp.$$"
     rm -f "${xui_script_temp}"
-    curl -fLRo "${xui_script_temp}" "https://prinfinix.online/dl/infinix.sh"
+    curl -fLRo "${xui_script_temp}" "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix.sh"
     if [[ $? -ne 0 ]]; then
         rm -f "${xui_script_temp}"
         echo -e "${red}Failed to download infinix.sh${plain}"
@@ -1973,7 +1973,7 @@ install_x-ui() {
     if [[ $release == "alpine" ]]; then
         xui_rc_temp="/etc/init.d/infinix.tmp.$$"
         rm -f "${xui_rc_temp}"
-        curl -fLRo "${xui_rc_temp}" "https://prinfinix.online/dl/infinix.rc"
+        curl -fLRo "${xui_rc_temp}" "https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix.rc"
         if [[ $? -ne 0 ]]; then
             rm -f "${xui_rc_temp}"
             echo -e "${red}Failed to download infinix.rc${plain}"
@@ -2038,13 +2038,13 @@ install_x-ui() {
             echo -e "${yellow}Service files not found in tar.gz, downloading from GitHub...${plain}"
             case "${release}" in
                 ubuntu | debian | armbian)
-                    service_unit_url="https://prinfinix.online/dl/infinix.service.debian"
+                    service_unit_url="https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix.service.debian"
                     ;;
                 arch | manjaro | parch)
-                    service_unit_url="https://prinfinix.online/dl/infinix.service.arch"
+                    service_unit_url="https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix.service.arch"
                     ;;
                 *)
-                    service_unit_url="https://prinfinix.online/dl/infinix.service.rhel"
+                    service_unit_url="https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/infinix.service.rhel"
                     ;;
             esac
 
