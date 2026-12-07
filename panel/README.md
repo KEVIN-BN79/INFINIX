@@ -4,6 +4,27 @@
 
 [English](#english) · [فارسی](#فارسی)
 
+## Screenshots · تصاویر
+
+| Dashboard · داشبورد | Inbounds · اینباندها |
+|---|---|
+| <img src="../screenshots/panel/panel-dark-dashboard.png" alt="Dashboard"> | <img src="../screenshots/panel/panel-dark-inbounds.png" alt="Inbounds"> |
+| **Clients · کاربران** | **Nodes · نودها** |
+| <img src="../screenshots/panel/panel-dark-clients.png" alt="Clients"> | <img src="../screenshots/panel/panel-dark-nodes.png" alt="Nodes"> |
+| **Routing · مسیریابی** | **Settings · تنظیمات** |
+| <img src="../screenshots/panel/panel-dark-routing.png" alt="Routing"> | <img src="../screenshots/panel/panel-dark-settings.png" alt="Settings"> |
+
+<details>
+<summary>Light theme · تم روشن</summary>
+
+| | |
+|---|---|
+| <img src="../screenshots/panel/panel-light-dashboard.png" alt="Dashboard light"> | <img src="../screenshots/panel/panel-light-inbounds.png" alt="Inbounds light"> |
+| <img src="../screenshots/panel/panel-light-clients.png" alt="Clients light"> | <img src="../screenshots/panel/panel-light-nodes.png" alt="Nodes light"> |
+| <img src="../screenshots/panel/panel-light-routing.png" alt="Routing light"> | <img src="../screenshots/panel/panel-light-settings.png" alt="Settings light"> |
+
+</details>
+
 ## English
 
 Web panel for running and managing Xray-core servers: inbounds, clients, traffic quotas, expiry dates, subscriptions, multi-node, routing, Telegram bot and REST API.
