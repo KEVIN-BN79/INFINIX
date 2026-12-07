@@ -36,7 +36,7 @@ android {
         targetSdk = 36
         // Public version restarts at 1.0.0 (same line as Windows 1.0.0). versionCode must only ever go UP
         // (40003 was 4.0.3): a lower code can't be installed over an existing install and Google Play rejects it.
-        versionCode = 40004
+        versionCode = 40005
         versionName = "1.0.0"
 
         ndk {

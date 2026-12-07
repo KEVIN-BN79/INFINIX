@@ -1200,6 +1200,8 @@ function activateTab(tab, focus) {
   document.querySelectorAll('.tab-pane').forEach((pane) => {
     pane.classList.toggle('active', pane.id === targetId);
   });
+  // A shown pane restarts its CSS animations; a still-settled (paused) root would freeze them on frame 0.
+  settleMotionLater(connectionPhase);
   const mainEl = document.querySelector('.main-content');
   if (mainEl) mainEl.scrollTop = 0;
   if (focus) tab.focus();
