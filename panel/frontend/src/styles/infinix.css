@@ -11,7 +11,7 @@
 :root {
   --ix-font: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter',
     Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --ix-accent: #2f74ff;
+  --ix-accent: #0e8a7e;
   --ix-line: #e7e9ee;
   --ix-surface: #ffffff;
   --ix-hover: rgba(15, 23, 42, 0.04);
@@ -19,7 +19,7 @@
 }
 body.dark {
   --ix-line: rgba(255, 255, 255, 0.07);
-  --ix-surface: #15181e;
+  --ix-surface: #131a19;
   --ix-hover: rgba(255, 255, 255, 0.04);
 }
 html[data-theme='ultra-dark'] body.dark {

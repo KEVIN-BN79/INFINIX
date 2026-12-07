@@ -2,10 +2,10 @@
   --bg-page: #f3f4f6;
   --bg-card: #ffffff;
   --bg-card-solid: #ffffff;
-  --bg-aside: #0c0e12;
+  --bg-aside: #0b0f0f;
   --color-text: rgba(0, 0, 0, 0.88);
   --color-text-subtle: rgba(0, 0, 0, 0.55);
-  --color-accent: #1259d6;
+  --color-accent: #0a6e64;
   --color-border: #e7e9ee;
 
   position: relative;
@@ -14,13 +14,13 @@
 }
 
 .login-app.is-dark {
-  --bg-page: #0c0e12;
-  --bg-card: #15181e;
-  --bg-card-solid: #15181e;
-  --bg-aside: #101318;
+  --bg-page: #0b0f0f;
+  --bg-card: #131a19;
+  --bg-card-solid: #131a19;
+  --bg-aside: #0e1413;
   --color-text: rgba(255, 255, 255, 0.92);
   --color-text-subtle: rgba(255, 255, 255, 0.55);
-  --color-accent: #4d8dff;
+  --color-accent: #19a897;
   --color-border: rgba(255, 255, 255, 0.07);
 }
 
@@ -39,71 +39,11 @@
   min-height: 100vh;
 }
 
-.login-aside {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 40px;
-  margin: 12px;
-  margin-inline-end: 0;
-  border-radius: 20px;
-  background-color: var(--bg-aside);
-  background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
-  background-size: 40px 40px;
-  color: #fff;
-  overflow: hidden;
-}
-
-.aside-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 20px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-
-.aside-brand img {
-  border-radius: 10px;
-}
-
-.aside-diagram {
-  width: min(100%, 520px);
-  margin: auto;
-}
-
-.aside-diagram .lane {
-  stroke: rgba(255, 255, 255, 0.16);
-  stroke-width: 1.5;
-}
-
-.aside-diagram .node {
-  fill: #15181e;
-  stroke: rgba(255, 255, 255, 0.18);
-}
-
-.aside-diagram .hub {
-  fill: #2f74ff;
-}
-
-.aside-diagram .pulse {
-  fill: #8ab4ff;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aside-diagram .pulse {
-    display: none;
-  }
-}
-
 @media (max-width: 900px) {
   .login-content {
     grid-template-columns: minmax(0, 1fr);
   }
-  .login-aside {
+  .brand-aside {
     display: none;
   }
 }

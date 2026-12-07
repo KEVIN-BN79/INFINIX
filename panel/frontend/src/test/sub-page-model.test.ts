@@ -79,7 +79,7 @@ describe('detectPlatform', () => {
     ],
     [
       'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/128.0 Safari/537.36',
-      'android',
+      'windows',
     ],
     ['Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/128.0 Safari/537.36', 'android'],
   ])('%s -> %s', (ua, want) => {
@@ -92,12 +92,16 @@ describe('buildSubApps', () => {
   const encSub = encodeURIComponent(subUrl);
   const sub = { subUrl, sId: 'abc', subTitle: 'Nova Net' };
 
-  it('offers Android and iOS app lists only', () => {
-    expect(Object.keys(buildSubApps(sub))).toEqual(['android', 'ios']);
+  it('offers Android, iOS and Windows app lists', () => {
+    expect(Object.keys(buildSubApps(sub))).toEqual(['android', 'ios', 'windows']);
   });
 
   it('gives every Android app a one-tap import link', () => {
     expect(buildSubApps(sub).android).toEqual([
+      {
+        name: 'INFINIX Client',
+        url: 'https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk',
+      },
       { name: 'V2Box', url: `v2box://install-sub?url=${encSub}&name=abc` },
       { name: 'V2RayNG', url: `v2rayng://install-config?url=${encSub}` },
       { name: 'Sing-box', url: `sing-box://import-remote-profile?url=${encSub}#Nova%20Net` },
@@ -120,7 +124,7 @@ describe('buildSubApps', () => {
   });
 
   it('names the sing-box profile after the subscription id when there is no title', () => {
-    expect(buildSubApps({ ...sub, subTitle: '' }).android[2].url).toBe(
+    expect(buildSubApps({ ...sub, subTitle: '' }).android[3].url).toBe(
       `sing-box://import-remote-profile?url=${encSub}#abc`,
     );
   });

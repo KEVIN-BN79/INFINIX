@@ -2173,7 +2173,7 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. They download their profile from their subscription page; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
     },
     "xray": {
       "save": "Uložiť",
@@ -2716,6 +2716,15 @@
       "visit": "Navštíviť",
       "yourBrand": "Miesto pre vašu značku",
       "yourBrandText": "Predstavte svoju spoločnosť tisícom správcov serverov, ktorí denne otvárajú Infinix."
+    },
+    "openvpn": {
+      "stopped": "Stopped",
+      "running": "Running",
+      "notInstalled": "openvpn is not installed",
+      "unsupported": "Linux only",
+      "refresh": "Refresh",
+      "log": "OpenVPN log",
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
     }
   },
   "tgbot": {

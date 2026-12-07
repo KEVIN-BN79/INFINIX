@@ -2052,7 +2052,7 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. They download their profile from their subscription page; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
     },
     "xray": {
       "importRules": "ルールをインポート",
@@ -2716,6 +2716,15 @@
       "visit": "訪問",
       "yourBrand": "ここにあなたのブランドを",
       "yourBrandText": "毎日 Infinix を開く何千人ものサーバー管理者に御社をアピールできます。"
+    },
+    "openvpn": {
+      "stopped": "Stopped",
+      "running": "Running",
+      "notInstalled": "openvpn is not installed",
+      "unsupported": "Linux only",
+      "refresh": "Refresh",
+      "log": "OpenVPN log",
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
     }
   },
   "tgbot": {

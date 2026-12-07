@@ -24,6 +24,8 @@ interface SubPageData {
   datepicker?: 'gregorian' | 'jalalian';
   announce?: string;
   openvpnUrl?: string;
+  openvpnUsername?: string;
+  openvpnPassword?: string;
   downloadByte?: string | number;
   uploadByte?: string | number;
   usedByte?: string | number;

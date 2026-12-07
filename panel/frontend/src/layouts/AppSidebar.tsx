@@ -215,11 +215,6 @@ export default function AppSidebar() {
         icon: <CloudServerOutlined aria-hidden />,
         label: t('pages.settings.subSettings'),
       },
-      {
-        key: '/settings#openvpn',
-        icon: <SafetyCertificateOutlined aria-hidden />,
-        label: t('pages.settings.openvpnSettings'),
-      },
     ];
     if (showSubFormats) {
       children.push({
@@ -262,15 +257,24 @@ export default function AppSidebar() {
 
   const settingsActive = pathname === '/settings';
   const xrayActive = pathname === '/xray';
+  const inboundsActive = pathname === '/inbounds';
   const selectedKey = settingsActive
     ? `/settings${hash || '#general'}`
-    : xrayActive
+    : inboundsActive
+      ? `/inbounds${hash === '#openvpn' ? '#openvpn' : '#list'}`
+      : xrayActive
       ? `/xray${hash || '#basic'}`
       : pathname === ''
         ? '/'
         : pathname;
 
-  const openSubmenu = settingsActive ? '/settings' : xrayActive ? '/xray' : null;
+  const openSubmenu = settingsActive
+    ? '/settings'
+    : xrayActive
+      ? '/xray'
+      : inboundsActive
+        ? '/inbounds'
+        : null;
   const [openKeys, setOpenKeys] = useState<string[]>(() => (openSubmenu ? [openSubmenu] : []));
   if (openSubmenu && !openKeys.includes(openSubmenu)) {
     setOpenKeys([...openKeys, openSubmenu]);
@@ -286,6 +290,21 @@ export default function AppSidebar() {
             icon: <Icon aria-hidden />,
             label: tab.title,
             children: settingsChildren,
+          };
+        }
+        if (tab.key === '/inbounds') {
+          return {
+            key: tab.key,
+            icon: <Icon aria-hidden />,
+            label: tab.title,
+            children: [
+              { key: '/inbounds#list', icon: <Icon aria-hidden />, label: tab.title },
+              {
+                key: '/inbounds#openvpn',
+                icon: <SafetyCertificateOutlined aria-hidden />,
+                label: 'OpenVPN',
+              },
+            ],
           };
         }
         if (tab.key === '/xray') {

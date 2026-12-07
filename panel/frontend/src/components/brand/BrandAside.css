@@ -1,0 +1,60 @@
+.brand-aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 40px;
+  margin: 12px;
+  margin-inline-end: 0;
+  border-radius: 20px;
+  background-color: var(--bg-aside, #0b1010);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  color: #fff;
+  overflow: hidden;
+}
+
+.aside-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.aside-brand img {
+  border-radius: 10px;
+}
+
+.aside-diagram {
+  width: min(100%, 520px);
+  margin: auto;
+}
+
+.aside-diagram .lane {
+  stroke: rgba(255, 255, 255, 0.16);
+  stroke-width: 1.5;
+}
+
+.aside-diagram .node {
+  fill: #131a19;
+  stroke: rgba(255, 255, 255, 0.18);
+}
+
+.aside-diagram .hub {
+  fill: #0e8a7e;
+}
+
+.aside-diagram .pulse {
+  fill: #7fd8cb;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aside-diagram .pulse {
+    display: none;
+  }
+}
+

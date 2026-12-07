@@ -12,7 +12,9 @@ type OpenVPNJob struct {
 }
 
 func NewOpenVPNJob() *OpenVPNJob {
-	return new(OpenVPNJob)
+	j := new(OpenVPNJob)
+	openvpn.GetManager().OnDevice = j.openvpnService.RememberDevice
+	return j
 }
 
 func (j *OpenVPNJob) Run() {

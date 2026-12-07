@@ -86,6 +86,36 @@ func (a *SettingController) initRouter(g *gin.RouterGroup) {
 	g.POST("/tgBotCapabilities", a.tgBotCapabilities)
 	g.POST("/testDiscord", a.testDiscord)
 	g.POST("/testWechat", a.testWechat)
+	g.POST("/openvpnStatus", a.openvpnStatus)
+	g.GET("/openvpnClient", a.openvpnClient)
+	g.POST("/openvpnClientSet", a.openvpnClientSet)
+}
+
+// openvpnStatus reports whether the OpenVPN server runs, and its recent log.
+func (a *SettingController) openvpnStatus(c *gin.Context) {
+	jsonObj(c, (&service.OpenVPNService{}).Status(), nil)
+}
+
+// openvpnClient returns a client's OpenVPN login and .ovpn profile.
+func (a *SettingController) openvpnClient(c *gin.Context) {
+	email := strings.TrimSpace(c.Query("email"))
+	host := c.Request.Host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	info, err := (&service.OpenVPNService{}).ClientInfo(email, strings.Trim(host, "[]"))
+	jsonObj(c, info, err)
+}
+
+// openvpnClientSet turns OpenVPN on or off for one client email.
+func (a *SettingController) openvpnClientSet(c *gin.Context) {
+	email := strings.TrimSpace(c.PostForm("email"))
+	if email == "" {
+		pureJsonMsg(c, http.StatusOK, false, "email is required")
+		return
+	}
+	err := (&service.OpenVPNService{}).SetClient(email, c.PostForm("enabled") == "true")
+	jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifySettings"), err)
 }
 
 func (a *SettingController) validateRegex(c *gin.Context) {

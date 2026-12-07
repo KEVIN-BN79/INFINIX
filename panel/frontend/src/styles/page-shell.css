@@ -22,8 +22,8 @@
 .groups-page.is-dark,
 .api-docs-page.is-dark,
 .sponsors-page.is-dark {
-  --bg-page: #0c0e12;
-  --bg-card: #15181e;
+  --bg-page: #0b0f0f;
+  --bg-card: #131a19;
 }
 
 .index-page.is-dark.is-ultra,
@@ -200,8 +200,8 @@ body.dark .ant-dropdown-menu-item-divider {
 }
 
 .hosts-page.is-dark {
-  --bg-page: #0c0e12;
-  --bg-card: #15181e;
+  --bg-page: #0b0f0f;
+  --bg-card: #131a19;
 }
 
 .hosts-page.is-dark.is-ultra {

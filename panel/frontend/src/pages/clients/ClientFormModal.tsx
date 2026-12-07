@@ -257,6 +257,26 @@ export default function ClientFormModal({
   const minWireguardDeviceLimit = Math.max(1, (client?.wireguardDevices?.length ?? 0) + 1);
 
   const methods = useForm<Values>({ defaultValues: EMPTY });
+  // OpenVPN access is kept in the OpenVPN client list, not on the client record.
+  const [ovpn, setOvpn] = useState({ server: false, on: false, initial: false });
+  const ovpnEmail = isEdit ? client?.email || '' : '';
+  useEffect(() => {
+    if (!open) return;
+    let cancelled = false;
+    (async () => {
+      const msg = (await HttpUtil.get(
+        `/panel/api/setting/openvpnClient?email=${encodeURIComponent(ovpnEmail)}`,
+        undefined,
+        { silent: true },
+      )) as { success?: boolean; obj?: { serverEnabled?: boolean; enabled?: boolean } };
+      if (cancelled || !msg?.success) return;
+      const on = !!msg.obj?.enabled;
+      setOvpn({ server: !!msg.obj?.serverEnabled, on, initial: on });
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, ovpnEmail]);
   const inboundIds = useWatch({ control: methods.control, name: 'inboundIds' });
   const delayedStart = useWatch({ control: methods.control, name: 'delayedStart' });
   const delayedDays = useWatch({ control: methods.control, name: 'delayedDays' });
@@ -876,6 +896,12 @@ export default function ClientFormModal({
           { isEdit: false, email: clientPayload.email as string, externalLinks },
         );
       }
+      if (msg?.success && ovpn.server && ovpn.on !== ovpn.initial) {
+        await HttpUtil.post('/panel/api/setting/openvpnClientSet', {
+          email: clientPayload.email as string,
+          enabled: String(ovpn.on),
+        });
+      }
       if (msg?.success) close();
     } finally {
       setSubmitting(false);
@@ -951,6 +977,15 @@ export default function ClientFormModal({
                   label: t('pages.clients.tabBasics'),
                   children: (
                     <>
+                      {ovpn.server && (
+                        <Form.Item label="OpenVPN" htmlFor={`${uid}-openvpn`}>
+                          <Switch
+                            id={`${uid}-openvpn`}
+                            checked={ovpn.on}
+                            onChange={(on) => setOvpn((prev) => ({ ...prev, on }))}
+                          />
+                        </Form.Item>
+                      )}
                       <Row gutter={16}>
                         <Col xs={24} md={12}>
                           <Form.Item

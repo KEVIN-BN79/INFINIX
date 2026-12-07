@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Alert, Button, Collapse, Empty, Modal, Segmented, Spin, Tag, Typography } from 'antd';
-import { LockOutlined } from '@ant-design/icons';
+import { DownloadOutlined, LockOutlined } from '@ant-design/icons';
 import { HttpUtil } from '@/utils';
 import type { HappLinkResult } from '@/generated/types';
 import { HappLinkResultSchema } from '@/generated/zod';
@@ -46,6 +46,15 @@ interface ClientQrModalProps {
 }
 
 const NO_HOSTS: HostRecord[] = [];
+
+interface OpenVPNInfo {
+  enabled: boolean;
+  active: boolean;
+  username: string;
+  password: string;
+  profile: string;
+  fileName: string;
+}
 
 interface ApiMsg<T = unknown> {
   success?: boolean;
@@ -420,6 +429,23 @@ function ClientQrModalContent({
 
   const [activeKey, setActiveKey] = useState<string[]>([]);
 
+  const [ovpnInfo, setOvpnInfo] = useState<OpenVPNInfo | null>(null);
+  useEffect(() => {
+    if (!open || !client?.email) return;
+    let cancelled = false;
+    (async () => {
+      const msg = (await HttpUtil.get(
+        `/panel/api/setting/openvpnClient?email=${encodeURIComponent(client.email)}`,
+        undefined,
+        { silent: true },
+      )) as ApiMsg<OpenVPNInfo> | undefined;
+      if (!cancelled) setOvpnInfo(msg?.success && msg.obj?.enabled ? msg.obj : null);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, client?.email]);
+
   const items = useMemo(() => {
     const out: { key: string; label: React.ReactNode; children: React.ReactNode }[] = [];
     if (subLink) {
@@ -536,8 +562,43 @@ function ClientQrModalContent({
         ),
       });
     });
+    if (ovpnInfo) {
+      const download = () => {
+        const url = URL.createObjectURL(
+          new Blob([ovpnInfo.profile], { type: 'application/x-openvpn-profile' }),
+        );
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = ovpnInfo.fileName || 'client.ovpn';
+        a.click();
+        URL.revokeObjectURL(url);
+      };
+      out.push({
+        key: 'openvpn',
+        label: (
+          <Tag color="green" style={{ margin: 0 }}>
+            OpenVPN
+          </Tag>
+        ),
+        children: (
+          <div style={{ display: 'grid', gap: 8, justifyItems: 'start' }}>
+            {!ovpnInfo.active && <Alert type="warning" showIcon title={t('pages.openvpn.inactive')} />}
+            <Typography.Text>
+              {t('username')}: <Typography.Text code copyable>{ovpnInfo.username}</Typography.Text>
+            </Typography.Text>
+            <Typography.Text>
+              {t('password')}: <Typography.Text code copyable>{ovpnInfo.password}</Typography.Text>
+            </Typography.Text>
+            <Button type="primary" icon={<DownloadOutlined aria-hidden />} onClick={download}>
+              {t('subscription.openvpnDownload')}
+            </Button>
+          </div>
+        ),
+      });
+    }
     return out;
   }, [
+    ovpnInfo,
     subLink,
     subJsonLink,
     variant,
@@ -579,12 +640,12 @@ function ClientQrModalContent({
             {t('pages.clients.noSubId')}
           </div>
         )}
-        {client?.subId && !hasAnything && !loading && (
+        {client?.subId && !hasAnything && !ovpnInfo && !loading && (
           <div style={{ padding: 24, textAlign: 'center', opacity: 0.6 }}>
             {t('pages.clients.noLinks')}
           </div>
         )}
-        {hasAnything && (
+        {(hasAnything || ovpnInfo) && (
           <Collapse
             activeKey={activeKey}
             onChange={(keys) =>

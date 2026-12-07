@@ -142,7 +142,7 @@ export default function NodeHistoryPanel({ node, bucket = 30 }: NodeHistoryPanel
           data={netUpPoints}
           labels={netUpLabels}
           height={120}
-          stroke="#2f74ff"
+          stroke="#0e8a7e"
           showGrid
           showAxes
           tickCountX={4}

@@ -21,6 +21,7 @@ import SubHeader from './SubHeader';
 import SubHero from './SubHero';
 import SubLinksTab from './SubLinksTab';
 import { buildSubApps, daysUntil, detectPlatform, resolveSubStatus } from './subPageModel';
+import BrandAside from '@/components/brand/BrandAside';
 import './SubPage.css';
 
 const subData = window.__SUB_PAGE_DATA__ || {};
@@ -35,6 +36,8 @@ const subSupportUrl = subData.subSupportUrl || '';
 const updateHours = Number(subData.subUpdates || 0);
 const announce = subData.announce || '';
 const openvpnUrl = subData.openvpnUrl || '';
+const openvpnUsername = subData.openvpnUsername || '';
+const openvpnPassword = subData.openvpnPassword || '';
 const links: string[] = Array.isArray(subData.links) ? subData.links : [];
 const linkEmails: string[] = Array.isArray(subData.emails) ? subData.emails : [];
 const linkRemarks: string[] = Array.isArray(subData.linkRemarks) ? subData.linkRemarks : [];
@@ -138,6 +141,12 @@ export default function SubPage() {
         children: (
           <div style={{ display: 'grid', gap: 12, justifyItems: 'start', padding: '8px 0' }}>
             <Typography.Text type="secondary">{t('subscription.openvpnHint')}</Typography.Text>
+            <Typography.Text>
+              {t('username')}: <Typography.Text code copyable>{openvpnUsername}</Typography.Text>
+            </Typography.Text>
+            <Typography.Text>
+              {t('password')}: <Typography.Text code copyable>{openvpnPassword}</Typography.Text>
+            </Typography.Text>
             <Button type="primary" icon={<CloudDownloadOutlined aria-hidden />} href={openvpnUrl} download>
               {t('subscription.openvpnDownload')}
             </Button>
@@ -157,6 +166,8 @@ export default function SubPage() {
     <ConfigProvider theme={antdThemeConfig} direction={direction}>
       {messageContextHolder}
       <Layout className={pageClass} dir={direction}>
+        <div className="sub-split">
+        <BrandAside basePath={window.X_UI_BASE_PATH || '/'} className="sub-aside" />
         <Layout.Content className="sub-content">
           <Card className="sub-card">
             <SubHeader
@@ -187,6 +198,7 @@ export default function SubPage() {
             )}
           </Card>
         </Layout.Content>
+        </div>
       </Layout>
     </ConfigProvider>
   );

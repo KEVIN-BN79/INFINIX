@@ -1,5 +1,6 @@
 import happ from './app-icons/happ.svg';
 import incy from './app-icons/incy.webp';
+import infinix from './app-icons/infinix.png';
 import shadowrocket from './app-icons/shadowrocket.webp';
 import singBox from './app-icons/sing-box.svg';
 import streisand from './app-icons/streisand.webp';
@@ -9,6 +10,7 @@ import v2raytun from './app-icons/v2raytun.svg';
 
 // Tinted entries are Arcticons line art drawn in the theme colour; the rest are full-colour app icons.
 export const APP_ICONS: Record<string, { src: string; tinted: boolean }> = {
+  'INFINIX Client': { src: infinix, tinted: false },
   V2Box: { src: v2box, tinted: false },
   V2RayNG: { src: v2rayng, tinted: true },
   'Sing-box': { src: singBox, tinted: true },

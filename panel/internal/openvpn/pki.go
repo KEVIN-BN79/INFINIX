@@ -8,7 +8,6 @@ import (
 	"crypto/ecdsa"
 	"crypto/elliptic"
 	"crypto/rand"
-	"crypto/sha256"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/hex"
@@ -27,13 +26,6 @@ import (
 // Dir is where the server keeps its PKI, config and client-config-dir.
 func Dir() string {
 	return filepath.Join(config.GetDBFolderPath(), "openvpn")
-}
-
-// CommonName maps a client email to the certificate CN (and ccd file name).
-// Hashing keeps it to characters OpenVPN never rewrites.
-func CommonName(email string) string {
-	sum := sha256.Sum256([]byte(strings.ToLower(strings.TrimSpace(email))))
-	return "ix-" + hex.EncodeToString(sum[:10])
 }
 
 const certValidity = 20 * 365 * 24 * time.Hour
@@ -188,14 +180,11 @@ func issue(dir, cn string, server bool) ([]byte, []byte, error) {
 		pem.EncodeToMemory(&pem.Block{Type: "EC PRIVATE KEY", Bytes: der}), nil
 }
 
-// ClientProfile builds a ready-to-import .ovpn file for one client email.
-func ClientProfile(host string, port int, proto, email string) (string, error) {
+// ClientProfile builds the .ovpn file. Clients log in with their own
+// username and password, so the file is the same for every client.
+func ClientProfile(host string, port int, proto string) (string, error) {
 	dir := Dir()
 	if err := EnsurePKI(dir); err != nil {
-		return "", err
-	}
-	crt, key, err := issue(dir, CommonName(email), false)
-	if err != nil {
 		return "", err
 	}
 	ca, err := os.ReadFile(filepath.Join(dir, "ca.crt"))
@@ -217,6 +206,9 @@ resolv-retry infinite
 nobind
 persist-key
 persist-tun
+auth-user-pass
+auth-nocache
+push-peer-info
 remote-cert-tls server
 auth SHA256
 cipher AES-128-GCM
@@ -224,11 +216,7 @@ data-ciphers AES-128-GCM:AES-256-GCM:CHACHA20-POLY1305
 verb 3
 <ca>
 %s</ca>
-<cert>
-%s</cert>
-<key>
-%s</key>
 <tls-crypt>
 %s</tls-crypt>
-`, proto, host, port, ca, crt, key, tc), nil
+`, proto, host, port, ca, tc), nil
 }

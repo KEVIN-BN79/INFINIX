@@ -6,8 +6,8 @@
 }
 
 .subscription-page.is-dark {
-  --bg-page: #0c0e12;
-  --bg-card: #15181e;
+  --bg-page: #0b0f0f;
+  --bg-card: #131a19;
 }
 
 .subscription-page.is-dark.is-ultra {
@@ -538,6 +538,48 @@ a.sub-row-title:hover {
   }
 
   .sub-qr-card {
+    display: none;
+  }
+}
+
+/* Split layout like the login page: brand panel beside the subscription card. */
+.sub-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 0.8fr) minmax(0, 1.2fr);
+  min-height: 100vh;
+}
+
+.sub-aside {
+  position: sticky;
+  top: 12px;
+  height: calc(100vh - 24px);
+}
+
+.subscription-page .sub-split .sub-card {
+  max-width: 760px;
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 18px;
+  animation: sub-card-in 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes sub-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscription-page .sub-split .sub-card {
+    animation: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .sub-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sub-aside {
     display: none;
   }
 }

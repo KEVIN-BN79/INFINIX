@@ -2480,6 +2480,24 @@ export const sections: readonly Section[] = [
           'Send a text test notification using the saved WeChat destination. Supports WeCom group robots and compatible personal WeChat webhook gateways. Requires WeChat notifications to be enabled.',
       },
       {
+        method: 'POST',
+        path: '/panel/api/setting/openvpnStatus',
+        summary:
+          'Report the OpenVPN server state: whether the host supports it, whether the openvpn binary is installed, whether it runs, the last error and its recent log lines.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/setting/openvpnClient',
+        summary:
+          "Return a client's OpenVPN login (generated on first use) and its .ovpn profile. Query: email (empty returns only serverEnabled). enabled is false when OpenVPN is off or the client is not in the OpenVPN client list.",
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/openvpnClientSet',
+        summary:
+          'Turn OpenVPN on or off for one client. Form fields: email, enabled (true or false).',
+      },
+      {
         method: 'GET',
         path: '/panel/api/setting/getDefaultJsonConfig',
         summary:

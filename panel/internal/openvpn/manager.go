@@ -1,10 +1,8 @@
 package openvpn
 
 import (
-	"bytes"
 	"errors"
 	"fmt"
-	"net"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -31,6 +29,7 @@ const (
 	routeTable  = "166"
 	fwmark      = "0x1166"
 	mgmtSockRel = "mgmt.sock"
+	logLines    = 60
 )
 
 // Desired is the state the panel settings and clients ask for.
@@ -38,17 +37,30 @@ type Desired struct {
 	Enable bool
 	Port   int
 	Proto  string
-	// CNs are the certificate common names allowed to connect.
-	CNs []string
+	// Users are the allowed logins, by username.
+	Users map[string]User
+}
+
+// Status is what the panel shows about the server.
+type Status struct {
+	Supported bool     `json:"supported"`
+	Installed bool     `json:"installed"`
+	Running   bool     `json:"running"`
+	Error     string   `json:"error"`
+	Log       []string `json:"log"`
 }
 
 // Manager supervises one openvpn process.
 type Manager struct {
-	mu        sync.Mutex
-	cmd       *exec.Cmd
-	done      chan struct{}
-	conf      string
-	warnedBin bool
+	mu      sync.Mutex
+	cmd     *exec.Cmd
+	done    chan struct{}
+	conf    string
+	lastErr string
+	out     *lineBuffer
+	auth    *authServer
+	// OnDevice persists a device (MAC) a user registered on first login.
+	OnDevice func(email, hw string)
 }
 
 var (
@@ -58,12 +70,41 @@ var (
 
 // GetManager returns the process-wide manager.
 func GetManager() *Manager {
-	mgrOnce.Do(func() { mgr = &Manager{} })
+	mgrOnce.Do(func() { mgr = &Manager{out: &lineBuffer{}} })
 	return mgr
 }
 
 // Supported reports whether this host can run the server.
 func Supported() bool { return runtime.GOOS == "linux" }
+
+// lineBuffer keeps the last lines the openvpn process printed.
+type lineBuffer struct {
+	mu      sync.Mutex
+	partial string
+	lines   []string
+}
+
+func (b *lineBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	parts := strings.Split(b.partial+string(p), "\n")
+	b.partial = parts[len(parts)-1]
+	for _, l := range parts[:len(parts)-1] {
+		if l = strings.TrimRight(l, "\r"); l != "" {
+			b.lines = append(b.lines, l)
+		}
+	}
+	if len(b.lines) > logLines {
+		b.lines = append([]string(nil), b.lines[len(b.lines)-logLines:]...)
+	}
+	return len(p), nil
+}
+
+func (b *lineBuffer) snapshot() []string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return append([]string(nil), b.lines...)
+}
 
 func serverConf(d Desired) string {
 	proto := "udp"
@@ -82,18 +123,18 @@ tls-crypt tc.key
 tls-version-min 1.2
 auth SHA256
 data-ciphers AES-128-GCM:AES-256-GCM:CHACHA20-POLY1305
-remote-cert-tls client
-client-config-dir ccd
-ccd-exclusive
-duplicate-cn
+verify-client-cert none
+username-as-common-name
+`)
+	b.WriteString(`duplicate-cn
 keepalive 10 60
 persist-key
 persist-tun
 push "redirect-gateway def1 bypass-dhcp"
 push "dhcp-option DNS 1.1.1.1"
 push "dhcp-option DNS 8.8.8.8"
-push "block-outside-dns"
 management mgmt.sock unix
+management-client-auth
 verb 3
 `)
 	if proto == "udp" {
@@ -102,31 +143,43 @@ verb 3
 	return b.String()
 }
 
-// Reconcile starts, restarts or stops the server and syncs the allowed clients.
+// Status reports the server state and its recent log.
+func (m *Manager) Status() Status {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	_, binErr := exec.LookPath("openvpn")
+	return Status{
+		Supported: Supported(),
+		Installed: binErr == nil,
+		Running:   m.runningLocked(),
+		Error:     m.lastErr,
+		Log:       m.out.snapshot(),
+	}
+}
+
+// Reconcile starts, restarts or stops the server and syncs the allowed users.
 func (m *Manager) Reconcile(d Desired) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	if !d.Enable || !Supported() {
 		m.stopLocked()
+		m.lastErr = ""
 		return
 	}
 	bin, err := exec.LookPath("openvpn")
 	if err != nil {
-		if !m.warnedBin {
-			logger.Warning("openvpn: binary not found; install it with `apt install openvpn`")
-			m.warnedBin = true
-		}
+		m.lastErr = "openvpn is not installed: run `apt install openvpn` (or `infinix update`)"
 		m.stopLocked()
 		return
 	}
-	m.warnedBin = false
 	dir := Dir()
 	if err := EnsurePKI(dir); err != nil {
-		logger.Warning("openvpn: create certificates failed:", err)
+		m.lastErr = "create certificates: " + err.Error()
+		logger.Warning("openvpn:", m.lastErr)
 		return
 	}
-	if err := syncCCD(dir, d.CNs); err != nil {
-		logger.Warning("openvpn: sync clients failed:", err)
+	if m.auth != nil {
+		m.auth.setUsers(d.Users)
 	}
 	conf := serverConf(d)
 	if m.runningLocked() && conf == m.conf {
@@ -134,30 +187,32 @@ func (m *Manager) Reconcile(d Desired) {
 	}
 	m.stopLocked()
 	if err := os.WriteFile(filepath.Join(dir, "server.conf"), []byte(conf), 0o600); err != nil {
-		logger.Warning("openvpn: write config failed:", err)
+		m.lastErr = "write server.conf: " + err.Error()
 		return
 	}
 	killStale(dir)
 	cmd := exec.Command(bin, "--cd", dir, "--config", "server.conf", "--writepid", "openvpn.pid")
-	var out bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &out
+	cmd.Stdout, cmd.Stderr = m.out, m.out
 	if err := cmd.Start(); err != nil {
-		logger.Warning("openvpn: start failed:", err)
+		m.lastErr = "start openvpn: " + err.Error()
 		return
 	}
 	done := make(chan struct{})
 	m.cmd, m.done, m.conf = cmd, done, conf
+	m.auth = newAuthServer()
+	m.auth.onDevice = m.OnDevice
+	m.auth.setUsers(d.Users)
+	go m.auth.serve(dir, done)
 	go func() {
 		err := cmd.Wait()
 		close(done)
-		tail := out.String()
-		if len(tail) > 2000 {
-			tail = tail[len(tail)-2000:]
-		}
-		logger.Warning("openvpn: process exited:", err, "\n", tail)
+		logger.Warning("openvpn: process exited:", err)
 	}()
 	if err := setupRedirect(); err != nil {
-		logger.Warning("openvpn: traffic redirect setup failed:", err)
+		m.lastErr = "traffic redirect into Xray failed: " + err.Error()
+		logger.Warning("openvpn:", m.lastErr)
+	} else {
+		m.lastErr = ""
 	}
 	logger.Info("openvpn: server started on", d.Proto, d.Port)
 }
@@ -185,7 +240,7 @@ func (m *Manager) stopLocked() {
 	if m.cmd != nil {
 		teardownRedirect()
 	}
-	m.cmd, m.done, m.conf = nil, nil, ""
+	m.cmd, m.done, m.conf, m.auth = nil, nil, "", nil
 }
 
 // StopAll stops the server; used on panel shutdown.
@@ -213,49 +268,6 @@ func killStale(dir string) {
 		_ = p.Kill()
 		time.Sleep(500 * time.Millisecond)
 	}
-}
-
-// syncCCD writes one empty ccd file per allowed CN (ccd-exclusive rejects the
-// rest) and disconnects clients that lost access.
-func syncCCD(dir string, cns []string) error {
-	ccd := filepath.Join(dir, "ccd")
-	if err := os.MkdirAll(ccd, 0o700); err != nil {
-		return err
-	}
-	want := make(map[string]bool, len(cns))
-	for _, cn := range cns {
-		want[cn] = true
-		path := filepath.Join(ccd, cn)
-		if !fileExists(path) {
-			if err := os.WriteFile(path, nil, 0o600); err != nil {
-				return err
-			}
-		}
-	}
-	entries, err := os.ReadDir(ccd)
-	if err != nil {
-		return err
-	}
-	for _, e := range entries {
-		if want[e.Name()] {
-			continue
-		}
-		_ = os.Remove(filepath.Join(ccd, e.Name()))
-		killClient(dir, e.Name())
-	}
-	return nil
-}
-
-func killClient(dir, cn string) {
-	conn, err := net.DialTimeout("unix", filepath.Join(dir, mgmtSockRel), 2*time.Second)
-	if err != nil {
-		return
-	}
-	defer conn.Close()
-	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
-	_, _ = conn.Write([]byte("kill " + cn + "\nquit\n"))
-	buf := make([]byte, 512)
-	_, _ = conn.Read(buf)
 }
 
 func run(name string, args ...string) error {
@@ -286,6 +298,10 @@ func setupRedirect() error {
 			errs = append(errs, err)
 		}
 	}
+	// TPROXY delivers to a socket on 127.0.0.1; let packets from the tunnel reach it.
+	_ = os.WriteFile("/proc/sys/net/ipv4/conf/all/route_localnet", []byte("1"), 0o644)
+	_ = os.WriteFile("/proc/sys/net/ipv4/conf/"+tunDevice+"/rp_filter", []byte("0"), 0o644)
+	_ = os.WriteFile("/proc/sys/net/ipv4/conf/all/rp_filter", []byte("0"), 0o644)
 	return errors.Join(errs...)
 }
 

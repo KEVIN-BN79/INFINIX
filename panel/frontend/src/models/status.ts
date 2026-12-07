@@ -22,7 +22,7 @@ export class CurTotal {
 
   get color(): string {
     const p = this.percent;
-    if (p < USAGE_WARN_PERCENT) return '#2f74ff';
+    if (p < USAGE_WARN_PERCENT) return '#0e8a7e';
     if (p < USAGE_CRIT_PERCENT) return USAGE_WARN_COLOR;
     return USAGE_CRIT_COLOR;
   }

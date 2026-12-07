@@ -110,17 +110,17 @@ applyDom(initialDark, initialUltra && initialDark);
 const BRAND_TOKENS = {
   borderRadius: 8,
   borderRadiusLG: 12,
-  colorInfo: '#2f74ff',
+  colorInfo: '#0e8a7e',
   fontFamily: 'var(--ix-font)',
   fontFamilyCode: "ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
 };
-const DARK_BRAND_TOKENS = { ...BRAND_TOKENS, colorPrimary: '#4d8dff', colorLink: '#8ab4ff' };
+const DARK_BRAND_TOKENS = { ...BRAND_TOKENS, colorPrimary: '#19a897', colorLink: '#7fd8cb' };
 const DARK_TOKENS = {
   ...DARK_BRAND_TOKENS,
-  colorBgBase: '#0c0e12',
-  colorBgLayout: '#0c0e12',
-  colorBgContainer: '#15181e',
-  colorBgElevated: '#1d2129',
+  colorBgBase: '#0b0f0f',
+  colorBgLayout: '#0b0f0f',
+  colorBgContainer: '#131a19',
+  colorBgElevated: '#1a2322',
 };
 const ULTRA_DARK_TOKENS = {
   ...DARK_BRAND_TOKENS,
@@ -130,12 +130,12 @@ const ULTRA_DARK_TOKENS = {
   colorBgElevated: '#1a1a1e',
 };
 const DARK_LAYOUT_TOKENS = {
-  bodyBg: '#0c0e12',
-  headerBg: '#101318',
+  bodyBg: '#0b0f0f',
+  headerBg: '#0e1413',
   headerColor: '#ffffff',
-  footerBg: '#0c0e12',
-  siderBg: '#101318',
-  triggerBg: '#15181e',
+  footerBg: '#0b0f0f',
+  siderBg: '#0e1413',
+  triggerBg: '#131a19',
   triggerColor: '#ffffff',
 };
 const ULTRA_DARK_LAYOUT_TOKENS = {
@@ -148,9 +148,9 @@ const ULTRA_DARK_LAYOUT_TOKENS = {
   triggerColor: '#ffffff',
 };
 const DARK_MENU_TOKENS = {
-  darkItemBg: '#101318',
-  darkSubMenuItemBg: '#0c0e12',
-  darkPopupBg: '#15181e',
+  darkItemBg: '#0e1413',
+  darkSubMenuItemBg: '#0b0f0f',
+  darkPopupBg: '#131a19',
 };
 const ULTRA_DARK_MENU_TOKENS = {
   darkItemBg: '#050507',
@@ -169,8 +169,8 @@ const STATISTIC_TOKENS = {
 };
 const LIGHT_CONTRAST_TOKENS = {
   ...BRAND_TOKENS,
-  colorPrimary: '#1259d6',
-  colorLink: '#1259d6',
+  colorPrimary: '#0a6e64',
+  colorLink: '#0a6e64',
   colorBgLayout: '#f3f4f6',
   colorBorderSecondary: '#e7e9ee',
   colorTextDescription: 'rgba(0, 0, 0, 0.58)',
@@ -181,9 +181,9 @@ const LIGHT_CONTRAST_TOKENS = {
   colorSuccessText: '#237804',
 };
 const LIGHT_BUTTON_TOKENS = {
-  colorPrimary: '#1259d6',
-  colorPrimaryHover: '#2f74ff',
-  colorPrimaryActive: '#0e47ad',
+  colorPrimary: '#0a6e64',
+  colorPrimaryHover: '#0e8a7e',
+  colorPrimaryActive: '#075e55',
 };
 
 // hashed:false drops the `:where(.css-<hash>)` wrapper antd puts around every

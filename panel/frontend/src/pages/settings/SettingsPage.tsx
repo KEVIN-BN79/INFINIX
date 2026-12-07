@@ -33,7 +33,6 @@ import WechatTab from './WechatTab';
 import SubscriptionGeneralTab from './SubscriptionGeneralTab';
 import SubscriptionFormatsTab from './SubscriptionFormatsTab';
 import SubscriptionBalancersTab from './SubscriptionBalancersTab';
-import OpenVPNTab from './OpenVPNTab';
 import { panelUrlAfterRestart } from './restart-url';
 import './SettingsPage.css';
 
@@ -52,7 +51,6 @@ const tabSlugs = [
   'subscription',
   'subscription-formats',
   'subscription-balancers',
-  'openvpn',
 ];
 
 function scrollTarget() {
@@ -199,8 +197,6 @@ export default function SettingsPage() {
         return <SubscriptionFormatsTab allSetting={allSetting} updateSetting={updateSetting} />;
       case 'subscription-balancers':
         return <SubscriptionBalancersTab allSetting={allSetting} updateSetting={updateSetting} />;
-      case 'openvpn':
-        return <OpenVPNTab allSetting={allSetting} updateSetting={updateSetting} />;
       default:
         return <GeneralTab allSetting={allSetting} updateSetting={updateSetting} />;
     }

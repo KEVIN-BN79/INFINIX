@@ -680,6 +680,7 @@ func (a *SUBController) serveSubPage(c *gin.Context, basePath string, page PageD
 	}
 
 	subData := a.subPageContext(page)
+	a.addOpenVPN(c, page, subData)
 
 	// When an admin has configured a custom subscription theme, render it
 	// instead of the default SPA. We render into a buffer first so a template
@@ -765,28 +766,32 @@ func (a *SUBController) subPageContext(page PageData) map[string]any {
 		"linkRemarks":   page.LinkRemarks,
 		"datepicker":    datepicker,
 		"announce":      page.SubAnnounce,
-		"openvpnUrl":    a.openvpnURL(page),
 	}
 }
 
-// openvpnURL is the profile download link, or "" when the subscription has no OpenVPN access.
-func (a *SUBController) openvpnURL(page PageData) string {
-	if page.SubUrl == "" || !a.openvpnService.AvailableForSub(page.SId) {
-		return ""
+// addOpenVPN adds the OpenVPN download link and login to the page context
+// when the subscription has OpenVPN access.
+func (a *SUBController) addOpenVPN(c *gin.Context, page PageData, ctx map[string]any) {
+	_, host, _, _ := a.subService.ResolveRequest(c)
+	info, err := a.openvpnService.ClientInfoForSub(page.SId, host)
+	if err != nil || page.SubUrl == "" {
+		return
 	}
 	u, err := url.Parse(page.SubUrl)
 	if err != nil {
-		return ""
+		return
 	}
 	u.Path = strings.TrimRight(u.Path, "/") + "/openvpn"
 	u.RawPath = ""
-	return u.String()
+	ctx["openvpnUrl"] = u.String()
+	ctx["openvpnUsername"] = info.Username
+	ctx["openvpnPassword"] = info.Password
 }
 
 // openvpnProfile serves the subscription's OpenVPN client profile (.ovpn).
 func (a *SUBController) openvpnProfile(c *gin.Context) {
 	_, host, _, _ := a.subService.ResolveRequest(c)
-	profile, email, err := a.openvpnService.ProfileForSub(c.Param("subid"), host)
+	info, err := a.openvpnService.ClientInfoForSub(c.Param("subid"), host)
 	if errors.Is(err, service.ErrOpenVPNUnavailable) {
 		c.Status(http.StatusNotFound)
 		return
@@ -796,14 +801,8 @@ func (a *SUBController) openvpnProfile(c *gin.Context) {
 		c.Status(http.StatusInternalServerError)
 		return
 	}
-	name := strings.Map(func(r rune) rune {
-		if r < 128 && (r == '-' || r == '_' || r == '.' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
-			return r
-		}
-		return '_'
-	}, email)
-	c.Header("Content-Disposition", `attachment; filename="`+name+`.ovpn"`)
-	c.Data(http.StatusOK, "application/x-openvpn-profile", []byte(profile))
+	c.Header("Content-Disposition", `attachment; filename="`+info.FileName+`"`)
+	c.Data(http.StatusOK, "application/x-openvpn-profile", []byte(info.Profile))
 }
 
 func (a *SUBController) enforceHwid(c *gin.Context, format hwidResponseFormat) bool {

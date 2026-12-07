@@ -240,6 +240,8 @@ var defaultValueMap = map[string]string{
 	"openvpnHost":         "",
 	"openvpnOutbound":     "",
 	"openvpnClients":      "[]",
+	// Generated per-client OpenVPN logins; not part of AllSetting, never sent to the settings form.
+	openvpnCredentialsKey: "{}",
 	"devChannelEnable":    "false",
 
 	// LDAP defaults

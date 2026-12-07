@@ -28,11 +28,12 @@ export function usagePercent(usedByte: number, totalByte: number): number {
   return Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) : 0;
 }
 
-export type AppPlatform = 'android' | 'ios';
+export type AppPlatform = 'android' | 'ios' | 'windows';
 
 export function detectPlatform(userAgent: string): AppPlatform {
   // iPadOS sends a Macintosh UA, and App Store clients also run on Apple-silicon Macs.
   if (/iphone|ipad|ipod|macintosh/i.test(userAgent)) return 'ios';
+  if (/windows/i.test(userAgent)) return 'windows';
   return 'android';
 }
 
@@ -69,8 +70,10 @@ export function buildSubApps({
   const rocketSource = `${subUrl}${subUrl.includes('?') ? '&' : '?'}flag=shadowrocket`;
   const rocketRemark = encodeURIComponent(subTitle || sId || 'Subscription');
 
+  const infinixRelease = 'https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0';
   return {
     android: [
+      { name: 'INFINIX Client', url: `${infinixRelease}/InfinixClient-1.0.0-arm64-v8a.apk` },
       v2box,
       { name: 'V2RayNG', url: `v2rayng://install-config?url=${encSub}` },
       singBox,
@@ -88,6 +91,10 @@ export function buildSubApps({
       v2raytun,
       happ,
       incy,
+    ],
+    windows: [
+      { name: 'INFINIX Client', url: `${infinixRelease}/InfinixClient-Setup-1.0.0.exe` },
+      happ,
     ],
   };
 }

@@ -1,13 +1,17 @@
 package service
 
 import (
+	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/random"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/xray"
 )
 
@@ -17,11 +21,89 @@ type OpenVPNService struct {
 }
 
 // ErrOpenVPNUnavailable means OpenVPN is off or the client may not use it.
-var ErrOpenVPNUnavailable = errors.New("openvpn is not available for this subscription")
+var ErrOpenVPNUnavailable = errors.New("openvpn is not available for this client")
 
-// activeEmails returns the allowed emails whose client is enabled, not
-// expired and not out of traffic, lower-cased.
-func (s *OpenVPNService) activeEmails(allowed []string) (map[string]model.ClientRecord, error) {
+const openvpnCredentialsKey = "openvpnCredentials"
+
+// openvpnCred is a client's generated OpenVPN login and its registered devices.
+type openvpnCred struct {
+	User     string   `json:"u"`
+	Password string   `json:"p"`
+	Devices  []string `json:"d,omitempty"`
+}
+
+// openvpnCredMu serializes read-modify-write of the stored credentials.
+var openvpnCredMu sync.Mutex
+
+func (s *OpenVPNService) loadCreds() map[string]openvpnCred {
+	creds := map[string]openvpnCred{}
+	raw, _ := s.settingService.getString(openvpnCredentialsKey)
+	if raw != "" {
+		_ = json.Unmarshal([]byte(raw), &creds)
+	}
+	return creds
+}
+
+func (s *OpenVPNService) saveCreds(creds map[string]openvpnCred) error {
+	raw, err := json.Marshal(creds)
+	if err != nil {
+		return err
+	}
+	return s.settingService.setString(openvpnCredentialsKey, string(raw))
+}
+
+// credsFor returns the login of every given email, creating random ones
+// for emails that have none yet.
+func (s *OpenVPNService) credsFor(emails []string) (map[string]openvpnCred, error) {
+	openvpnCredMu.Lock()
+	defer openvpnCredMu.Unlock()
+	creds := s.loadCreds()
+	used := map[string]bool{}
+	for _, c := range creds {
+		used[c.User] = true
+	}
+	changed := false
+	out := make(map[string]openvpnCred, len(emails))
+	for _, email := range emails {
+		key := strings.ToLower(email)
+		c, ok := creds[key]
+		if !ok {
+			c = openvpnCred{Password: random.Seq(12)}
+			for c.User == "" || used[c.User] {
+				c.User = "u" + random.NumLower(7)
+			}
+			used[c.User] = true
+			creds[key] = c
+			changed = true
+		}
+		out[key] = c
+	}
+	if changed {
+		if err := s.saveCreds(creds); err != nil {
+			return nil, err
+		}
+	}
+	return out, nil
+}
+
+// RememberDevice stores a device (MAC) a client registered on first login.
+func (s *OpenVPNService) RememberDevice(email, hw string) {
+	openvpnCredMu.Lock()
+	defer openvpnCredMu.Unlock()
+	creds := s.loadCreds()
+	key := strings.ToLower(email)
+	c, ok := creds[key]
+	if !ok || slices.Contains(c.Devices, hw) {
+		return
+	}
+	c.Devices = append(c.Devices, hw)
+	creds[key] = c
+	_ = s.saveCreds(creds)
+}
+
+// activeClients returns the allowed clients that are enabled, not expired
+// and not out of traffic, keyed by lower-cased email.
+func (s *OpenVPNService) activeClients(allowed []string) (map[string]model.ClientRecord, error) {
 	out := map[string]model.ClientRecord{}
 	if len(allowed) == 0 {
 		return out, nil
@@ -61,65 +143,136 @@ func (s *OpenVPNService) Desired() (openvpn.Desired, error) {
 	if err != nil {
 		return openvpn.Desired{}, err
 	}
-	d := openvpn.Desired{Enable: o.Enable, Port: o.Port, Proto: o.Proto}
+	d := openvpn.Desired{Enable: o.Enable, Port: o.Port, Proto: o.Proto, Users: map[string]openvpn.User{}}
 	if !o.Enable {
 		return d, nil
 	}
-	active, err := s.activeEmails(o.Clients)
+	active, err := s.activeClients(o.Clients)
 	if err != nil {
 		return d, err
 	}
-	for email := range active {
-		d.CNs = append(d.CNs, openvpn.CommonName(email))
+	emails := make([]string, 0, len(active))
+	for _, r := range active {
+		emails = append(emails, r.Email)
+	}
+	creds, err := s.credsFor(emails)
+	if err != nil {
+		return d, err
+	}
+	for key, r := range active {
+		c := creds[key]
+		d.Users[c.User] = openvpn.User{
+			Email:        r.Email,
+			Password:     c.Password,
+			LimitIP:      r.LimitIP,
+			LimitDevices: r.LimitHwid,
+			Devices:      c.Devices,
+		}
 	}
 	return d, nil
 }
 
-// emailForSub returns the first OpenVPN-enabled active client email of a subscription.
-func (s *OpenVPNService) emailForSub(o OpenVPNSettings, subID string) (string, error) {
-	if !o.Enable || !openvpn.Supported() || subID == "" {
-		return "", ErrOpenVPNUnavailable
-	}
-	active, err := s.activeEmails(o.Clients)
-	if err != nil {
-		return "", err
-	}
-	for _, r := range active {
-		if r.SubID == subID {
-			return r.Email, nil
-		}
-	}
-	return "", ErrOpenVPNUnavailable
+// OpenVPNClientInfo is what the panel and the subscription page show a client.
+type OpenVPNClientInfo struct {
+	// ServerEnabled is the OpenVPN server switch; Enabled is the client's own.
+	ServerEnabled bool   `json:"serverEnabled"`
+	Enabled       bool   `json:"enabled"`
+	Active        bool   `json:"active"`
+	Username      string `json:"username"`
+	Password      string `json:"password"`
+	Profile       string `json:"profile"`
+	FileName      string `json:"fileName"`
 }
 
-// AvailableForSub reports whether the subscription can download an OpenVPN profile.
-func (s *OpenVPNService) AvailableForSub(subID string) bool {
+// ClientInfo returns the OpenVPN login and profile of one client email.
+// requestHost is the server address unless the openvpnHost setting overrides it.
+func (s *OpenVPNService) ClientInfo(email, requestHost string) (OpenVPNClientInfo, error) {
+	var info OpenVPNClientInfo
 	o, err := s.settingService.GetOpenVPNSettings()
 	if err != nil {
-		return false
+		return info, err
 	}
-	_, err = s.emailForSub(o, subID)
-	return err == nil
-}
-
-// ProfileForSub builds the .ovpn file of a subscription. requestHost is used
-// as the server address unless the openvpnHost setting overrides it.
-func (s *OpenVPNService) ProfileForSub(subID, requestHost string) (string, string, error) {
-	o, err := s.settingService.GetOpenVPNSettings()
+	info.ServerEnabled = o.Enable
+	if !o.Enable || email == "" || !slices.ContainsFunc(o.Clients, func(e string) bool { return strings.EqualFold(e, email) }) {
+		return info, nil
+	}
+	info.Enabled = true
+	active, err := s.activeClients([]string{email})
 	if err != nil {
-		return "", "", err
+		return info, err
 	}
-	email, err := s.emailForSub(o, subID)
+	_, info.Active = active[strings.ToLower(email)]
+	creds, err := s.credsFor([]string{email})
 	if err != nil {
-		return "", "", err
+		return info, err
 	}
+	c := creds[strings.ToLower(email)]
+	info.Username, info.Password = c.User, c.Password
 	host := strings.TrimSpace(o.Host)
 	if host == "" {
 		host = requestHost
 	}
 	if host == "" {
-		return "", "", errors.New("openvpn: no server address; set it in the OpenVPN settings")
+		return info, errors.New("openvpn: no server address; set it in the OpenVPN settings")
 	}
-	profile, err := openvpn.ClientProfile(host, o.Port, o.Proto, email)
-	return profile, email, err
+	if info.Profile, err = openvpn.ClientProfile(host, o.Port, o.Proto); err != nil {
+		return info, err
+	}
+	info.FileName = openvpnFileName(email)
+	return info, nil
+}
+
+// ClientInfoForSub returns the OpenVPN info of the first OpenVPN client of a subscription.
+func (s *OpenVPNService) ClientInfoForSub(subID, requestHost string) (OpenVPNClientInfo, error) {
+	o, err := s.settingService.GetOpenVPNSettings()
+	if err != nil || !o.Enable || !openvpn.Supported() || subID == "" || len(o.Clients) == 0 {
+		return OpenVPNClientInfo{}, ErrOpenVPNUnavailable
+	}
+	var records []model.ClientRecord
+	if err := database.GetDB().Where("sub_id = ? AND email IN ?", subID, o.Clients).Find(&records).Error; err != nil {
+		return OpenVPNClientInfo{}, err
+	}
+	for _, r := range records {
+		info, err := s.ClientInfo(r.Email, requestHost)
+		if err == nil && info.Active {
+			return info, nil
+		}
+	}
+	return OpenVPNClientInfo{}, ErrOpenVPNUnavailable
+}
+
+// SetClient adds or removes a client email from the OpenVPN client list.
+func (s *OpenVPNService) SetClient(email string, enabled bool) error {
+	openvpnCredMu.Lock()
+	defer openvpnCredMu.Unlock()
+	o, err := s.settingService.GetOpenVPNSettings()
+	if err != nil {
+		return err
+	}
+	list := slices.DeleteFunc(o.Clients, func(e string) bool { return strings.EqualFold(e, email) })
+	if enabled {
+		list = append(list, email)
+	}
+	if list == nil {
+		list = []string{}
+	}
+	raw, err := json.Marshal(list)
+	if err != nil {
+		return err
+	}
+	return s.settingService.setString("openvpnClients", string(raw))
+}
+
+func openvpnFileName(email string) string {
+	return strings.Map(func(r rune) rune {
+		if r < 128 && (r == '-' || r == '_' || r == '.' || r >= '0' && r <= '9' || r >= 'a' && r <= 'z' || r >= 'A' && r <= 'Z') {
+			return r
+		}
+		return '_'
+	}, email) + ".ovpn"
+}
+
+// Status reports the OpenVPN server state.
+func (s *OpenVPNService) Status() openvpn.Status {
+	return openvpn.GetManager().Status()
 }

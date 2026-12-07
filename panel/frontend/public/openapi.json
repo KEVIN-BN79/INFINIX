@@ -16890,6 +16890,96 @@
         }
       }
     },
+    "/panel/api/setting/openvpnStatus": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Report the OpenVPN server state: whether the host supports it, whether the openvpn binary is installed, whether it runs, the last error and its recent log lines.",
+        "operationId": "post_panel_api_setting_openvpnStatus",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/openvpnClient": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Return a client's OpenVPN login (generated on first use) and its .ovpn profile. Form field: email (empty returns only serverEnabled). enabled is false when OpenVPN is off or the client is not in the OpenVPN client list.",
+        "operationId": "post_panel_api_setting_openvpnClient",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/openvpnClientSet": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Turn OpenVPN on or off for one client. Form fields: email, enabled (true or false).",
+        "operationId": "post_panel_api_setting_openvpnClientSet",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/setting/getDefaultJsonConfig": {
       "get": {
         "tags": [
