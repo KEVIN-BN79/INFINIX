@@ -1,0 +1,51 @@
+# ---- user data & secrets (never commit) ----
+data/
+run/
+*.store.json
+store.enc.json
+tunnel_secrets.enc.json
+android/keystore.properties
+android/local.properties
+*.jks
+*.keystore
+*.p12
+.env
+.env.*
+.claude/settings.local.json
+
+# ---- dependencies & build outputs ----
+node_modules/
+dist/
+out/
+landing/dist/
+landing/release-assets/
+landing/capture.log
+android/.gradle/
+android/.kotlin/
+android/build/
+android/app/build/
+android/app/release/
+android/captures/
+.idea/
+*.iml
+_backup_before_fix/
+
+# ---- OS / editor ----
+.DS_Store
+Thumbs.db
+*.log
+
+# public download repo staging (separate git repo, no source)
+publish/
+
+# site admin password (never commit)
+landing/ADMIN-LOGIN.txt
+
+# ---- added for the private backup repo ----
+landing/.wrangler/
+# site download copies (synced from dist/, kept in the GitHub Release instead)
+landing/public/downloads/*.apk
+landing/public/downloads/*.exe
+landing/public/downloads/*.aab
+# junk file left by a broken shell command
+landing/-form*

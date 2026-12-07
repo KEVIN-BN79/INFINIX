@@ -1,0 +1,6 @@
+NSIS Complete Bundle
+====================
+NSIS Version: 3.13
+Branch/Tag: v313
+Bundle Date: 2026-10-28T21:31:15Z
+Logging: NSIS_CONFIG_LOG=no (LogSet unsupported; use the -log bundle for logging)

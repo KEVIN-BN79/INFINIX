@@ -1,0 +1,29 @@
+NsProcess plug-in for NSIS
+Download: https://nsis.sourceforge.io/mediawiki/images/1/18/NsProcess.zip
+
+The NsProcess download carries no license terms of its own. The only license text it
+ships is the header of api.h, the NSIS plugin API header the plugin is built against,
+which NSIS licenses under the zlib/libpng license.
+The full license text is NSIS's COPYING, shipped as LICENSE at the top of this bundle
+and as windows/COPYING.
+
+  api.h:   https://github.com/NSIS-Dev/nsis/blob/a4ba28e60bd9e7c271cd2bfc1558889ce3355653/Source/exehead/api.h
+  COPYING: https://github.com/NSIS-Dev/nsis/blob/a4ba28e60bd9e7c271cd2bfc1558889ce3355653/COPYING
+
+api.h license header, verbatim from Source/api.h in the NsProcess download:
+
+/*
+ * apih
+ * 
+ * This file is a part of NSIS.
+ * 
+ * Copyright (C) 1999-2008 Nullsoft and Contributors
+ * 
+ * Licensed under the zlib/libpng license (the "License");
+ * you may not use this file except in compliance with the License.
+ * 
+ * Licence details can be found in the file COPYING.
+ * 
+ * This software is provided 'as-is', without any express or implied
+ * warranty.
+ */

@@ -1,0 +1,111 @@
+{
+  "name": "infinix-client",
+  "productName": "INFINIX Client",
+  "version": "1.0.0",
+  "description": "INFINIX Client - Premium V2Ray Client with Tunnel & Per-App Routing",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node tools/check.js",
+    "dist:mac": "electron-builder --mac --arm64",
+    "dist:win": "node tools/build-win.js",
+    "dist:win:docker": "docker run --rm --platform linux/amd64 -v \"$PWD\":/project -v ~/.cache/electron:/root/.cache/electron -v ~/.cache/electron-builder:/root/.cache/electron-builder electronuserland/builder:wine /bin/bash -c \"cd /project && npx electron-builder --win --x64 --dir\" && npm run dist:win:installer",
+    "dist:win:app": "electron-builder --win --x64 --dir",
+    "dist:win:installer": "docker run --rm --platform linux/arm64 -v \"$PWD\":/p -w /p/build debian:stable-slim bash -c \"apt-get update -qq && apt-get install -y -qq nsis && makensis -V2 -DVERSION=$npm_package_version windows-installer.nsi\""
+  },
+  "keywords": [
+    "infinix",
+    "proxy-client",
+    "v2ray",
+    "vless",
+    "vmess",
+    "trojan",
+    "shadowsocks",
+    "sing-box"
+  ],
+  "author": "INFINIX",
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.4.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.infinix.client",
+    "productName": "INFINIX Client",
+    "copyright": "Copyright © INFINIX",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "package.json",
+      "src/**/*",
+      "!src/**/*.cs",
+      "!src/Models/**",
+      "!src/Parsers/**"
+    ],
+    "asar": true,
+    "icon": "build/icon.png",
+    "mac": {
+      "category": "public.app-category.utilities",
+      "target": [
+        "dmg",
+        "zip"
+      ],
+      "extraResources": [
+        {
+          "from": "core_darwin",
+          "to": "core",
+          "filter": [
+            "**/*"
+          ]
+        }
+      ],
+      "hardenedRuntime": false,
+      "identity": "-"
+    },
+    "dmg": {
+      "artifactName": "InfinixClient-${version}-mac-${arch}.${ext}"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "requestedExecutionLevel": "asInvoker",
+      "artifactName": "InfinixClient-Setup-${version}-${arch}.${ext}",
+      "extraResources": [
+        {
+          "from": "core",
+          "to": "core",
+          "filter": [
+            "**/*",
+            "!openssl.exe",
+            "!libssl-*.dll",
+            "!libcrypto-*.dll",
+            "!*.bak"
+          ]
+        }
+      ],
+      "icon": "src/renderer/assets/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": true,
+      "allowElevation": true,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "deleteAppDataOnUninstall": false,
+      "include": "build/installer.nsh"
+    },
+    "electronFuses": {
+      "runAsNode": false,
+      "enableCookieEncryption": true,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "enableEmbeddedAsarIntegrityValidation": true,
+      "onlyLoadAppFromAsar": true
+    }
+  }
+}

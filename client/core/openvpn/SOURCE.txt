@@ -1,0 +1,4 @@
+openvpn.exe + DLLs + tapctl.exe + drivers/ovpn-dco: from OpenVPN-2.6.23-I002-amd64.msi (build.openvpn.net),
+GPG signature verified (OpenVPN Security key, subkey 822F6DF096D04874). Extracted with msiextract, unmodified.
+drivers/tap-windows6: tap-windows6 9.27.0 dist.win10.zip (github.com/OpenVPN/tap-windows6), sha256 36e2609b7ceefedcb978ce5c48caf9e0e5af83423717c4e2e3c1d7ebca8f62a5, Microsoft-signed catalog.
+OpenVPN is GPLv2 (LICENSE-openvpn.txt).

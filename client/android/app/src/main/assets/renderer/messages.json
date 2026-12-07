@@ -1,0 +1,1123 @@
+{
+  "_comment": "User-facing errors / statuses from the main process (desktop) and the native Android code, in the 6 UI languages. Placeholders: {name}. Used by src/Services/messages.js and android core/Msg.kt.",
+  "noServerFound": {
+    "en": "No config found.",
+    "fa": "هیچ کانفیگی یافت نشد.",
+    "ru": "Конфигурация не найдена.",
+    "ar": "لم يتم العثور على أي إعداد.",
+    "zh": "未找到任何配置。",
+    "tr": "Yapılandırma bulunamadı."
+  },
+  "noServerSelected": {
+    "en": "No server selected.",
+    "fa": "هیچ سروری انتخاب نشده است.",
+    "ru": "Сервер не выбран.",
+    "ar": "لم يتم اختيار أي خادم.",
+    "zh": "未选择服务器。",
+    "tr": "Sunucu seçilmedi."
+  },
+  "noSshProfile": {
+    "en": "No SSH account has been added.",
+    "fa": "هیچ اکانت SSH وارد نشده است.",
+    "ru": "Аккаунт SSH не добавлен.",
+    "ar": "لم تتم إضافة أي حساب SSH.",
+    "zh": "尚未添加 SSH 账户。",
+    "tr": "Henüz SSH hesabı eklenmedi."
+  },
+  "noWgProfile": {
+    "en": "No WireGuard config has been added.",
+    "fa": "هیچ کانفیگ WireGuard وارد نشده است.",
+    "ru": "Конфигурация WireGuard не добавлена.",
+    "ar": "لم تتم إضافة أي إعداد WireGuard.",
+    "zh": "尚未添加 WireGuard 配置。",
+    "tr": "Henüz WireGuard yapılandırması eklenmedi."
+  },
+  "noOvpnProfile": {
+    "en": "No OpenVPN profile has been added.",
+    "fa": "هیچ پروفایل OpenVPN وارد نشده است.",
+    "ru": "Профиль OpenVPN не добавлен.",
+    "ar": "لم تتم إضافة أي ملف OpenVPN.",
+    "zh": "尚未添加 OpenVPN 配置文件。",
+    "tr": "Henüz OpenVPN profili eklenmedi."
+  },
+  "sshNoPassword": {
+    "en": "The SSH account has no saved password.",
+    "fa": "پسورد اکانت SSH وارد نشده است.",
+    "ru": "Для аккаунта SSH не сохранён пароль.",
+    "ar": "لا توجد كلمة مرور محفوظة لحساب SSH.",
+    "zh": "该 SSH 账户未保存密码。",
+    "tr": "SSH hesabının kayıtlı parolası yok."
+  },
+  "needsAdmin": {
+    "en": "{name} on Windows needs the app to run as Administrator.",
+    "fa": "{name} در ویندوز نیازمند اجرای برنامه با دسترسی Administrator است.",
+    "ru": "Для {name} в Windows приложение нужно запустить от имени администратора.",
+    "ar": "يتطلب {name} على Windows تشغيل التطبيق كمسؤول.",
+    "zh": "在 Windows 上使用 {name} 需要以管理员身份运行应用。",
+    "tr": "Windows'ta {name} için uygulamanın Yönetici olarak çalışması gerekir."
+  },
+  "statusConnected": {
+    "en": "Connected",
+    "fa": "متصل شد",
+    "ru": "Подключено",
+    "ar": "متصل",
+    "zh": "已连接",
+    "tr": "Bağlandı"
+  },
+  "statusConnectedVia": {
+    "en": "Connected ({mode})",
+    "fa": "متصل شد ({mode})",
+    "ru": "Подключено ({mode})",
+    "ar": "متصل ({mode})",
+    "zh": "已连接（{mode}）",
+    "tr": "Bağlandı ({mode})"
+  },
+  "statusDisconnected": {
+    "en": "Disconnected",
+    "fa": "قطع ارتباط",
+    "ru": "Отключено",
+    "ar": "غير متصل",
+    "zh": "已断开",
+    "tr": "Bağlantı kesildi"
+  },
+  "statusReconnecting": {
+    "en": "Reconnecting…",
+    "fa": "در حال اتصال مجدد…",
+    "ru": "Переподключение…",
+    "ar": "جارٍ إعادة الاتصال…",
+    "zh": "正在重新连接…",
+    "tr": "Yeniden bağlanıyor…"
+  },
+  "modeXray": {
+    "en": "Xray core",
+    "fa": "هسته Xray",
+    "ru": "ядро Xray",
+    "ar": "نواة Xray",
+    "zh": "Xray 内核",
+    "tr": "Xray çekirdeği"
+  },
+  "modeTun": {
+    "en": "TUN anti-leak",
+    "fa": "TUN ضد نشت",
+    "ru": "TUN без утечек",
+    "ar": "TUN ضد التسريب",
+    "zh": "TUN 防泄漏",
+    "tr": "TUN sızıntı koruması"
+  },
+  "modePerApp": {
+    "en": "selected apps",
+    "fa": "برنامه‌های انتخابی",
+    "ru": "выбранные приложения",
+    "ar": "التطبيقات المحددة",
+    "zh": "所选应用",
+    "tr": "seçili uygulamalar"
+  },
+  "modeSystem": {
+    "en": "system proxy",
+    "fa": "تانل سیستمی",
+    "ru": "системный прокси",
+    "ar": "وكيل النظام",
+    "zh": "系统代理",
+    "tr": "sistem proxy"
+  },
+  "connectionDropped": {
+    "en": "The connection dropped unexpectedly.",
+    "fa": "اتصال به‌طور غیرمنتظره قطع شد.",
+    "ru": "Соединение неожиданно оборвалось.",
+    "ar": "انقطع الاتصال بشكل غير متوقع.",
+    "zh": "连接意外中断。",
+    "tr": "Bağlantı beklenmedik şekilde koptu."
+  },
+  "killSwitchHeld": {
+    "en": "Connection lost — Kill Switch is on, so apps stay blocked from the internet. Press Disconnect to release it.",
+    "fa": "اتصال قطع شد — Kill Switch فعال است و اینترنت برنامه‌ها مسدود ماند. برای آزادسازی، قطع اتصال را بزنید.",
+    "ru": "Соединение потеряно — Kill Switch включён, интернет для приложений заблокирован. Нажмите «Отключить», чтобы снять блокировку.",
+    "ar": "انقطع الاتصال — مفتاح الإيقاف مفعّل فبقي الإنترنت محجوبًا عن التطبيقات. اضغط قطع الاتصال لتحريره.",
+    "zh": "连接中断——Kill Switch 已开启，应用的网络保持阻断。点击“断开连接”即可解除。",
+    "tr": "Bağlantı koptu — Kill Switch açık olduğu için uygulamaların interneti engelli. Serbest bırakmak için Bağlantıyı Kes'e basın."
+  },
+  "ovpnDropped": {
+    "en": "The OpenVPN connection dropped.",
+    "fa": "اتصال OpenVPN قطع شد.",
+    "ru": "Соединение OpenVPN оборвалось.",
+    "ar": "انقطع اتصال OpenVPN.",
+    "zh": "OpenVPN 连接已中断。",
+    "tr": "OpenVPN bağlantısı koptu."
+  },
+  "wgDropped": {
+    "en": "The WireGuard connection dropped.",
+    "fa": "اتصال WireGuard قطع شد.",
+    "ru": "Соединение WireGuard оборвалось.",
+    "ar": "انقطع اتصال WireGuard.",
+    "zh": "WireGuard 连接已中断。",
+    "tr": "WireGuard bağlantısı koptu."
+  },
+  "connectTimeout": {
+    "en": "Connection timed out.",
+    "fa": "زمان اتصال به پایان رسید.",
+    "ru": "Время подключения истекло.",
+    "ar": "انتهت مهلة الاتصال.",
+    "zh": "连接超时。",
+    "tr": "Bağlantı zaman aşımına uğradı."
+  },
+  "tunCreateFailed": {
+    "en": "Could not create the client interface (TUN).",
+    "fa": "ساخت کارت شبکه کلاینت (TUN) ناموفق بود.",
+    "ru": "Не удалось создать клиент-интерфейс (TUN).",
+    "ar": "تعذّر إنشاء واجهة العميل (TUN).",
+    "zh": "无法创建 客户端 接口（TUN）。",
+    "tr": "istemci arayüzü (TUN) oluşturulamadı."
+  },
+  "serverNoResponse": {
+    "en": "The server did not respond through the tunnel.",
+    "fa": "سرور از طریق تونل پاسخ نداد.",
+    "ru": "Сервер не ответил через туннель.",
+    "ar": "لم يستجب الخادم عبر النفق.",
+    "zh": "服务器未通过隧道响应。",
+    "tr": "Sunucu tünel üzerinden yanıt vermedi."
+  },
+  "allServersFailed": {
+    "en": "None of the servers could connect. Try again or pick another server.",
+    "fa": "هیچ‌کدام از سرورها وصل نشد. دوباره تلاش کنید یا سرور دیگری انتخاب کنید.",
+    "ru": "Не удалось подключиться ни к одному серверу. Повторите попытку или выберите другой сервер.",
+    "ar": "تعذّر الاتصال بأي خادم. حاول مجددًا أو اختر خادمًا آخر.",
+    "zh": "所有服务器均无法连接。请重试或选择其他服务器。",
+    "tr": "Hiçbir sunucuya bağlanılamadı. Tekrar deneyin veya başka bir sunucu seçin."
+  },
+  "vpnPermissionRevoked": {
+    "en": "Client permission was revoked by the system or another client app.",
+    "fa": "مجوز کلاینت توسط سیستم یا یک برنامه کلاینت دیگر گرفته شد.",
+    "ru": "Разрешение клиент отозвано системой или другим клиент-приложением.",
+    "ar": "تم سحب إذن العميل من قِبل النظام أو تطبيق العميل آخر.",
+    "zh": "客户端 权限已被系统或其他 客户端 应用收回。",
+    "tr": "istemci izni sistem veya başka bir istemci uygulaması tarafından geri alındı."
+  },
+  "unknown": {
+    "en": "Unknown",
+    "fa": "نامشخص",
+    "ru": "Неизвестно",
+    "ar": "غير معروف",
+    "zh": "未知",
+    "tr": "Bilinmiyor"
+  },
+  "checkError": {
+    "en": "Check failed",
+    "fa": "خطا در بررسی",
+    "ru": "Ошибка проверки",
+    "ar": "فشل الفحص",
+    "zh": "检查失败",
+    "tr": "Kontrol başarısız"
+  },
+  "groupCustom": {
+    "en": "Custom",
+    "fa": "دستی",
+    "ru": "Вручную",
+    "ar": "يدوي",
+    "zh": "手动",
+    "tr": "Özel"
+  },
+  "pingError": {
+    "en": "Error",
+    "fa": "خطا",
+    "ru": "Ошибка",
+    "ar": "خطأ",
+    "zh": "错误",
+    "tr": "Hata"
+  },
+  "pingClosed": {
+    "en": "Closed",
+    "fa": "قطع",
+    "ru": "Закрыт",
+    "ar": "مغلق",
+    "zh": "已关闭",
+    "tr": "Kapalı"
+  },
+  "pingTimeout": {
+    "en": "Timeout",
+    "fa": "تایم‌اوت",
+    "ru": "Тайм-аут",
+    "ar": "انتهت المهلة",
+    "zh": "超时",
+    "tr": "Zaman aşımı"
+  },
+  "notifPrimed": {
+    "en": "Notifications are on. You'll be told when the client connects or drops.",
+    "fa": "اعلان‌ها فعال است؛ هنگام وصل یا قطع شدن کلاینت خبرتان می‌کنیم.",
+    "ru": "Уведомления включены. Вы узнаете, когда клиент подключится или отключится.",
+    "ar": "الإشعارات مفعّلة. سنخبرك عند اتصال العميل أو انقطاعه.",
+    "zh": "通知已开启。客户端 连接或断开时会提醒您。",
+    "tr": "Bildirimler açık. istemci bağlandığında veya koptuğunda haber verilecek."
+  },
+  "subTooManyRedirects": {
+    "en": "Too many redirects.",
+    "fa": "تعداد تغییر مسیر بیش از حد مجاز است.",
+    "ru": "Слишком много перенаправлений.",
+    "ar": "عدد كبير جدًا من عمليات إعادة التوجيه.",
+    "zh": "重定向次数过多。",
+    "tr": "Çok fazla yönlendirme."
+  },
+  "subBadUrl": {
+    "en": "Invalid subscription URL.",
+    "fa": "آدرس سابسکریپشن نامعتبر است.",
+    "ru": "Неверный адрес подписки.",
+    "ar": "رابط الاشتراك غير صالح.",
+    "zh": "订阅地址无效。",
+    "tr": "Geçersiz abonelik adresi."
+  },
+  "subOnlyHttp": {
+    "en": "Only http/https URLs are supported.",
+    "fa": "فقط آدرس‌های http/https پشتیبانی می‌شوند.",
+    "ru": "Поддерживаются только адреса http/https.",
+    "ar": "يتم دعم روابط http/https فقط.",
+    "zh": "仅支持 http/https 地址。",
+    "tr": "Yalnızca http/https adresleri desteklenir."
+  },
+  "subBadRedirect": {
+    "en": "The subscription redirect address is invalid.",
+    "fa": "آدرس تغییر مسیر سابسکریپشن نامعتبر است.",
+    "ru": "Неверный адрес перенаправления подписки.",
+    "ar": "عنوان إعادة توجيه الاشتراك غير صالح.",
+    "zh": "订阅重定向地址无效。",
+    "tr": "Abonelik yönlendirme adresi geçersiz."
+  },
+  "subHttpsDowngrade": {
+    "en": "The subscription server redirected to an insecure (http) address; download stopped.",
+    "fa": "سرور سابسکریپشن به آدرس ناامن (http) تغییر مسیر داد؛ دریافت متوقف شد.",
+    "ru": "Сервер подписки перенаправил на небезопасный адрес (http); загрузка остановлена.",
+    "ar": "أعاد خادم الاشتراك التوجيه إلى عنوان غير آمن (http)؛ تم إيقاف التنزيل.",
+    "zh": "订阅服务器重定向到不安全的（http）地址，已停止下载。",
+    "tr": "Abonelik sunucusu güvensiz (http) bir adrese yönlendirdi; indirme durduruldu."
+  },
+  "subBadStatus": {
+    "en": "Invalid response from the subscription server (code {code}).",
+    "fa": "پاسخ نامعتبر از سرور سابسکریپشن (کد {code}).",
+    "ru": "Неверный ответ сервера подписки (код {code}).",
+    "ar": "استجابة غير صالحة من خادم الاشتراك (الرمز {code}).",
+    "zh": "订阅服务器响应无效（代码 {code}）。",
+    "tr": "Abonelik sunucusundan geçersiz yanıt (kod {code})."
+  },
+  "subTooLarge": {
+    "en": "The subscription response is too large.",
+    "fa": "حجم پاسخ سابسکریپشن بیش از حد مجاز است.",
+    "ru": "Ответ подписки слишком большой.",
+    "ar": "استجابة الاشتراك كبيرة جدًا.",
+    "zh": "订阅响应过大。",
+    "tr": "Abonelik yanıtı çok büyük."
+  },
+  "subTimeout": {
+    "en": "The subscription server timed out.",
+    "fa": "زمان اتصال به سرور سابسکریپشن به پایان رسید (تایم‌اوت).",
+    "ru": "Сервер подписки не ответил вовремя.",
+    "ar": "انتهت مهلة خادم الاشتراك.",
+    "zh": "订阅服务器超时。",
+    "tr": "Abonelik sunucusu zaman aşımına uğradı."
+  },
+  "subNoUrl": {
+    "en": "No subscription URL entered.",
+    "fa": "آدرس سابسکریپشن وارد نشده است.",
+    "ru": "Адрес подписки не указан.",
+    "ar": "لم يتم إدخال رابط الاشتراك.",
+    "zh": "未输入订阅地址。",
+    "tr": "Abonelik adresi girilmedi."
+  },
+  "subNoServers": {
+    "en": "No supported configs were found in this subscription.",
+    "fa": "هیچ کانفیگ پشتیبانی‌شده‌ای در این سابسکریپشن پیدا نشد.",
+    "ru": "В этой подписке не найдено поддерживаемых конфигураций.",
+    "ar": "لم يتم العثور على إعدادات مدعومة في هذا الاشتراك.",
+    "zh": "该订阅中未找到受支持的配置。",
+    "tr": "Bu abonelikte desteklenen yapılandırma bulunamadı."
+  },
+  "subUsage": {
+    "en": "Used: {used} / {total}",
+    "fa": "مصرف: {used} / {total}",
+    "ru": "Использовано: {used} / {total}",
+    "ar": "المستخدم: {used} / {total}",
+    "zh": "已用：{used} / {total}",
+    "tr": "Kullanılan: {used} / {total}"
+  },
+  "unlimited": {
+    "en": "Unlimited",
+    "fa": "نامحدود",
+    "ru": "Безлимит",
+    "ar": "غير محدود",
+    "zh": "无限制",
+    "tr": "Sınırsız"
+  },
+  "downloadFailed": {
+    "en": "Download failed.",
+    "fa": "دریافت ناموفق بود.",
+    "ru": "Загрузка не удалась.",
+    "ar": "فشل التنزيل.",
+    "zh": "下载失败。",
+    "tr": "İndirme başarısız."
+  },
+  "fileEmpty": {
+    "en": "The file is empty.",
+    "fa": "فایل خالی است.",
+    "ru": "Файл пуст.",
+    "ar": "الملف فارغ.",
+    "zh": "文件为空。",
+    "tr": "Dosya boş."
+  },
+  "fileTooLarge": {
+    "en": "The file is too large.",
+    "fa": "حجم فایل بیش از حد مجاز است.",
+    "ru": "Файл слишком большой.",
+    "ar": "الملف كبير جدًا.",
+    "zh": "文件过大。",
+    "tr": "Dosya çok büyük."
+  },
+  "ovpnFileTooLarge": {
+    "en": "The OpenVPN config file is too large.",
+    "fa": "حجم فایل کانفیگ OpenVPN بیش از حد مجاز است.",
+    "ru": "Файл конфигурации OpenVPN слишком большой.",
+    "ar": "ملف إعداد OpenVPN كبير جدًا.",
+    "zh": "OpenVPN 配置文件过大。",
+    "tr": "OpenVPN yapılandırma dosyası çok büyük."
+  },
+  "wgFileTooLarge": {
+    "en": "The WireGuard file is too large.",
+    "fa": "حجم فایل WireGuard بیش از حد مجاز است.",
+    "ru": "Файл WireGuard слишком большой.",
+    "ar": "ملف WireGuard كبير جدًا.",
+    "zh": "WireGuard 文件过大。",
+    "tr": "WireGuard dosyası çok büyük."
+  },
+  "wgInvalidFile": {
+    "en": "Invalid WireGuard file ([Interface] and [Peer] are required).",
+    "fa": "فایل WireGuard نامعتبر است ([Interface] و [Peer] لازم است).",
+    "ru": "Неверный файл WireGuard (нужны [Interface] и [Peer]).",
+    "ar": "ملف WireGuard غير صالح (يلزم [Interface] و[Peer]).",
+    "zh": "WireGuard 文件无效（需要 [Interface] 和 [Peer]）。",
+    "tr": "Geçersiz WireGuard dosyası ([Interface] ve [Peer] gerekli)."
+  },
+  "profileNotFound": {
+    "en": "Profile not found.",
+    "fa": "پروفایل یافت نشد.",
+    "ru": "Профиль не найден.",
+    "ar": "لم يتم العثور على الملف الشخصي.",
+    "zh": "未找到配置文件。",
+    "tr": "Profil bulunamadı."
+  },
+  "accountNotFound": {
+    "en": "Account not found.",
+    "fa": "اکانت یافت نشد.",
+    "ru": "Аккаунт не найден.",
+    "ar": "لم يتم العثور على الحساب.",
+    "zh": "未找到账户。",
+    "tr": "Hesap bulunamadı."
+  },
+  "sshPasswordRequired": {
+    "en": "Enter the SSH password.",
+    "fa": "پسورد SSH را وارد کنید.",
+    "ru": "Введите пароль SSH.",
+    "ar": "أدخل كلمة مرور SSH.",
+    "zh": "请输入 SSH 密码。",
+    "tr": "SSH parolasını girin."
+  },
+  "sshInvalidFormat": {
+    "en": "Invalid SSH account format.",
+    "fa": "فرمت اکانت SSH نامعتبر است.",
+    "ru": "Неверный формат аккаунта SSH.",
+    "ar": "تنسيق حساب SSH غير صالح.",
+    "zh": "SSH 账户格式无效。",
+    "tr": "Geçersiz SSH hesap biçimi."
+  },
+  "unknownConfigType": {
+    "en": "Unrecognized file type (only OpenVPN, WireGuard, SSH and V2Ray links).",
+    "fa": "نوع فایل شناسایی نشد (فقط OpenVPN، WireGuard، SSH و لینک‌های V2Ray).",
+    "ru": "Неизвестный тип файла (поддерживаются OpenVPN, WireGuard, SSH и ссылки V2Ray).",
+    "ar": "نوع ملف غير معروف (فقط OpenVPN وWireGuard وSSH وروابط V2Ray).",
+    "zh": "无法识别的文件类型（仅支持 OpenVPN、WireGuard、SSH 和 V2Ray 链接）。",
+    "tr": "Tanınmayan dosya türü (yalnızca OpenVPN, WireGuard, SSH ve V2Ray bağlantıları)."
+  },
+  "secureStorageUnavailable": {
+    "en": "The system's secure storage is not available.",
+    "fa": "رمزنگاری امن سیستم‌عامل در دسترس نیست.",
+    "ru": "Защищённое хранилище системы недоступно.",
+    "ar": "التخزين الآمن للنظام غير متاح.",
+    "zh": "系统安全存储不可用。",
+    "tr": "Sistemin güvenli depolaması kullanılamıyor."
+  },
+  "secureStorageNoSave": {
+    "en": "The system's secure storage is not available; the password was not saved.",
+    "fa": "رمزنگاری امن سیستم‌عامل در دسترس نیست؛ پسورد ذخیره نشد.",
+    "ru": "Защищённое хранилище системы недоступно; пароль не сохранён.",
+    "ar": "التخزين الآمن للنظام غير متاح؛ لم يتم حفظ كلمة المرور.",
+    "zh": "系统安全存储不可用，密码未保存。",
+    "tr": "Sistemin güvenli depolaması kullanılamıyor; parola kaydedilmedi."
+  },
+  "sshHostInvalid": {
+    "en": "Invalid SSH server address.",
+    "fa": "آدرس سرور SSH نامعتبر است.",
+    "ru": "Неверный адрес сервера SSH.",
+    "ar": "عنوان خادم SSH غير صالح.",
+    "zh": "SSH 服务器地址无效。",
+    "tr": "Geçersiz SSH sunucu adresi."
+  },
+  "sshPortInvalid": {
+    "en": "Invalid SSH port (1–65535).",
+    "fa": "پورت SSH نامعتبر است (۱ تا ۶۵۵۳۵).",
+    "ru": "Неверный порт SSH (1–65535).",
+    "ar": "منفذ SSH غير صالح (1–65535).",
+    "zh": "SSH 端口无效（1–65535）。",
+    "tr": "Geçersiz SSH portu (1–65535)."
+  },
+  "udpgwPortInvalid": {
+    "en": "Invalid UDPGW port (1–65535).",
+    "fa": "پورت UDPGW نامعتبر است (۱ تا ۶۵۵۳۵).",
+    "ru": "Неверный порт UDPGW (1–65535).",
+    "ar": "منفذ UDPGW غير صالح (1–65535).",
+    "zh": "UDPGW 端口无效（1–65535）。",
+    "tr": "Geçersiz UDPGW portu (1–65535)."
+  },
+  "sshUserInvalid": {
+    "en": "Invalid SSH username.",
+    "fa": "نام کاربری SSH نامعتبر است.",
+    "ru": "Неверное имя пользователя SSH.",
+    "ar": "اسم مستخدم SSH غير صالح.",
+    "zh": "SSH 用户名无效。",
+    "tr": "Geçersiz SSH kullanıcı adı."
+  },
+  "wgInvalid": {
+    "en": "Invalid WireGuard config.",
+    "fa": "فایل WireGuard نامعتبر است.",
+    "ru": "Неверная конфигурация WireGuard.",
+    "ar": "إعداد WireGuard غير صالح.",
+    "zh": "WireGuard 配置无效。",
+    "tr": "Geçersiz WireGuard yapılandırması."
+  },
+  "wgPrivateKeyInvalid": {
+    "en": "Invalid PrivateKey in the WireGuard config.",
+    "fa": "PrivateKey در کانفیگ WireGuard نامعتبر است.",
+    "ru": "Неверный PrivateKey в конфигурации WireGuard.",
+    "ar": "قيمة PrivateKey في إعداد WireGuard غير صالحة.",
+    "zh": "WireGuard 配置中的 PrivateKey 无效。",
+    "tr": "WireGuard yapılandırmasında geçersiz PrivateKey."
+  },
+  "wgPublicKeyInvalid": {
+    "en": "Invalid server PublicKey in the WireGuard config.",
+    "fa": "PublicKey سرور در کانفیگ WireGuard نامعتبر است.",
+    "ru": "Неверный PublicKey сервера в конфигурации WireGuard.",
+    "ar": "قيمة PublicKey للخادم في إعداد WireGuard غير صالحة.",
+    "zh": "WireGuard 配置中的服务器 PublicKey 无效。",
+    "tr": "WireGuard yapılandırmasında geçersiz sunucu PublicKey'i."
+  },
+  "wgPskInvalid": {
+    "en": "Invalid PresharedKey in the WireGuard config.",
+    "fa": "PresharedKey در کانفیگ WireGuard نامعتبر است.",
+    "ru": "Неверный PresharedKey в конфигурации WireGuard.",
+    "ar": "قيمة PresharedKey في إعداد WireGuard غير صالحة.",
+    "zh": "WireGuard 配置中的 PresharedKey 无效。",
+    "tr": "WireGuard yapılandırmasında geçersiz PresharedKey."
+  },
+  "wgEndpointInvalid": {
+    "en": "Invalid Endpoint in the WireGuard config.",
+    "fa": "Endpoint در کانفیگ WireGuard نامعتبر است.",
+    "ru": "Неверный Endpoint в конфигурации WireGuard.",
+    "ar": "قيمة Endpoint في إعداد WireGuard غير صالحة.",
+    "zh": "WireGuard 配置中的 Endpoint 无效。",
+    "tr": "WireGuard yapılandırmasında geçersiz Endpoint."
+  },
+  "wgNoAddress": {
+    "en": "The [Interface] section of the WireGuard config has no Address.",
+    "fa": "Address در بخش [Interface] کانفیگ WireGuard وجود ندارد.",
+    "ru": "В разделе [Interface] конфигурации WireGuard нет Address.",
+    "ar": "لا يحتوي قسم [Interface] في إعداد WireGuard على Address.",
+    "zh": "WireGuard 配置的 [Interface] 部分缺少 Address。",
+    "tr": "WireGuard yapılandırmasının [Interface] bölümünde Address yok."
+  },
+  "wgNoPrivateKey": {
+    "en": "WireGuard private key not found; import the config again.",
+    "fa": "کلید خصوصی WireGuard پیدا نشد؛ کانفیگ را دوباره وارد کنید.",
+    "ru": "Закрытый ключ WireGuard не найден; импортируйте конфигурацию снова.",
+    "ar": "لم يتم العثور على المفتاح الخاص لـ WireGuard؛ استورد الإعداد مرة أخرى.",
+    "zh": "未找到 WireGuard 私钥，请重新导入配置。",
+    "tr": "WireGuard özel anahtarı bulunamadı; yapılandırmayı yeniden içe aktarın."
+  },
+  "coreBinaryMissing": {
+    "en": "Core binary not found: {path}",
+    "fa": "باینری هسته یافت نشد: {path}",
+    "ru": "Исполняемый файл ядра не найден: {path}",
+    "ar": "لم يتم العثور على ملف النواة: {path}",
+    "zh": "未找到内核程序：{path}",
+    "tr": "Çekirdek dosyası bulunamadı: {path}"
+  },
+  "wintunLocked": {
+    "en": "{apps} is running and has locked the Wintun adapter. Please close {apps} completely first.",
+    "fa": "برنامه {apps} در حال اجراست و کارت شبکه Wintun را قفل کرده است. لطفاً ابتدا {apps} را کاملاً ببندید.",
+    "ru": "Запущено {apps}, и оно заблокировало адаптер Wintun. Сначала полностью закройте {apps}.",
+    "ar": "يعمل {apps} وقد قفل محول Wintun. يرجى إغلاق {apps} تمامًا أولاً.",
+    "zh": "{apps} 正在运行并占用了 Wintun 网卡。请先完全关闭 {apps}。",
+    "tr": "{apps} çalışıyor ve Wintun bağdaştırıcısını kilitledi. Lütfen önce {apps} uygulamasını tamamen kapatın."
+  },
+  "tunNeedsAdmin": {
+    "en": "TUN mode (full WebRTC/IP leak protection) needs the app to run as administrator.",
+    "fa": "حالت TUN (ضد نشت کامل WebRTC و IP) نیازمند اجرای برنامه به صورت Run as administrator است.",
+    "ru": "Режиму TUN (полная защита от утечек WebRTC/IP) нужен запуск от имени администратора.",
+    "ar": "يتطلب وضع TUN (حماية كاملة من تسريب WebRTC/IP) تشغيل التطبيق كمسؤول.",
+    "zh": "TUN 模式（完整防 WebRTC/IP 泄漏）需要以管理员身份运行应用。",
+    "tr": "TUN modu (tam WebRTC/IP sızıntı koruması) uygulamanın yönetici olarak çalışmasını gerektirir."
+  },
+  "tunStartFailed": {
+    "en": "Failed to start the virtual TUN adapter. Check the logs.",
+    "fa": "خطا در راه‌اندازی کارت شبکه مجازی TUN. لاگ‌ها را بررسی کنید.",
+    "ru": "Не удалось запустить виртуальный адаптер TUN. Проверьте журнал.",
+    "ar": "فشل تشغيل محول TUN الافتراضي. راجع السجلات.",
+    "zh": "虚拟 TUN 网卡启动失败，请查看日志。",
+    "tr": "Sanal TUN bağdaştırıcısı başlatılamadı. Günlüklere bakın."
+  },
+  "coreStopped": {
+    "en": "The core stopped. Check the logs.",
+    "fa": "هسته متوقف شد. لاگ‌ها را بررسی کنید.",
+    "ru": "Ядро остановилось. Проверьте журнал.",
+    "ar": "توقفت النواة. راجع السجلات.",
+    "zh": "内核已停止，请查看日志。",
+    "tr": "Çekirdek durdu. Günlüklere bakın."
+  },
+  "xrayStopped": {
+    "en": "The Xray core stopped or its port is unavailable. Check the logs.",
+    "fa": "هسته Xray متوقف شد یا پورت در دسترس نیست. لاگ‌ها را بررسی کنید.",
+    "ru": "Ядро Xray остановилось или его порт недоступен. Проверьте журнал.",
+    "ar": "توقفت نواة Xray أو أن منفذها غير متاح. راجع السجلات.",
+    "zh": "Xray 内核已停止或端口不可用，请查看日志。",
+    "tr": "Xray çekirdeği durdu veya portu kullanılamıyor. Günlüklere bakın."
+  },
+  "wgHostNotFound": {
+    "en": "WireGuard server address ({host}) not found. Check your internet or the config.",
+    "fa": "آدرس سرور WireGuard ({host}) پیدا نشد. اینترنت یا کانفیگ را بررسی کنید.",
+    "ru": "Адрес сервера WireGuard ({host}) не найден. Проверьте интернет или конфигурацию.",
+    "ar": "لم يتم العثور على عنوان خادم WireGuard ({host}). تحقق من الإنترنت أو الإعداد.",
+    "zh": "找不到 WireGuard 服务器地址（{host}）。请检查网络或配置。",
+    "tr": "WireGuard sunucu adresi ({host}) bulunamadı. İnternetinizi veya yapılandırmayı kontrol edin."
+  },
+  "sshHostNotFound": {
+    "en": "SSH server address ({host}) not found. Check your internet or the address.",
+    "fa": "آدرس سرور SSH ({host}) پیدا نشد. اینترنت یا آدرس را بررسی کنید.",
+    "ru": "Адрес сервера SSH ({host}) не найден. Проверьте интернет или адрес.",
+    "ar": "لم يتم العثور على عنوان خادم SSH ({host}). تحقق من الإنترنت أو العنوان.",
+    "zh": "找不到 SSH 服务器地址（{host}）。请检查网络或地址。",
+    "tr": "SSH sunucu adresi ({host}) bulunamadı. İnternetinizi veya adresi kontrol edin."
+  },
+  "updBadUrl": {
+    "en": "Invalid core download URL (only official GitHub releases are allowed).",
+    "fa": "آدرس دانلود هسته نامعتبر است (فقط ریلیزهای رسمی گیت‌هاب مجاز هستند).",
+    "ru": "Неверный адрес загрузки ядра (разрешены только официальные релизы GitHub).",
+    "ar": "رابط تنزيل النواة غير صالح (يُسمح فقط بإصدارات GitHub الرسمية).",
+    "zh": "内核下载地址无效（仅允许 GitHub 官方发布）。",
+    "tr": "Geçersiz çekirdek indirme adresi (yalnızca resmi GitHub sürümlerine izin verilir)."
+  },
+  "updNoSha": {
+    "en": "The official SHA-256 hash could not be fetched from GitHub, so the update was not installed. Try again later.",
+    "fa": "هش رسمی SHA-256 این فایل از گیت‌هاب دریافت نشد؛ برای امنیت، بروزرسانی انجام نشد. بعداً دوباره تلاش کنید.",
+    "ru": "Не удалось получить официальный хеш SHA-256 с GitHub, поэтому обновление не установлено. Повторите позже.",
+    "ar": "تعذّر جلب تجزئة SHA-256 الرسمية من GitHub، لذا لم يتم تثبيت التحديث. حاول لاحقًا.",
+    "zh": "无法从 GitHub 获取官方 SHA-256 校验值，为安全起见未安装更新。请稍后重试。",
+    "tr": "Resmi SHA-256 özeti GitHub'dan alınamadı, bu yüzden güncelleme yüklenmedi. Daha sonra tekrar deneyin."
+  },
+  "updBadStatus": {
+    "en": "Invalid response from GitHub (code {code}).",
+    "fa": "پاسخ نامعتبر از سرور گیت‌هاب (کد: {code}).",
+    "ru": "Неверный ответ GitHub (код {code}).",
+    "ar": "استجابة غير صالحة من GitHub (الرمز {code}).",
+    "zh": "GitHub 响应无效（代码 {code}）。",
+    "tr": "GitHub'dan geçersiz yanıt (kod {code})."
+  },
+  "updParseError": {
+    "en": "Could not read GitHub's response.",
+    "fa": "خطا در پردازش پاسخ گیت‌هاب.",
+    "ru": "Не удалось разобрать ответ GitHub.",
+    "ar": "تعذّرت قراءة استجابة GitHub.",
+    "zh": "无法解析 GitHub 的响应。",
+    "tr": "GitHub yanıtı okunamadı."
+  },
+  "updNetError": {
+    "en": "Could not reach GitHub: {msg}",
+    "fa": "خطا در برقراری ارتباط با گیت‌هاب: {msg}",
+    "ru": "Не удалось связаться с GitHub: {msg}",
+    "ar": "تعذّر الوصول إلى GitHub: {msg}",
+    "zh": "无法连接 GitHub：{msg}",
+    "tr": "GitHub'a ulaşılamadı: {msg}"
+  },
+  "updTimeout": {
+    "en": "The update check timed out.",
+    "fa": "زمان بررسی بروزرسانی به پایان رسید (تایم‌اوت).",
+    "ru": "Время проверки обновлений истекло.",
+    "ar": "انتهت مهلة التحقق من التحديثات.",
+    "zh": "检查更新超时。",
+    "tr": "Güncelleme kontrolü zaman aşımına uğradı."
+  },
+  "updHttpsOnly": {
+    "en": "Downloads are only allowed over HTTPS.",
+    "fa": "دانلود فقط از طریق HTTPS مجاز است.",
+    "ru": "Загрузка разрешена только по HTTPS.",
+    "ar": "يُسمح بالتنزيل عبر HTTPS فقط.",
+    "zh": "仅允许通过 HTTPS 下载。",
+    "tr": "İndirmelere yalnızca HTTPS üzerinden izin verilir."
+  },
+  "updDownloadStatus": {
+    "en": "Download server error: {code}",
+    "fa": "کد خطای دانلود از سرور: {code}",
+    "ru": "Ошибка сервера загрузки: {code}",
+    "ar": "خطأ في خادم التنزيل: {code}",
+    "zh": "下载服务器错误：{code}",
+    "tr": "İndirme sunucusu hatası: {code}"
+  },
+  "updStalled": {
+    "en": "The connection stalled while downloading (internet timeout).",
+    "fa": "اتصال در حین دریافت دیتا به پایان رسید (تایم‌اوت اینترنت).",
+    "ru": "Соединение прервалось во время загрузки (тайм-аут).",
+    "ar": "توقف الاتصال أثناء التنزيل (انتهت مهلة الإنترنت).",
+    "zh": "下载过程中连接中断（网络超时）。",
+    "tr": "İndirme sırasında bağlantı durdu (internet zaman aşımı)."
+  },
+  "updDownloading": {
+    "en": "Downloading: {percent}%",
+    "fa": "در حال دریافت فایل: {percent}%",
+    "ru": "Загрузка: {percent}%",
+    "ar": "جارٍ التنزيل: {percent}%",
+    "zh": "正在下载：{percent}%",
+    "tr": "İndiriliyor: %{percent}"
+  },
+  "updDownloadError": {
+    "en": "Could not connect to the download server: {msg}",
+    "fa": "خطا در اتصال به سرور دانلود: {msg}",
+    "ru": "Не удалось подключиться к серверу загрузки: {msg}",
+    "ar": "تعذّر الاتصال بخادم التنزيل: {msg}",
+    "zh": "无法连接下载服务器：{msg}",
+    "tr": "İndirme sunucusuna bağlanılamadı: {msg}"
+  },
+  "updConnectTimeout": {
+    "en": "Connecting to the server timed out.",
+    "fa": "زمان اتصال اولیه به سرور به پایان رسید (تایم‌اوت).",
+    "ru": "Время подключения к серверу истекло.",
+    "ar": "انتهت مهلة الاتصال بالخادم.",
+    "zh": "连接服务器超时。",
+    "tr": "Sunucuya bağlanma zaman aşımına uğradı."
+  },
+  "updDisconnectFirst": {
+    "en": "Disconnect the client before updating the core.",
+    "fa": "برای بروزرسانی هسته، لطفاً ابتدا اتصال کلاینت را قطع کنید.",
+    "ru": "Перед обновлением ядра отключите клиент.",
+    "ar": "اقطع اتصال العميل قبل تحديث النواة.",
+    "zh": "更新内核前请先断开 客户端。",
+    "tr": "Çekirdeği güncellemeden önce istemci bağlantısını kesin."
+  },
+  "updNoAsset": {
+    "en": "Download URL for {core} not found.",
+    "fa": "آدرس دانلود هسته {core} یافت نشد.",
+    "ru": "Адрес загрузки {core} не найден.",
+    "ar": "لم يتم العثور على رابط تنزيل {core}.",
+    "zh": "未找到 {core} 的下载地址。",
+    "tr": "{core} için indirme adresi bulunamadı."
+  },
+  "updStarting": {
+    "en": "Starting download of the latest {core}...",
+    "fa": "شروع دانلود آخرین نسخه {core}...",
+    "ru": "Начинается загрузка последней версии {core}...",
+    "ar": "بدء تنزيل أحدث إصدار من {core}...",
+    "zh": "开始下载最新的 {core}...",
+    "tr": "En son {core} indirilmeye başlanıyor..."
+  },
+  "updShaMismatch": {
+    "en": "Security check failed: the downloaded file's SHA-256 does not match the official release.",
+    "fa": "بررسی امنیتی ناموفق بود: هش SHA-256 فایل دانلود شده با نسخه رسمی مطابقت ندارد.",
+    "ru": "Проверка безопасности не пройдена: SHA-256 загруженного файла не совпадает с официальным релизом.",
+    "ar": "فشل فحص الأمان: تجزئة SHA-256 للملف الذي تم تنزيله لا تطابق الإصدار الرسمي.",
+    "zh": "安全检查失败：下载文件的 SHA-256 与官方版本不符。",
+    "tr": "Güvenlik kontrolü başarısız: indirilen dosyanın SHA-256 değeri resmi sürümle eşleşmiyor."
+  },
+  "updExtracting": {
+    "en": "Extracting and replacing the core files...",
+    "fa": "در حال استخراج و جایگزینی فایل‌های هسته...",
+    "ru": "Распаковка и замена файлов ядра...",
+    "ar": "جارٍ استخراج ملفات النواة واستبدالها...",
+    "zh": "正在解压并替换内核文件...",
+    "tr": "Çekirdek dosyaları çıkarılıp değiştiriliyor..."
+  },
+  "updExeMissing": {
+    "en": "{file} was not found in the downloaded archive.",
+    "fa": "فایل {file} در آرشیو دریافتی یافت نشد.",
+    "ru": "{file} не найден в загруженном архиве.",
+    "ar": "لم يتم العثور على {file} في الأرشيف الذي تم تنزيله.",
+    "zh": "下载的压缩包中未找到 {file}。",
+    "tr": "İndirilen arşivde {file} bulunamadı."
+  },
+  "updDone": {
+    "en": "{core} core updated successfully!",
+    "fa": "بروزرسانی هسته {core} با موفقیت انجام شد!",
+    "ru": "Ядро {core} успешно обновлено!",
+    "ar": "تم تحديث نواة {core} بنجاح!",
+    "zh": "{core} 内核更新成功！",
+    "tr": "{core} çekirdeği başarıyla güncellendi!"
+  },
+  "updExtractFailed": {
+    "en": "Could not extract the archive: {msg}",
+    "fa": "خطا در استخراج فایل آرشیو: {msg}",
+    "ru": "Не удалось распаковать архив: {msg}",
+    "ar": "تعذّر استخراج الأرشيف: {msg}",
+    "zh": "无法解压压缩包：{msg}",
+    "tr": "Arşiv çıkarılamadı: {msg}"
+  },
+  "updWinOnly": {
+    "en": "Automatic core updates are only supported on Windows for now.",
+    "fa": "بروزرسانی خودکار هسته فعلاً فقط در ویندوز پشتیبانی می‌شود.",
+    "ru": "Автоматическое обновление ядра пока поддерживается только в Windows.",
+    "ar": "التحديث التلقائي للنواة مدعوم حاليًا على Windows فقط.",
+    "zh": "目前仅 Windows 支持自动更新内核。",
+    "tr": "Otomatik çekirdek güncellemesi şimdilik yalnızca Windows'ta destekleniyor."
+  },
+  "updUnavailable": {
+    "en": "The update service is not available.",
+    "fa": "سرویس بروزرسانی در دسترس نیست.",
+    "ru": "Служба обновления недоступна.",
+    "ar": "خدمة التحديث غير متاحة.",
+    "zh": "更新服务不可用。",
+    "tr": "Güncelleme hizmeti kullanılamıyor."
+  },
+  "updNeedsAdmin": {
+    "en": "Downloading and replacing core files needs the app to run as Administrator.",
+    "fa": "برای دانلود و جایگزینی فایل‌های هسته نیاز به اجرای برنامه با دسترسی Administrator است.",
+    "ru": "Для загрузки и замены файлов ядра нужен запуск от имени администратора.",
+    "ar": "يتطلب تنزيل ملفات النواة واستبدالها تشغيل التطبيق كمسؤول.",
+    "zh": "下载并替换内核文件需要以管理员身份运行应用。",
+    "tr": "Çekirdek dosyalarını indirip değiştirmek için uygulamanın Yönetici olarak çalışması gerekir."
+  },
+  "updFailed": {
+    "en": "Update failed.",
+    "fa": "بروزرسانی ناموفق بود.",
+    "ru": "Обновление не удалось.",
+    "ar": "فشل التحديث.",
+    "zh": "更新失败。",
+    "tr": "Güncelleme başarısız."
+  },
+  "invalidCoreType": {
+    "en": "Invalid core type.",
+    "fa": "نوع هسته نامعتبر است.",
+    "ru": "Неверный тип ядра.",
+    "ar": "نوع النواة غير صالح.",
+    "zh": "内核类型无效。",
+    "tr": "Geçersiz çekirdek türü."
+  },
+  "ovpnEmpty": {
+    "en": "The OpenVPN config file is empty.",
+    "fa": "فایل کانفیگ OpenVPN خالی است.",
+    "ru": "Файл конфигурации OpenVPN пуст.",
+    "ar": "ملف إعداد OpenVPN فارغ.",
+    "zh": "OpenVPN 配置文件为空。",
+    "tr": "OpenVPN yapılandırma dosyası boş."
+  },
+  "ovpnInvalid": {
+    "en": "Invalid OpenVPN config file.",
+    "fa": "فایل کانفیگ OpenVPN نامعتبر است.",
+    "ru": "Неверный файл конфигурации OpenVPN.",
+    "ar": "ملف إعداد OpenVPN غير صالح.",
+    "zh": "OpenVPN 配置文件无效。",
+    "tr": "Geçersiz OpenVPN yapılandırma dosyası."
+  },
+  "ovpnExternalFile": {
+    "en": "This config refers to an external file \"{file}\" ({directive}). Please import a single-file (inline) config.",
+    "fa": "این کانفیگ به فایل خارجی \"{file}\" ارجاع می‌دهد ({directive}). لطفاً کانفیگ تک‌فایلی (inline) وارد کنید.",
+    "ru": "Конфигурация ссылается на внешний файл \"{file}\" ({directive}). Импортируйте однофайловую (inline) конфигурацию.",
+    "ar": "يشير هذا الإعداد إلى ملف خارجي \"{file}\" ({directive}). يرجى استيراد إعداد بملف واحد (inline).",
+    "zh": "该配置引用了外部文件“{file}”（{directive}）。请导入单文件（inline）配置。",
+    "tr": "Bu yapılandırma harici bir dosyaya başvuruyor: \"{file}\" ({directive}). Lütfen tek dosyalık (inline) bir yapılandırma içe aktarın."
+  },
+  "ovpnNestedBlock": {
+    "en": "Nested blocks are not allowed in an OpenVPN config.",
+    "fa": "بلوک‌های تو در تو در کانفیگ OpenVPN مجاز نیست.",
+    "ru": "Вложенные блоки в конфигурации OpenVPN не допускаются.",
+    "ar": "الكتل المتداخلة غير مسموح بها في إعداد OpenVPN.",
+    "zh": "OpenVPN 配置中不允许嵌套块。",
+    "tr": "OpenVPN yapılandırmasında iç içe bloklara izin verilmez."
+  },
+  "ovpnBlockUnsupported": {
+    "en": "The <{name}> block is not supported in OpenVPN configs.",
+    "fa": "بلوک <{name}> در کانفیگ OpenVPN پشتیبانی نمی‌شود.",
+    "ru": "Блок <{name}> не поддерживается в конфигурации OpenVPN.",
+    "ar": "الكتلة <{name}> غير مدعومة في إعدادات OpenVPN.",
+    "zh": "OpenVPN 配置不支持 <{name}> 块。",
+    "tr": "<{name}> bloğu OpenVPN yapılandırmalarında desteklenmiyor."
+  },
+  "ovpnBlockUnclosed": {
+    "en": "The <{name}> block is not closed in the config.",
+    "fa": "بلوک <{name}> در کانفیگ بسته نشده است.",
+    "ru": "Блок <{name}> в конфигурации не закрыт.",
+    "ar": "الكتلة <{name}> غير مغلقة في الإعداد.",
+    "zh": "配置中的 <{name}> 块未闭合。",
+    "tr": "Yapılandırmadaki <{name}> bloğu kapatılmamış."
+  },
+  "ovpnNoRemote": {
+    "en": "No remote line found in the OpenVPN config.",
+    "fa": "هیچ خط remote در کانفیگ OpenVPN یافت نشد.",
+    "ru": "В конфигурации OpenVPN нет строки remote.",
+    "ar": "لا يوجد سطر remote في إعداد OpenVPN.",
+    "zh": "OpenVPN 配置中没有 remote 行。",
+    "tr": "OpenVPN yapılandırmasında remote satırı bulunamadı."
+  },
+  "ovpnBadRemote": {
+    "en": "Invalid remote address in the config.",
+    "fa": "آدرس remote در کانفیگ نامعتبر است.",
+    "ru": "Неверный адрес remote в конфигурации.",
+    "ar": "عنوان remote في الإعداد غير صالح.",
+    "zh": "配置中的 remote 地址无效。",
+    "tr": "Yapılandırmadaki remote adresi geçersiz."
+  },
+  "ovpnBinaryMissing": {
+    "en": "OpenVPN binary not found: {path}",
+    "fa": "باینری OpenVPN در برنامه یافت نشد: {path}",
+    "ru": "Исполняемый файл OpenVPN не найден: {path}",
+    "ar": "لم يتم العثور على ملف OpenVPN: {path}",
+    "zh": "未找到 OpenVPN 程序：{path}",
+    "tr": "OpenVPN dosyası bulunamadı: {path}"
+  },
+  "ovpnNotSelected": {
+    "en": "No OpenVPN profile selected.",
+    "fa": "پروفایل OpenVPN انتخاب نشده است.",
+    "ru": "Профиль OpenVPN не выбран.",
+    "ar": "لم يتم اختيار ملف OpenVPN.",
+    "zh": "未选择 OpenVPN 配置文件。",
+    "tr": "OpenVPN profili seçilmedi."
+  },
+  "ovpnNeedsCreds": {
+    "en": "This config needs a username and password. Enter them first.",
+    "fa": "این کانفیگ نیاز به نام کاربری و پسورد دارد. ابتدا آن‌ها را وارد کنید.",
+    "ru": "Для этой конфигурации нужны имя пользователя и пароль. Сначала введите их.",
+    "ar": "يتطلب هذا الإعداد اسم مستخدم وكلمة مرور. أدخلهما أولاً.",
+    "zh": "该配置需要用户名和密码，请先输入。",
+    "tr": "Bu yapılandırma kullanıcı adı ve parola gerektiriyor. Önce bunları girin."
+  },
+  "ovpnStartFailed": {
+    "en": "Starting OpenVPN failed: {msg}",
+    "fa": "اجرای OpenVPN ناموفق بود: {msg}",
+    "ru": "Не удалось запустить OpenVPN: {msg}",
+    "ar": "فشل تشغيل OpenVPN: {msg}",
+    "zh": "启动 OpenVPN 失败：{msg}",
+    "tr": "OpenVPN başlatılamadı: {msg}"
+  },
+  "ovpnExited": {
+    "en": "OpenVPN closed (code {code}){detail}",
+    "fa": "OpenVPN بسته شد (کد {code}){detail}",
+    "ru": "OpenVPN закрылся (код {code}){detail}",
+    "ar": "أُغلق OpenVPN (الرمز {code}){detail}",
+    "zh": "OpenVPN 已关闭（代码 {code}）{detail}",
+    "tr": "OpenVPN kapandı (kod {code}){detail}"
+  },
+  "ovpnAdminDenied": {
+    "en": "Administrator permission was not granted; the OpenVPN connection was cancelled.",
+    "fa": "اجازه دسترسی مدیر داده نشد؛ اتصال OpenVPN لغو شد.",
+    "ru": "Права администратора не предоставлены; подключение OpenVPN отменено.",
+    "ar": "لم يتم منح إذن المسؤول؛ تم إلغاء اتصال OpenVPN.",
+    "zh": "未授予管理员权限，OpenVPN 连接已取消。",
+    "tr": "Yönetici izni verilmedi; OpenVPN bağlantısı iptal edildi."
+  },
+  "ovpnConnectTimeout": {
+    "en": "OpenVPN did not connect in time. Check the logs.",
+    "fa": "اتصال OpenVPN در زمان مقرر برقرار نشد. لاگ‌ها را بررسی کنید.",
+    "ru": "OpenVPN не подключился вовремя. Проверьте журнал.",
+    "ar": "لم يتصل OpenVPN في الوقت المحدد. راجع السجلات.",
+    "zh": "OpenVPN 未能及时连接，请查看日志。",
+    "tr": "OpenVPN zamanında bağlanamadı. Günlüklere bakın."
+  },
+  "ovpnNoMgmt": {
+    "en": "Could not communicate with OpenVPN.",
+    "fa": "ارتباط با OpenVPN برقرار نشد.",
+    "ru": "Не удалось связаться с OpenVPN.",
+    "ar": "تعذّر التواصل مع OpenVPN.",
+    "zh": "无法与 OpenVPN 通信。",
+    "tr": "OpenVPN ile iletişim kurulamadı."
+  },
+  "ovpnClosedUnexpected": {
+    "en": "OpenVPN closed unexpectedly. Check the logs.",
+    "fa": "OpenVPN به‌طور غیرمنتظره بسته شد. لاگ‌ها را بررسی کنید.",
+    "ru": "OpenVPN неожиданно закрылся. Проверьте журнал.",
+    "ar": "أُغلق OpenVPN بشكل غير متوقع. راجع السجلات.",
+    "zh": "OpenVPN 意外关闭，请查看日志。",
+    "tr": "OpenVPN beklenmedik şekilde kapandı. Günlüklere bakın."
+  },
+  "ovpnAuthFailed": {
+    "en": "Wrong OpenVPN username or password.",
+    "fa": "نام کاربری یا پسورد OpenVPN اشتباه است.",
+    "ru": "Неверное имя пользователя или пароль OpenVPN.",
+    "ar": "اسم مستخدم أو كلمة مرور OpenVPN غير صحيحة.",
+    "zh": "OpenVPN 用户名或密码错误。",
+    "tr": "OpenVPN kullanıcı adı veya parolası yanlış."
+  },
+  "ovpnKeyEncrypted": {
+    "en": "This config's private key is password-protected; that is not supported yet.",
+    "fa": "کلید خصوصی این کانفیگ رمز دارد؛ این حالت هنوز پشتیبانی نمی‌شود.",
+    "ru": "Закрытый ключ этой конфигурации защищён паролем; это пока не поддерживается.",
+    "ar": "المفتاح الخاص لهذا الإعداد محمي بكلمة مرور؛ هذا غير مدعوم بعد.",
+    "zh": "该配置的私钥受密码保护，暂不支持。",
+    "tr": "Bu yapılandırmanın özel anahtarı parola korumalı; bu henüz desteklenmiyor."
+  },
+  "sshTimeout": {
+    "en": "SSH: connecting to the server timed out.",
+    "fa": "SSH: زمان اتصال به سرور به پایان رسید (timeout).",
+    "ru": "SSH: время подключения к серверу истекло.",
+    "ar": "SSH: انتهت مهلة الاتصال بالخادم.",
+    "zh": "SSH：连接服务器超时。",
+    "tr": "SSH: sunucuya bağlanma zaman aşımına uğradı."
+  },
+  "sshRefused": {
+    "en": "SSH: the server refused the connection (port {port} closed or blocked).",
+    "fa": "SSH: سرور اتصال را رد کرد (پورت {port} بسته است یا فیلتر شده).",
+    "ru": "SSH: сервер отклонил подключение (порт {port} закрыт или заблокирован).",
+    "ar": "SSH: رفض الخادم الاتصال (المنفذ {port} مغلق أو محجوب).",
+    "zh": "SSH：服务器拒绝连接（端口 {port} 已关闭或被封锁）。",
+    "tr": "SSH: sunucu bağlantıyı reddetti ({port} portu kapalı veya engelli)."
+  },
+  "sshClosed": {
+    "en": "SSH: the connection to the server was closed.",
+    "fa": "SSH: ارتباط با سرور قطع شد.",
+    "ru": "SSH: соединение с сервером закрыто.",
+    "ar": "SSH: تم إغلاق الاتصال بالخادم.",
+    "zh": "SSH：与服务器的连接已关闭。",
+    "tr": "SSH: sunucuyla bağlantı kapandı."
+  },
+  "sshNotSsh": {
+    "en": "SSH: the server did not answer as an SSH server.",
+    "fa": "SSH: پاسخ سرور، پاسخ سرور SSH نیست.",
+    "ru": "SSH: сервер ответил не как SSH-сервер.",
+    "ar": "SSH: لم يستجب الخادم كخادم SSH.",
+    "zh": "SSH：服务器的响应不是 SSH 服务器。",
+    "tr": "SSH: sunucu bir SSH sunucusu gibi yanıt vermedi."
+  },
+  "sshBadVersion": {
+    "en": "SSH: unsupported server protocol version ({v}).",
+    "fa": "SSH: نسخه پروتکل سرور پشتیبانی نمی‌شود ({v}).",
+    "ru": "SSH: неподдерживаемая версия протокола сервера ({v}).",
+    "ar": "SSH: إصدار بروتوكول الخادم غير مدعوم ({v}).",
+    "zh": "SSH：不支持的服务器协议版本（{v}）。",
+    "tr": "SSH: desteklenmeyen sunucu protokol sürümü ({v})."
+  },
+  "sshBadSignature": {
+    "en": "SSH: invalid server key signature (possible MITM attack).",
+    "fa": "SSH: امضای کلید سرور نامعتبر است (احتمال حمله MITM).",
+    "ru": "SSH: неверная подпись ключа сервера (возможна атака MITM).",
+    "ar": "SSH: توقيع مفتاح الخادم غير صالح (احتمال هجوم MITM).",
+    "zh": "SSH：服务器密钥签名无效（可能遭遇中间人攻击）。",
+    "tr": "SSH: geçersiz sunucu anahtarı imzası (olası MITM saldırısı)."
+  },
+  "sshHostKeyChanged": {
+    "en": "SSH: the server's security key differs from last time (possible attack or a changed server). If you changed the server, delete the account and add it again.",
+    "fa": "SSH: کلید امنیتی سرور با دفعه قبل فرق دارد (احتمال حمله یا تغییر سرور). اگر سرور را عوض کرده‌اید، اکانت را حذف و دوباره اضافه کنید.",
+    "ru": "SSH: ключ безопасности сервера отличается от прошлого (возможна атака или сервер сменился). Если вы сменили сервер, удалите аккаунт и добавьте его снова.",
+    "ar": "SSH: مفتاح أمان الخادم يختلف عن المرة السابقة (احتمال هجوم أو تغيير الخادم). إذا غيّرت الخادم فاحذف الحساب وأضفه مجددًا.",
+    "zh": "SSH：服务器安全密钥与上次不同（可能遭受攻击或服务器已更换）。如果您更换了服务器，请删除该账户后重新添加。",
+    "tr": "SSH: sunucunun güvenlik anahtarı öncekinden farklı (olası saldırı veya sunucu değişti). Sunucuyu değiştirdiyseniz hesabı silip yeniden ekleyin."
+  },
+  "sshAuthFailed": {
+    "en": "SSH: wrong username or password (or the account is expired/disabled).",
+    "fa": "SSH: نام کاربری یا پسورد اشتباه است (یا اکانت منقضی/غیرفعال شده).",
+    "ru": "SSH: неверное имя пользователя или пароль (или аккаунт истёк/отключён).",
+    "ar": "SSH: اسم المستخدم أو كلمة المرور غير صحيحة (أو أن الحساب منتهٍ/معطّل).",
+    "zh": "SSH：用户名或密码错误（或账户已过期/停用）。",
+    "tr": "SSH: kullanıcı adı veya parola yanlış (ya da hesabın süresi doldu/devre dışı)."
+  },
+  "sshNoPasswordAuth": {
+    "en": "SSH: the server does not accept password login (allowed methods: {methods}).",
+    "fa": "SSH: سرور روش ورود با پسورد را قبول نمی‌کند (روش‌های مجاز: {methods}).",
+    "ru": "SSH: сервер не принимает вход по паролю (разрешённые методы: {methods}).",
+    "ar": "SSH: لا يقبل الخادم تسجيل الدخول بكلمة المرور (الطرق المسموحة: {methods}).",
+    "zh": "SSH：服务器不接受密码登录（允许的方式：{methods}）。",
+    "tr": "SSH: sunucu parolayla girişi kabul etmiyor (izin verilen yöntemler: {methods})."
+  },
+  "sshKeepalive": {
+    "en": "SSH: the server stopped responding (keepalive).",
+    "fa": "SSH: سرور پاسخ نمی‌دهد (keepalive).",
+    "ru": "SSH: сервер перестал отвечать (keepalive).",
+    "ar": "SSH: توقف الخادم عن الاستجابة (keepalive).",
+    "zh": "SSH：服务器无响应（keepalive）。",
+    "tr": "SSH: sunucu yanıt vermeyi bıraktı (keepalive)."
+  },
+  "sshServerClosed": {
+    "en": "SSH: the server closed the connection ({reason})",
+    "fa": "SSH: سرور اتصال را بست ({reason})",
+    "ru": "SSH: сервер закрыл соединение ({reason})",
+    "ar": "SSH: أغلق الخادم الاتصال ({reason})",
+    "zh": "SSH：服务器关闭了连接（{reason}）",
+    "tr": "SSH: sunucu bağlantıyı kapattı ({reason})"
+  },
+  "sshPasswordExpired": {
+    "en": "SSH: the server asks for a password change; the account password has expired.",
+    "fa": "SSH: سرور درخواست تغییر پسورد دارد؛ پسورد اکانت منقضی شده است.",
+    "ru": "SSH: сервер требует сменить пароль; срок действия пароля истёк.",
+    "ar": "SSH: يطلب الخادم تغيير كلمة المرور؛ انتهت صلاحية كلمة مرور الحساب.",
+    "zh": "SSH：服务器要求更改密码，账户密码已过期。",
+    "tr": "SSH: sunucu parola değişikliği istiyor; hesap parolasının süresi dolmuş."
+  },
+  "sshHostUnknown": {
+    "en": "SSH server address not found ({host}).",
+    "fa": "آدرس سرور SSH پیدا نشد ({host}).",
+    "ru": "Адрес сервера SSH не найден ({host}).",
+    "ar": "لم يتم العثور على عنوان خادم SSH ({host}).",
+    "zh": "找不到 SSH 服务器地址（{host}）。",
+    "tr": "SSH sunucu adresi bulunamadı ({host})."
+  },
+  "sshNoForwarding": {
+    "en": "SSH connected, but the internet did not work through it (does the server allow port forwarding?).",
+    "fa": "اتصال SSH برقرار شد ولی اینترنت از طریق آن کار نکرد (سرور اجازه Port Forwarding نمی‌دهد؟).",
+    "ru": "SSH подключён, но интернет через него не работает (разрешает ли сервер проброс портов?).",
+    "ar": "تم اتصال SSH لكن الإنترنت لم يعمل عبره (هل يسمح الخادم بإعادة توجيه المنافذ؟).",
+    "zh": "SSH 已连接，但无法通过它上网（服务器是否允许端口转发？）。",
+    "tr": "SSH bağlandı ancak internet üzerinden çalışmadı (sunucu port yönlendirmeye izin veriyor mu?)."
+  },
+  "sshLost": {
+    "en": "SSH connection lost.",
+    "fa": "اتصال SSH قطع شد.",
+    "ru": "Соединение SSH потеряно.",
+    "ar": "انقطع اتصال SSH.",
+    "zh": "SSH 连接已断开。",
+    "tr": "SSH bağlantısı koptu."
+  },
+  "sshGeneric": {
+    "en": "SSH: {msg}",
+    "fa": "SSH: {msg}",
+    "ru": "SSH: {msg}",
+    "ar": "SSH: {msg}",
+    "zh": "SSH：{msg}",
+    "tr": "SSH: {msg}"
+  },
+  "wgWinOnly": {
+    "en": "WireGuard is only supported on Windows for now.",
+    "fa": "WireGuard فعلاً فقط در ویندوز پشتیبانی می‌شود.",
+    "ru": "WireGuard пока поддерживается только в Windows.",
+    "ar": "WireGuard مدعوم حاليًا على Windows فقط.",
+    "zh": "目前仅 Windows 支持 WireGuard。",
+    "tr": "WireGuard şimdilik yalnızca Windows'ta destekleniyor."
+  },
+  "wgMissing": {
+    "en": "WireGuard for Windows not found. wireguard.exe and wg.exe must be in the app's core\\wireguard folder (or the official WireGuard must be installed).",
+    "fa": "WireGuard for Windows پیدا نشد. فایل‌های wireguard.exe و wg.exe باید در پوشه core\\wireguard برنامه باشند (یا WireGuard رسمی نصب باشد).",
+    "ru": "WireGuard for Windows не найден. wireguard.exe и wg.exe должны лежать в папке core\\wireguard приложения (или должен быть установлен официальный WireGuard).",
+    "ar": "لم يتم العثور على WireGuard for Windows. يجب أن يكون wireguard.exe وwg.exe في مجلد core\\wireguard للتطبيق (أو أن يكون WireGuard الرسمي مثبتًا).",
+    "zh": "未找到 WireGuard for Windows。wireguard.exe 和 wg.exe 必须位于应用的 core\\wireguard 文件夹中（或已安装官方 WireGuard）。",
+    "tr": "WireGuard for Windows bulunamadı. wireguard.exe ve wg.exe uygulamanın core\\wireguard klasöründe olmalı (veya resmi WireGuard kurulu olmalı)."
+  },
+  "wgInstallFailed": {
+    "en": "Installing the WireGuard tunnel failed: {msg}",
+    "fa": "نصب تانل WireGuard ناموفق بود: {msg}",
+    "ru": "Не удалось установить туннель WireGuard: {msg}",
+    "ar": "فشل تثبيت نفق WireGuard: {msg}",
+    "zh": "安装 WireGuard 隧道失败：{msg}",
+    "tr": "WireGuard tüneli kurulamadı: {msg}"
+  },
+  "wgNoHandshake": {
+    "en": "The WireGuard server did not respond (no handshake). Check the config, your internet, or whether the server is blocked.",
+    "fa": "سرور WireGuard پاسخ نداد (Handshake انجام نشد). کانفیگ، اینترنت یا فیلتر شدن سرور را بررسی کنید.",
+    "ru": "Сервер WireGuard не ответил (нет рукопожатия). Проверьте конфигурацию, интернет или не заблокирован ли сервер.",
+    "ar": "لم يستجب خادم WireGuard (لا مصافحة). تحقق من الإعداد أو الإنترنت أو ما إذا كان الخادم محجوبًا.",
+    "zh": "WireGuard 服务器无响应（未完成握手）。请检查配置、网络或服务器是否被封锁。",
+    "tr": "WireGuard sunucusu yanıt vermedi (el sıkışma yok). Yapılandırmayı, interneti veya sunucunun engellenip engellenmediğini kontrol edin."
+  },
+  "unencryptedBlocked": {
+    "en": "This config is not encrypted (no TLS, Reality or ML-KEM), so it cannot be used. Pick an encrypted server.",
+    "fa": "این کانفیگ رمزنگاری ندارد (بدون TLS، Reality یا ML-KEM) و قابل استفاده نیست. یک سرور رمزنگاری‌شده انتخاب کنید.",
+    "ru": "Эта конфигурация не зашифрована (нет TLS, Reality или ML-KEM), поэтому её нельзя использовать. Выберите зашифрованный сервер.",
+    "ar": "هذا الإعداد غير مشفّر (بدون TLS أو Reality أو ML-KEM) ولا يمكن استخدامه. اختر خادمًا مشفّرًا.",
+    "zh": "该配置未加密（无 TLS、Reality 或 ML-KEM），无法使用。请选择加密的服务器。",
+    "tr": "Bu yapılandırma şifreli değil (TLS, Reality veya ML-KEM yok), bu yüzden kullanılamaz. Şifreli bir sunucu seçin."
+  }
+}

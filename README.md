@@ -1,0 +1,145 @@
+<div align="center">
+
+<img src="client/build/icon.png" width="110" alt="INFINIX">
+
+# INFINIX
+
+**INFINIX Panel** (server management panel) + **INFINIX Client** (Windows & Android app)
+
+[English](#english) · [فارسی](#فارسی)
+
+</div>
+
+<p align="center">
+  <img src="screenshots/client/dark-dashboard-connected.png" width="64%" alt="INFINIX Client on Windows">
+  <img src="screenshots/client/android-dark-home.png" width="22%" alt="INFINIX Client on Android">
+</p>
+<p align="center">
+  <img src="screenshots/panel/panel-dark-dashboard.png" width="87%" alt="INFINIX Panel dashboard">
+</p>
+
+---
+
+## English
+
+This repository holds the two parts of INFINIX:
+
+| Folder | What it is | Stack |
+|---|---|---|
+| [`panel/`](panel) | **INFINIX Panel** — a web panel to run and manage Xray-core servers: inbounds, clients, traffic limits, subscriptions, nodes, routing. | Go, React + Ant Design |
+| [`client/`](client) | **INFINIX Client** — a desktop and mobile client app that connects to servers you add (share links, subscriptions, QR codes, config files). | Electron (Windows), Kotlin (Android) |
+
+### INFINIX Panel
+
+- Dashboard with live CPU, RAM, traffic and connection stats
+- Inbounds for VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / TUIC / WireGuard / AmneziaWG / MTProto and more, with REALITY and TLS
+- Clients with traffic quota, expiry date, IP limit and per-client subscription links (raw, JSON, Clash)
+- Multi-node: one master panel manages many servers
+- Routing, outbounds, backups, Telegram bot, REST API and 14 interface languages
+
+**Install (Linux server, as root):**
+
+```bash
+bash <(curl -Ls https://raw.githubusercontent.com/KEVIN-BN79/INFINIX/main/panel/install.sh)
+```
+
+More: [`panel/README.md`](panel/README.md) · Build from source: [`panel/CONTRIBUTING.md`](panel/CONTRIBUTING.md)
+
+<p align="center">
+  <img src="screenshots/panel/panel-dark-inbounds.png" width="49%" alt="Inbounds">
+  <img src="screenshots/panel/panel-dark-clients.png" width="49%" alt="Clients">
+  <img src="screenshots/panel/panel-light-routing.png" width="49%" alt="Routing">
+  <img src="screenshots/panel/panel-light-settings.png" width="49%" alt="Settings">
+</p>
+
+### INFINIX Client
+
+- Four connection types in one app: V2Ray (VLESS / VMess / Trojan / Shadowsocks, REALITY), OpenVPN, SSH (with UDPGW) and WireGuard
+- Two cores: Xray-core and sing-box
+- Modes: system proxy, per-app, and full TUN tunnel
+- Kill switch, auto-reconnect, smart server selection by latency
+- Domestic-sites bypass, no IP / DNS / WebRTC leaks
+- Subscriptions, QR import, light & dark themes, 6 languages (English, فارسی, Русский, العربية, 中文, Türkçe)
+
+The client does not include servers: use your own servers (for example from INFINIX Panel) or a subscription from your provider.
+
+**Download:** [Releases page](https://github.com/KEVIN-BN79/INFINIX/releases) — Windows 10/11 installer and Android 11+ APKs.
+Build from source: [`client/docs/BUILD.md`](client/docs/BUILD.md)
+
+<p align="center">
+  <img src="screenshots/client/light-dashboard-connected.png" width="49%" alt="Light theme">
+  <img src="screenshots/client/dark-servers.png" width="49%" alt="Servers">
+  <img src="screenshots/client/dark-perapp.png" width="49%" alt="Per-app mode">
+  <img src="screenshots/client/dark-settings.png" width="49%" alt="Settings">
+</p>
+<p align="center">
+  <img src="screenshots/client/android-dark-servers.png" width="24%" alt="Android servers">
+  <img src="screenshots/client/android-dark-apps.png" width="24%" alt="Android apps">
+  <img src="screenshots/client/android-light-home.png" width="24%" alt="Android light">
+  <img src="screenshots/client/android-light-connection.png" width="24%" alt="Android settings">
+</p>
+
+### License
+
+`panel/` is a fork of [3x-ui](https://github.com/MHSanaei/3x-ui) and is licensed under **GPL-3.0** — see [`panel/LICENSE`](panel/LICENSE).
+The client bundles third-party cores (Xray-core, sing-box, OpenVPN, WireGuard) under their own licenses.
+
+---
+
+<div dir="rtl">
+
+## فارسی
+
+این مخزن شامل دو بخش اینفینیکس است:
+
+| پوشه | چیست | فناوری |
+|---|---|---|
+| [`panel/`](panel) | **پنل اینفینیکس** — پنل تحت وب برای راه‌اندازی و مدیریت سرورهای Xray-core: اینباندها، کاربران، محدودیت حجم، سابسکریپشن، نودها و مسیریابی. | Go و React |
+| [`client/`](client) | **کلاینت اینفینیکس** — برنامه کلاینت ویندوز و اندروید که به سرورهایی که اضافه می‌کنید وصل می‌شود (لینک، سابسکریپشن، QR، فایل کانفیگ). | Electron (ویندوز) و Kotlin (اندروید) |
+
+### پنل اینفینیکس
+
+- داشبورد با نمایش زنده CPU، رم، ترافیک و اتصال‌ها
+- اینباند برای VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / TUIC / WireGuard / AmneziaWG / MTProto و بیشتر، همراه REALITY و TLS
+- کاربران با محدودیت حجم، تاریخ انقضا، محدودیت IP و لینک سابسکریپشن اختصاصی (Raw، JSON، Clash)
+- چند سروره: یک پنل اصلی، چندین نود را مدیریت می‌کند
+- مسیریابی، اوت‌باند، بکاپ، ربات تلگرام، REST API و ۱۴ زبان
+
+**نصب (سرور لینوکس، با کاربر root):**
+
+</div>
+
+```bash
+bash <(curl -Ls https://raw.githubusercontent.com/KEVIN-BN79/INFINIX/main/panel/install.sh)
+```
+
+<div dir="rtl">
+
+<p align="center">
+  <img src="screenshots/panel/panel-dark-nodes.png" width="49%" alt="نودها">
+  <img src="screenshots/panel/panel-light-dashboard.png" width="49%" alt="داشبورد">
+</p>
+
+### کلاینت اینفینیکس
+
+- چهار نوع اتصال در یک برنامه: V2Ray (شامل VLESS، VMess، Trojan، Shadowsocks و REALITY)، OpenVPN، SSH (با UDPGW) و وایرگارد
+- دو هسته: Xray-core و sing-box
+- حالت‌ها: پروکسی سیستم، برنامه‌به‌برنامه و تانل کامل (TUN)
+- کیل‌سوییچ، اتصال مجدد خودکار، انتخاب هوشمند سرور بر اساس پینگ
+- بای‌پس سایت‌های داخلی، بدون نشت IP و DNS و WebRTC
+- سابسکریپشن، اسکن QR، تم روشن و تیره، ۶ زبان
+
+کلاینت سرور ندارد: از سرورهای خودتان (مثلاً ساخته‌شده با پنل اینفینیکس) یا سابسکریپشن ارائه‌دهنده‌تان استفاده کنید.
+
+**دانلود:** صفحه [Releases](https://github.com/KEVIN-BN79/INFINIX/releases) — نصب‌کننده ویندوز ۱۰ و ۱۱ و APK اندروید ۱۱ به بالا.
+
+<p align="center">
+  <img src="screenshots/client/dark-dashboard-connected-fa.png" width="64%" alt="کلاینت ویندوز">
+  <img src="screenshots/client/android-dark-home-fa.png" width="22%" alt="کلاینت اندروید">
+</p>
+
+### مجوز
+
+پوشه `panel/` فورکی از [3x-ui](https://github.com/MHSanaei/3x-ui) است و تحت مجوز **GPL-3.0** منتشر می‌شود.
+
+</div>

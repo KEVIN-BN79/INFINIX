@@ -1,0 +1,8 @@
+Platform: Windows
+Binary: makensis.exe (compiled from source)
+Stubs: compiled from source (STRLEN=8192)
+Compiler: MinGW-w64 (cross-compiled on Linux)
+Build system: SCons
+Source branch: a4ba28e60bd9e7c271cd2bfc1558889ce3355653
+Max String Length: 8192
+Log Feature: disabled

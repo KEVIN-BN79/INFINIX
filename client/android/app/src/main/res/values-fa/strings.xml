@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="import_link_title">این سرور اضافه شود؟</string>
+    <string name="import_link_message">یک لینک می‌خواهد سرور اضافه کند:\n\n%1$s\n%2$s\n\nفقط سرورهایی را اضافه کنید که از منبع مطمئن گرفته‌اید. در صورت انتخاب، همه ترافیک شما از این سرور عبور می‌کند.</string>
+    <string name="import_link_add">افزودن سرور</string>
+    <string name="vpn_disclosure_decline">انصراف</string>
+</resources>

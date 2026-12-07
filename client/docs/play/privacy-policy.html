@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INFINIX Client – Privacy Policy</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.65 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; max-width: 760px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin-bottom: 4px; }
+  h2 { font-size: 1.1rem; margin-top: 28px; }
+  .muted { opacity: .7; font-size: .9rem; }
+  section[dir="rtl"] { font-family: Vazirmatn, Tahoma, sans-serif; border-top: 1px solid rgba(127,127,127,.3); margin-top: 40px; padding-top: 8px; }
+</style>
+</head>
+<body>
+<section lang="en">
+  <h1>INFINIX Client – Privacy Policy</h1>
+  <p class="muted">Effective: 19 November 2026 · Applies to the Android app (package com.infinix.vpn).</p>
+
+  <p>INFINIX Client is a client app: it connects your device to Client / proxy servers that <em>you</em> add (subscription links, share links, SSH accounts, WireGuard or OpenVPN configs). The developer does not operate those servers and never sees your traffic.</p>
+
+  <h2>Data we collect</h2>
+  <p>None. The app has no account, no advertising, no analytics or crash-reporting SDKs, and sends no personal data, browsing history, DNS queries or traffic logs to the developer or to third parties.</p>
+
+  <h2>Data stored on your device</h2>
+  <p>Your server list, subscriptions, settings and credentials (SSH passwords, WireGuard keys, OpenVPN logins) are stored only on your device, encrypted with the Android Keystore. Connection time and data-usage totals are kept locally for the in-app statistics. Uninstalling the app or clearing its data deletes all of it. App data is excluded from cloud backups.</p>
+
+  <h2>Client service</h2>
+  <p>The app uses Android's <code>VpnService</code> to route the traffic of all apps, or only the apps you choose, through the server you selected. Only encrypted connections are allowed. IPv6 and WebRTC leak protection keep your real IP address from being exposed. The app does not inspect, log or modify the content of your traffic.</p>
+
+  <h2>Network requests made by the app itself</h2>
+  <ul>
+    <li>Your subscription URLs, to download the configs you subscribed to.</li>
+    <li>Connectivity checks through the tunnel (cp.cloudflare.com, www.gstatic.com) to confirm the connection works.</li>
+    <li>GitHub, only when you tap "Check for updates" (routing-rule and core version information).</li>
+  </ul>
+  <p>None of these requests contain personal data.</p>
+
+  <h2>Permissions</h2>
+  <ul>
+    <li><strong>Client service / foreground service</strong> – to create and keep the encrypted tunnel running.</li>
+    <li><strong>Notifications</strong> – to show the connection status.</li>
+    <li><strong>Camera</strong> – only while you scan a QR code; images are processed on the device and never stored or sent.</li>
+    <li><strong>List of launchable apps</strong> – only to let you choose apps for split tunneling; the list never leaves the device.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>The app is not directed to children under 13 and does not knowingly collect data from them.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the new version will be published at this address with a new effective date.</p>
+
+  <h2>Contact</h2>
+  <p>Email: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></p>
+</section>
+
+<section lang="fa" dir="rtl">
+  <h1>سیاست حفظ حریم خصوصی INFINIX Client</h1>
+  <p class="muted">تاریخ اجرا: ۲۸ آبان ۱۴۰۵ · برنامه اندروید (com.infinix.vpn)</p>
+  <p>INFINIX Client یک برنامه کلاینت است: دستگاه شما را به سرورهای کلاینت / پروکسی‌ای وصل می‌کند که خودتان اضافه می‌کنید. توسعه‌دهنده این سرورها را اداره نمی‌کند و ترافیک شما را نمی‌بیند.</p>
+  <h2>داده‌هایی که جمع می‌کنیم</h2>
+  <p>هیچ. برنامه حساب کاربری، تبلیغات و ابزار آمار یا گزارش خطا ندارد و هیچ داده شخصی، تاریخچه مرور، درخواست DNS یا لاگ ترافیک برای توسعه‌دهنده یا شخص ثالث ارسال نمی‌شود.</p>
+  <h2>داده‌های روی دستگاه</h2>
+  <p>لیست سرورها، سابسکریپشن‌ها، تنظیمات و اطلاعات ورود فقط روی دستگاه شما و رمزنگاری‌شده با Android Keystore ذخیره می‌شوند و در پشتیبان ابری قرار نمی‌گیرند. حذف برنامه یا پاک کردن داده‌های آن همه را پاک می‌کند.</p>
+  <h2>سرویس کلاینت</h2>
+  <p>برنامه با VpnService اندروید ترافیک همه برنامه‌ها یا برنامه‌های انتخابی شما را از سرور انتخاب‌شده عبور می‌دهد. فقط اتصال‌های رمزنگاری‌شده مجازند و محتوای ترافیک بررسی یا ذخیره نمی‌شود.</p>
+  <h2>مجوزها</h2>
+  <p>سرویس کلاینت و پیش‌زمینه، اعلان، دوربین (فقط هنگام اسکن QR، بدون ذخیره یا ارسال تصویر) و لیست برنامه‌ها (فقط برای تفکیک تونل، بدون خروج از دستگاه).</p>
+  <h2>تماس</h2>
+  <p>ایمیل: <a href="mailto:CONTACT_EMAIL">CONTACT_EMAIL</a></p>
+</section>
+</body>
+</html>

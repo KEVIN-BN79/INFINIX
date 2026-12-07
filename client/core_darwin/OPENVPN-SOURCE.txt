@@ -1,0 +1,4 @@
+openvpn: OpenVPN 2.6.23 (OpenSSL 3.5.9), universal (arm64+x86_64), statically linked.
+Taken unmodified from Tunnelblick 10.0.3 build 6610 (Tunnelblick.app/Contents/Resources/openvpn/openvpn-2.6.23-openssl-3.5.9/openvpn)
+DMG sha256 8bb0f38b44c69a6c0ab4a3959d6091e5d3682af4019e99c4b79233fdc4ea7cdc (matches GitHub release digest).
+OpenVPN is GPLv2: https://github.com/OpenVPN/openvpn  — source for this build: https://github.com/Tunnelblick/Tunnelblick

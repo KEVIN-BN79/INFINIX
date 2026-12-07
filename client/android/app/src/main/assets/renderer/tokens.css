@@ -1,0 +1,444 @@
+/* ==========================================================================
+   INFINIX Client — DESIGN TOKENS
+   Loaded BEFORE styles.css. This is the ONLY file allowed to contain raw
+   color values. See docs/DESIGN_SYSTEM.md for usage rules.
+
+   Layer 1  Primitive tokens   (--p-*)        raw scales, never used by components
+   Layer 2  Semantic tokens    (--color-*, --state-*, --hero-*, --focus-*)  per theme
+   Layer 3  Component tokens   (--btn-*, --card-*, --input-*, --power-*)
+   ========================================================================== */
+
+/* ---------- Fonts (bundled, CSP font-src 'self') ---------- */
+/* Outfit — Latin primary (SIL OFL, fonts/LICENSE-Outfit-OFL.txt) */
+@font-face { font-family: 'Outfit'; src: url('./fonts/Outfit-400.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Outfit'; src: url('./fonts/Outfit-500.woff2') format('woff2'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Outfit'; src: url('./fonts/Outfit-600.woff2') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Outfit'; src: url('./fonts/Outfit-700.woff2') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+/* Vazirmatn — Persian / Arabic script */
+@font-face { font-family: 'Vazirmatn'; src: url('./fonts/Vazirmatn-Regular.woff2') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('./fonts/Vazirmatn-Medium.woff2') format('woff2'); font-weight: 500 600; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Vazirmatn'; src: url('./fonts/Vazirmatn-Bold.woff2') format('woff2'); font-weight: 700 800; font-style: normal; font-display: swap; }
+
+/* ==========================================================================
+   LAYER 1 — PRIMITIVES (theme independent)
+   Brand: #2707EE indigo · #3743FF blue · #5B6AA6 / #5465A6 periwinkle ·
+          #36466D slate-blue · #00080F night
+   ========================================================================== */
+:root {
+  /* Electric indigo (brand primary #2707EE = 500) */
+  --p-indigo-50: #eeebff;
+  --p-indigo-100: #dcd6ff;
+  --p-indigo-200: #b9adfd;
+  --p-indigo-300: #8f7cfa;
+  --p-indigo-400: #5f43f5;
+  --p-indigo-500: #2707ee;
+  --p-indigo-600: #2006c4;
+  --p-indigo-700: #19059a;
+  --p-indigo-800: #120470;
+  --p-indigo-900: #0b0247;
+
+  /* Bright blue (#3743FF = 500) */
+  --p-blue-200: #c3c7ff;
+  --p-blue-300: #8f96ff;
+  --p-blue-400: #5f69ff;
+  --p-blue-500: #3743ff;
+  --p-blue-600: #2632d9;
+  --p-blue-700: #1c26a8;
+
+  /* Periwinkle / slate-blue / night (#5B6AA6, #5465A6, #36466D, #00080F) */
+  --p-peri-100: #e2e5f2;
+  --p-peri-200: #c5cbe3;
+  --p-peri-300: #a3acd3;
+  --p-peri-400: #7c89bd;
+  --p-peri-500: #5b6aa6;
+  --p-peri-550: #5465a6;
+  --p-peri-600: #47578f;
+  --p-peri-700: #36466d;
+  --p-peri-800: #252f4b;
+  --p-peri-850: #161d33;
+  --p-peri-900: #0b1124;
+  --p-peri-925: #0b1230;
+  --p-peri-950: #00080f;
+
+  /* Light neutrals (lavender-grey) */
+  --p-mist-0: #ffffff;
+  --p-mist-25: #fafbfe;
+  --p-mist-50: #f5f6fb;
+  --p-mist-100: #eceef7;
+  --p-mist-150: #e1e4f0;
+  --p-mist-200: #cfd4e6;
+
+  /* Functional */
+  --p-green-200: #b9f0c8;
+  --p-green-300: #6ee7a0;
+  --p-green-400: #34d399;
+  --p-green-500: #22c55e;
+  --p-green-600: #16a34a;
+  --p-green-700: #047857;
+  --p-green-900: #06281c;
+  --p-green-950: #03140e;
+  --p-amber-200: #fde3a7;
+  --p-amber-300: #fcd34d;
+  --p-amber-400: #fbbf24;
+  --p-amber-500: #f59e0b;
+  --p-amber-600: #d97706;
+  --p-amber-700: #b45309;
+  --p-amber-900: #2a1a06;
+  --p-red-300: #fca5a5;
+  --p-red-400: #f87171;
+  --p-red-500: #ef4444;
+  --p-red-600: #dc2626;
+  --p-red-700: #b91c1c;
+
+  /* Protocol accents */
+  --p-violet-400: #c084fc;
+  --p-violet-700: #7e22ce;
+  --p-rose-400: #fb7185;
+  --p-rose-700: #be123c;
+  --p-sky-400: #38bdf8;
+  --p-sky-700: #0369a1;
+  --p-gold-300: #f7c64a;
+  --p-gold-700: #8a5f0a;
+
+  /* Alpha helpers */
+  --p-night-a72: rgba(0, 8, 15, 0.72);
+  --p-night-a40: rgba(0, 8, 15, 0.4);
+  --p-ink-a12: rgba(11, 17, 36, 0.12);
+  --p-ink-a08: rgba(11, 17, 36, 0.08);
+  --p-ink-a05: rgba(11, 17, 36, 0.05);
+  --p-slate-a40: rgba(54, 70, 109, 0.4);
+  --p-slate-a24: rgba(54, 70, 109, 0.24);
+  --p-slate-a14: rgba(54, 70, 109, 0.14);
+  --p-white: #ffffff;
+  --p-white-a08: rgba(255, 255, 255, 0.08);
+  --p-white-a14: rgba(255, 255, 255, 0.14);
+  --p-indigo-a40: rgba(39, 7, 238, 0.4);
+  --p-blue-a45: rgba(55, 67, 255, 0.45);
+  --p-blue-a20: rgba(55, 67, 255, 0.2);
+  --p-blue-a12: rgba(55, 67, 255, 0.12);
+
+  /* Spacing — 4px base */
+  --space-0: 0;
+  --space-0-5: 2px;
+  --space-1: 4px;
+  --space-1-5: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* Radius */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-2xl: 28px;
+  --radius-full: 9999px;
+
+  /* Typography — Outfit (Latin) → Vazirmatn (fa/ar) → system */
+  --font-sans: 'Outfit', 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans', 'PingFang SC', 'Microsoft YaHei', Tahoma, Arial, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+  /* Style-guide scale */
+  --font-size-h1: 40px;
+  --font-size-h2: 32px;
+  --font-size-h3: 28px;
+  --font-size-h4: 24px;
+  --font-size-h5: 20px;
+  --font-size-body-xl: 18px;
+  --font-size-body-l: 16px;
+  --font-size-body-m: 14px;
+  --font-size-body-s: 12px;
+  --font-size-body-xs: 10px;
+  /* Desktop working aliases (map onto the guide scale) */
+  --font-size-2xs: 11px;
+  --font-size-xs: var(--font-size-body-s);
+  --font-size-sm: 13px;
+  --font-size-md: var(--font-size-body-m);
+  --font-size-lg: var(--font-size-body-l);
+  --font-size-xl: var(--font-size-body-xl);
+  --font-size-2xl: var(--font-size-h5);
+  --font-size-3xl: var(--font-size-h3);
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+  --line-height-tight: 1.15;
+  --line-height-snug: 1.35;
+  --line-height-normal: 1.5;
+  --letter-spacing-wide: 0.06em;
+  --letter-spacing-tight: -0.01em;
+
+  /* Motion */
+  --duration-instant: 80ms;
+  --duration-fast: 150ms;
+  --duration-normal: 240ms;
+  --duration-slow: 400ms;
+  --duration-slower: 700ms;
+  --duration-hero: 900ms;
+  --duration-spin: 1100ms;
+  --duration-pulse: 2000ms;
+  --duration-breathe: 3600ms;
+  --duration-ripple: 3200ms;
+  --duration-blob: 14000ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.2);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-linear: linear;
+
+  /* Z-index */
+  --z-base: 0;
+  --z-raised: 10;
+  --z-sticky: 100;
+  --z-dropdown: 200;
+  --z-modal: 1000;
+  --z-confirm: 1100;
+  --z-toast: 1200;
+
+  /* Layout */
+  --layout-header-h: 56px;
+  --layout-rail-w: 84px;
+  --hit-target-min: 32px;
+}
+
+/* ==========================================================================
+   LAYER 2 — SEMANTIC (per theme)
+   ========================================================================== */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* SwitchVPN-style deep navy / indigo */
+  --color-bg: var(--p-peri-950);
+  --color-bg-gradient-a: rgba(39, 7, 238, 0.22);
+  --color-bg-gradient-b: rgba(55, 67, 255, 0.12);
+  --color-bg-gradient-c: var(--p-peri-925);
+  --color-surface: rgba(22, 29, 51, 0.72);
+  --color-surface-solid: var(--p-peri-850);
+  --color-surface-raised: var(--p-peri-800);
+  --color-surface-hover: var(--p-slate-a40);
+  --color-surface-sunken: rgba(0, 8, 15, 0.55);
+  --color-overlay: var(--p-night-a72);
+
+  --color-text: var(--p-peri-100);
+  --color-text-strong: var(--p-mist-0);
+  --color-text-muted: var(--p-peri-300);
+  --color-text-subtle: var(--p-peri-400);
+  --color-text-inverse: var(--p-peri-950);
+
+  --color-border: var(--p-slate-a40);
+  --color-border-strong: var(--p-peri-700);
+  --color-divider: var(--p-slate-a24);
+
+  --color-accent: var(--p-indigo-500);
+  --color-accent-2: var(--p-blue-500);
+  --color-accent-hover: var(--p-blue-500);
+  --color-accent-text: var(--p-blue-300);
+  --color-on-accent: var(--p-mist-0);
+  --color-accent-soft: var(--p-blue-a20);
+  --color-accent-border: var(--p-blue-a45);
+  --color-accent-glow: var(--p-blue-a45);
+  --color-secondary: var(--p-peri-500);
+  --color-brand: var(--p-blue-400);
+
+  --color-success: var(--p-green-400);
+  --color-success-soft: rgba(52, 211, 153, 0.14);
+  --color-warning: var(--p-amber-400);
+  --color-warning-soft: rgba(251, 191, 36, 0.14);
+  --color-danger: var(--p-red-400);
+  --color-danger-soft: rgba(248, 113, 113, 0.14);
+  --color-info: var(--p-blue-300);
+  --color-info-soft: var(--p-blue-a12);
+  --color-favorite: var(--p-gold-300);
+
+  /* Connection state */
+  --state-idle: var(--p-blue-500);
+  --state-disconnected: var(--p-red-400);
+  --state-connecting: var(--p-blue-400);
+  --state-connected: var(--p-green-400);
+  --state-error: var(--p-red-500);
+
+  /* Hero arc (3 stops + outer per state) */
+  --hero-off-core: var(--p-blue-500);
+  --hero-off-mid: var(--p-indigo-700);
+  --hero-off-edge: var(--p-indigo-900);
+  --hero-off-outer: var(--p-peri-925);
+  --hero-busy-core: var(--p-blue-400);
+  --hero-busy-mid: var(--p-indigo-600);
+  --hero-busy-edge: var(--p-indigo-900);
+  --hero-busy-outer: var(--p-peri-925);
+  --hero-on-core: var(--p-green-400);
+  --hero-on-mid: var(--p-green-700);
+  --hero-on-edge: var(--p-green-900);
+  --hero-on-outer: var(--p-green-950);
+  --hero-ring: var(--p-white-a08);
+  --blob-opacity: 0.85;
+
+  /* Focus */
+  --focus-ring-color: var(--p-blue-300);
+
+  /* Protocol + latency */
+  --proto-vless: var(--p-blue-300);
+  --proto-vmess: var(--p-violet-400);
+  --proto-trojan: var(--p-rose-400);
+  --proto-ss: var(--p-sky-400);
+  --proto-other: var(--p-peri-300);
+  --latency-good: var(--p-green-400);
+  --latency-ok: var(--p-amber-400);
+  --latency-bad: var(--p-amber-600);
+  --latency-dead: var(--p-red-400);
+  --latency-none: var(--p-peri-400);
+
+  /* Elevation */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.55);
+  --shadow-power: 0 0 0 10px var(--p-blue-a12), 0 18px 60px var(--p-indigo-a40);
+
+  --color-terminal-bg: var(--p-peri-950);
+  --color-terminal-text: var(--p-green-300);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --color-bg: var(--p-mist-50);
+  --color-bg-gradient-a: rgba(55, 67, 255, 0.08);
+  --color-bg-gradient-b: rgba(91, 106, 166, 0.08);
+  --color-bg-gradient-c: var(--p-mist-50);
+  --color-surface: var(--p-mist-0);
+  --color-surface-solid: var(--p-mist-0);
+  --color-surface-raised: var(--p-mist-0);
+  --color-surface-hover: var(--p-mist-100);
+  --color-surface-sunken: var(--p-mist-100);
+  --color-overlay: var(--p-night-a40);
+
+  --color-text: var(--p-peri-900);
+  --color-text-strong: var(--p-peri-950);
+  --color-text-muted: var(--p-peri-600);
+  --color-text-subtle: var(--p-peri-550);
+  --color-text-inverse: var(--p-mist-0);
+
+  --color-border: var(--p-ink-a08);
+  --color-border-strong: var(--p-mist-200);
+  --color-divider: var(--p-ink-a08);
+
+  --color-accent: var(--p-indigo-500);
+  --color-accent-2: var(--p-blue-500);
+  --color-accent-hover: var(--p-blue-500);
+  --color-accent-text: var(--p-indigo-500);
+  --color-on-accent: var(--p-mist-0);
+  --color-accent-soft: var(--p-blue-a12);
+  --color-accent-border: var(--p-blue-a45);
+  --color-accent-glow: var(--p-blue-a20);
+  --color-secondary: var(--p-peri-550);
+  --color-brand: var(--p-indigo-500);
+
+  --color-success: var(--p-green-700);
+  --color-success-soft: rgba(4, 120, 87, 0.1);
+  --color-warning: var(--p-amber-700);
+  --color-warning-soft: rgba(217, 119, 6, 0.1);
+  --color-danger: var(--p-red-700);
+  --color-danger-soft: rgba(220, 38, 38, 0.08);
+  --color-info: var(--p-blue-700);
+  --color-info-soft: var(--p-blue-a12);
+  --color-favorite: var(--p-gold-700);
+
+  --state-idle: var(--p-indigo-500);
+  --state-disconnected: var(--p-red-600);
+  --state-connecting: var(--p-blue-500);
+  --state-connected: var(--p-green-600);
+  --state-error: var(--p-red-600);
+
+  /* ExpressVPN-style arc, re-coloured to the brand palette */
+  --hero-off-core: var(--p-indigo-500);
+  --hero-off-mid: var(--p-blue-400);
+  --hero-off-edge: var(--p-blue-200);
+  --hero-off-outer: var(--p-blue-300);
+  --hero-busy-core: var(--p-indigo-600);
+  --hero-busy-mid: var(--p-blue-500);
+  --hero-busy-edge: var(--p-blue-200);
+  --hero-busy-outer: var(--p-indigo-400);
+  --hero-on-core: var(--p-green-700);
+  --hero-on-mid: var(--p-green-500);
+  --hero-on-edge: var(--p-green-200);
+  --hero-on-outer: var(--p-green-400);
+  --hero-ring: rgba(255, 255, 255, 0.35);
+  --blob-opacity: 0;
+
+  --focus-ring-color: var(--p-indigo-500);
+
+  --proto-vless: var(--p-indigo-500);
+  --proto-vmess: var(--p-violet-700);
+  --proto-trojan: var(--p-rose-700);
+  --proto-ss: var(--p-sky-700);
+  --proto-other: var(--p-peri-600);
+  --latency-good: var(--p-green-700);
+  --latency-ok: var(--p-amber-700);
+  --latency-bad: var(--p-amber-700);
+  --latency-dead: var(--p-red-700);
+  --latency-none: var(--p-peri-550);
+
+  --shadow-sm: 0 1px 2px var(--p-ink-a05), 0 2px 8px var(--p-ink-a05);
+  --shadow-md: 0 8px 24px var(--p-ink-a08);
+  --shadow-lg: 0 24px 64px var(--p-ink-a12);
+  --shadow-power: 0 14px 40px var(--p-ink-a12), 0 2px 6px var(--p-ink-a08);
+
+  --color-terminal-bg: var(--p-peri-900);
+  --color-terminal-text: var(--p-green-300);
+}
+
+/* ==========================================================================
+   LAYER 3 — COMPONENT TOKENS (reference semantic tokens only)
+   ========================================================================== */
+:root {
+  --card-bg: var(--color-surface);
+  --card-border: var(--color-border);
+  --card-radius: var(--radius-lg);
+  --card-padding: var(--space-5);
+  --card-shadow: var(--shadow-sm);
+
+  --btn-height: 36px;
+  --btn-height-sm: 32px;
+  --btn-radius: var(--radius-md);
+  --btn-padding-x: var(--space-4);
+  --btn-font-size: var(--font-size-sm);
+  --btn-font-weight: var(--font-weight-semibold);
+  --btn-primary-bg: linear-gradient(135deg, var(--color-accent), var(--color-accent-2));
+  --btn-primary-text: var(--color-on-accent);
+  --btn-secondary-bg: var(--color-surface-raised);
+  --btn-secondary-bg-hover: var(--color-surface-hover);
+  --btn-secondary-text: var(--color-text);
+  --btn-secondary-border: var(--color-border-strong);
+
+  --input-height: 40px;
+  --input-bg: var(--color-surface-sunken);
+  --input-border: var(--color-border);
+  --input-border-focus: var(--color-accent-2);
+  --input-radius: var(--radius-md);
+  --input-text: var(--color-text);
+  --input-placeholder: var(--color-text-subtle);
+
+  --toggle-w: 40px;
+  --toggle-h: 22px;
+  --toggle-track-off: var(--color-border-strong);
+  --toggle-track-on: var(--color-accent);
+  --toggle-thumb: var(--p-mist-0);
+
+  --hero-height: 200px;
+  --power-size: 140px;
+  --power-ring-width: 3px;
+}
+
+@media (max-height: 700px) {
+  :root {
+    --hero-height: 190px;
+    --power-size: 124px;
+  }
+}

@@ -1,0 +1,18 @@
+Platform: macOS
+Binary: makensis (native Mach-O binary)
+Architecture: arm64 (arm64)
+Build Date: 2026-10-28T21:19:04Z
+Compiled from source: NSIS a4ba28e60bd9e7c271cd2bfc1558889ce3355653
+Compiler: Clang Apple clang version 17.0.0 (clang-1700.0.13.5)
+Build system: SCons
+macOS Version: 15.7.9
+
+This binary is compiled from source with:
+- Native macOS compilation (no cross-compile)
+- NSIS_CONFIG_LOG=no (matches the Windows stubs)
+- NSIS_MAX_STRLEN=8192
+- NSIS_CONFIG_CONST_DATA_PATH=no
+
+Usage:
+  export NSISDIR="$(pwd)/share/nsis"
+  ./mac/makensis your-script.nsi

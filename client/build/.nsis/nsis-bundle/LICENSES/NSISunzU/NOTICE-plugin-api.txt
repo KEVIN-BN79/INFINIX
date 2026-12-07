@@ -1,0 +1,33 @@
+NSISunzU plug-in for NSIS
+Download: https://nsis.sourceforge.io/mediawiki/images/5/5a/NSISunzU.zip
+
+The NSISunzU download carries no license terms of its own. It ships no license file and
+no api.h. Like every NSIS plugin, it is built against the NSIS plugin API header api.h,
+which NSIS licenses under the zlib/libpng license.
+The full license text is NSIS's COPYING, shipped as LICENSE at the top of this bundle
+and as windows/COPYING.
+
+NSISunzU is the Unicode build of Nsisunz. The license / readme files of the Nsisunz download ship in
+LICENSES/Nsisunz/:
+  - nsisunz/zlib/README
+
+  api.h:   https://github.com/NSIS-Dev/nsis/blob/a4ba28e60bd9e7c271cd2bfc1558889ce3355653/Source/exehead/api.h
+  COPYING: https://github.com/NSIS-Dev/nsis/blob/a4ba28e60bd9e7c271cd2bfc1558889ce3355653/COPYING
+
+api.h license header, verbatim from NSIS's own copy, windows/Examples/Plugin/nsis/api.h in this bundle:
+
+/*
+ * apih
+ * 
+ * This file is a part of NSIS.
+ * 
+ * Copyright (C) 1999-2026 Nullsoft and Contributors
+ * 
+ * Licensed under the zlib/libpng license (the "License");
+ * you may not use this file except in compliance with the License.
+ * 
+ * Licence details can be found in the file COPYING.
+ * 
+ * This software is provided 'as-is', without any express or implied
+ * warranty.
+ */

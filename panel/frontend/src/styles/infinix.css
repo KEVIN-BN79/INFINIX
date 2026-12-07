@@ -1,0 +1,98 @@
+/* Infinix look: Vazirmatn, navy glass surfaces and the indigo→blue accent of the Infinix apps. */
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../assets/fonts/Vazirmatn-Medium.woff2') format('woff2');
+  font-weight: 500 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Vazirmatn';
+  src: url('../assets/fonts/Vazirmatn-Bold.woff2') format('woff2');
+  font-weight: 700 800;
+  font-display: swap;
+}
+
+:root {
+  --ix-accent: #3743ff;
+  --ix-accent-deep: #2707ee;
+  --ix-gradient: linear-gradient(135deg, #2707ee 0%, #3743ff 55%, #5f69ff 100%);
+  --ix-glow: 0 6px 22px rgba(55, 67, 255, 0.35);
+}
+
+html,
+body {
+  font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+/* Page canvas: soft brand glows instead of a flat fill. */
+:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page) {
+  background:
+    radial-gradient(1200px 600px at 0% -10%, rgba(55, 67, 255, 0.1), transparent 60%),
+    radial-gradient(900px 500px at 100% 110%, rgba(39, 7, 238, 0.07), transparent 60%),
+    var(--bg-page);
+  background-attachment: fixed;
+}
+:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page).is-dark:not(.is-ultra) {
+  background:
+    radial-gradient(1100px 620px at 0% -10%, rgba(39, 7, 238, 0.22), transparent 60%),
+    radial-gradient(900px 520px at 100% 110%, rgba(55, 67, 255, 0.14), transparent 60%),
+    var(--bg-page);
+  background-attachment: fixed;
+}
+
+/* Cards: rounder, hairline indigo border, glassy in dark mode. */
+:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page) .ant-card {
+  border-radius: 16px;
+  border-color: rgba(55, 67, 255, 0.12);
+}
+:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page).is-dark:not(.is-ultra) .ant-card {
+  background: linear-gradient(180deg, rgba(37, 47, 75, 0.55) 0%, rgba(22, 29, 51, 0.92) 100%);
+  border-color: rgba(143, 150, 255, 0.14);
+  backdrop-filter: blur(10px);
+}
+
+/* Primary actions carry the brand gradient. */
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost) {
+  background: var(--ix-gradient);
+  border: none;
+  box-shadow: var(--ix-glow);
+}
+.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost):hover {
+  filter: brightness(1.12);
+}
+
+/* Sidebar: selected item as a glowing gradient pill. */
+.sider-nav .ant-menu-item-selected,
+.sider-utility .ant-menu-item-selected {
+  background: var(--ix-gradient) !important;
+  color: #fff !important;
+  box-shadow: var(--ix-glow);
+}
+.sider-nav .ant-menu-item-selected :is(.anticon, .ant-menu-title-content, a),
+.sider-utility .ant-menu-item-selected :is(.anticon, .ant-menu-title-content, a) {
+  color: #fff !important;
+}
+.ant-layout-sider .ant-menu-item {
+  border-radius: 12px;
+}
+html:not([data-theme='ultra-dark']) body.dark .ant-layout-sider:not(.ant-layout-sider-light) {
+  background: linear-gradient(180deg, #0b1230 0%, #080e20 100%);
+  border-inline-end: 1px solid rgba(143, 150, 255, 0.08);
+}
+
+/* Tags and progress pick up the accent instead of antd blue. */
+.ant-progress-bg {
+  background: var(--ix-gradient) !important;
+}
+.ant-switch.ant-switch-checked {
+  background: var(--ix-gradient);
+}
+.ant-table-wrapper .ant-table {
+  border-radius: 14px;
+}

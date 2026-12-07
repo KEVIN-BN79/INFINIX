@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="1024"
+    android:viewportHeight="1024">
+    <!-- Scaled to 0.84 around center (512, 512) so the entire shield + infinity mark fits comfortably inside Android's 66dp adaptive icon safe zone -->
+    <group
+        android:pivotX="512"
+        android:pivotY="512"
+        android:scaleX="0.84"
+        android:scaleY="0.84">
+        <!-- Shield outer glow halo -->
+        <path
+            android:pathData="M512,196 L756,280 L756,492 C756,650 646,760 512,818 C378,760 268,650 268,492 L268,280 Z"
+            android:fillColor="#242707EE"
+            android:strokeWidth="56"
+            android:strokeColor="#443743FF"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round" />
+        <!-- Shield crisp gradient stroke -->
+        <path
+            android:pathData="M512,196 L756,280 L756,492 C756,650 646,760 512,818 C378,760 268,650 268,492 L268,280 Z"
+            android:fillColor="#1F2707EE"
+            android:strokeWidth="40"
+            android:strokeLineJoin="round"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:startX="310"
+                    android:startY="196"
+                    android:endX="714"
+                    android:endY="818"
+                    android:type="linear">
+                    <item android:offset="0.0" android:color="#FF6B7BFF" />
+                    <item android:offset="0.5" android:color="#FF3743FF" />
+                    <item android:offset="1.0" android:color="#FF2707EE" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <!-- Infinity ribbon -->
+        <path
+            android:pathData="M352,500 C352,410 450,410 512,500 C574,590 672,590 672,500 C672,410 574,410 512,500 C450,590 352,590 352,500 Z"
+            android:fillColor="#00000000"
+            android:strokeWidth="46"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:startX="352"
+                    android:startY="500"
+                    android:endX="672"
+                    android:endY="500"
+                    android:type="linear">
+                    <item android:offset="0.0" android:color="#FF8F9BFF" />
+                    <item android:offset="0.5" android:color="#FFFFFFFF" />
+                    <item android:offset="1.0" android:color="#FF8F9BFF" />
+                </gradient>
+            </aapt:attr>
+        </path>
+    </group>
+</vector>

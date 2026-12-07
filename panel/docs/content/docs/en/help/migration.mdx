@@ -1,0 +1,52 @@
+---
+title: Migration
+description: Migrate to infinix from infinix, between servers, or between infinix versions.
+icon: ArrowRightLeft
+---
+
+## Between servers
+
+Moving to a new server is a database move:
+
+<Steps>
+
+<Step>
+### Back up the old server
+
+Copy the database (default `/etc/infinix/infinix.db`) and your certificates. See
+[Backup & restore](/docs/operations/backup-restore).
+</Step>
+
+<Step>
+### Install infinix on the new server
+
+Use the same install method and a compatible version. See
+[Installation](/docs/guide/installation).
+</Step>
+
+<Step>
+### Restore the database
+
+Stop the panel, put the database in place, restore certificates, and start the
+panel. Update any IP/domain-specific settings.
+</Step>
+
+</Steps>
+
+## Between infinix versions
+
+Within the same backend, upgrading is usually just re-running the installer or
+pulling a new image — the panel migrates its own database. Across **major**
+versions, read the [release notes](https://github.com/KEVIN-BN79/infinix/releases)
+first and take a backup.
+
+## From infinix
+
+Importing an older infinix panel's database directly into infinix is **not
+supported** — the schemas differ. Install infinix fresh and recreate
+inbounds/clients, exporting share links from the old panel as you go.
+
+<Callout type="warn">
+  Always take a backup before any migration, and keep the old server running
+  until you've verified the new one.
+</Callout>

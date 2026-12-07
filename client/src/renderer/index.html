@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: mediastream:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>INFINIX Client</title>
+  <link rel="stylesheet" href="tokens.css">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ============ TOP BAR ============ -->
+    <header class="top-bar">
+      <div class="brand">
+        <img src="./assets/logo-mark.svg" alt="" class="brand-logo" width="30" height="30">
+        <div class="brand-text">
+          <h1><span class="brand-word-a">INFINIX</span><span class="brand-word-b">Client</span></h1>
+          <span class="version-tag" data-i18n="versionTag">v1.0 • Sing-box Engine</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div id="conn-status-badge" class="status-badge" data-phase="disconnected">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="conn-status-text" data-i18n="connDisconnected">Disconnected</span>
+        </div>
+        <label class="lang-picker" title="Language">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+          <select id="select-language-header" data-i18n-aria="languageLabel" aria-label="Language">
+            <option value="en">English</option>
+            <option value="fa">فارسی</option>
+            <option value="ru">Русский</option>
+            <option value="ar">العربية</option>
+            <option value="zh">中文</option>
+            <option value="tr">Türkçe</option>
+          </select>
+        </label>
+        <button id="btn-theme-toggle" class="btn-icon" type="button" data-tooltip-key="themeToggle" aria-label="Theme" title="Theme">
+          <svg id="theme-icon-sun" class="is-hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="theme-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ============ SIDE RAIL (tabs) ============ -->
+    <nav class="side-rail" role="tablist" aria-orientation="vertical" data-i18n-aria="navLabel" aria-label="Navigation">
+      <button class="nav-btn active" id="tabbtn-dashboard" type="button" role="tab" aria-selected="true" aria-controls="tab-dashboard" data-tab="tab-dashboard" data-tooltip-key="tabHome" title="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+        <span class="nav-label" data-i18n="tabHome">Home</span>
+      </button>
+      <button class="nav-btn" id="tabbtn-servers" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-servers" data-tab="tab-servers" data-tooltip-key="tabLocations" title="Locations">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+        <span class="nav-label" data-i18n="tabLocations">Locations</span>
+        <span class="nav-badge" id="nav-server-count">0</span>
+      </button>
+      <button class="nav-btn" id="tabbtn-perapp" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-perapp" data-tab="tab-perapp" data-tooltip-key="tabApps" title="Apps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span class="nav-label" data-i18n="tabApps">Apps</span>
+        <span class="nav-badge" id="nav-app-count">0</span>
+      </button>
+      <button class="nav-btn" id="tabbtn-subs" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-subs" data-tab="tab-subs" data-tooltip-key="tabSubs" title="Subscriptions">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+        <span class="nav-label" data-i18n="tabSubs">Subscriptions</span>
+      </button>
+      <button class="nav-btn" id="tabbtn-logs" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-logs" data-tab="tab-logs" data-tooltip-key="tabLogs" title="Logs">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span class="nav-label" data-i18n="tabLogs">Logs</span>
+      </button>
+      <span class="rail-spacer" aria-hidden="true"></span>
+      <button class="nav-btn" id="tabbtn-settings" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="tab-settings" data-tab="tab-settings" data-tooltip-key="tabSettings" title="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span class="nav-label" data-i18n="tabSettings">Settings</span>
+      </button>
+    </nav>
+
+    <!-- ============ MAIN ============ -->
+    <main class="main-content">
+      <!-- 1. HOME / DASHBOARD -->
+      <section id="tab-dashboard" class="tab-pane active" role="tabpanel" aria-labelledby="tabbtn-dashboard" data-phase="disconnected">
+        <div class="dash">
+          <div class="hero">
+            <div class="hero-arc" aria-hidden="true">
+              <span class="hero-layer hero-layer-off"></span>
+              <span class="hero-layer hero-layer-busy"></span>
+              <span class="hero-layer hero-layer-on"></span>
+            </div>
+
+            <div class="power-stage">
+              <span class="ps-glow" aria-hidden="true"></span>
+              <svg class="ps-blob" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                <path class="ps-blob-a" d="M100 18c26 0 40 14 54 26s28 30 26 56-14 40-28 54-30 28-54 26-38-12-52-26-30-30-28-56 14-40 28-54 28-26 54-26z"/>
+                <path class="ps-blob-b" d="M100 24c22 2 44 10 56 28s20 32 18 52-12 42-30 54-34 20-52 18-40-10-52-28-22-34-20-54 12-40 30-52 28-20 50-18z"/>
+              </svg>
+              <span class="ps-pulse ps-pulse-1" aria-hidden="true"></span>
+              <span class="ps-pulse ps-pulse-2" aria-hidden="true"></span>
+              <span class="ps-pulse ps-pulse-3" aria-hidden="true"></span>
+              <span class="ps-burst" aria-hidden="true"></span>
+              <svg class="ps-ring" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
+                <circle class="ps-ring-track" cx="100" cy="100" r="94"/>
+                <circle class="ps-ring-arc" cx="100" cy="100" r="94" pathLength="100"/>
+              </svg>
+              <button id="btn-power" class="power-button" type="button" aria-label="Connect">
+                <span class="pb-flash" aria-hidden="true"></span>
+                <svg class="pb-icon pb-icon-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2" x2="12" y2="12"/>
+                </svg>
+                <svg class="pb-icon pb-icon-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+                  <path class="pb-shield-path" pathLength="100" d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <polyline class="pb-check-path" pathLength="100" points="8.5 12 11 14.5 15.5 9.5"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="status-block">
+            <h2 class="status-headline">
+              <svg class="status-lock lock-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.5-2"/></svg>
+              <svg class="status-lock lock-closed" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              <span id="connect-title" aria-live="polite" data-i18n="statusNotConnected">Not connected</span>
+            </h2>
+            <p id="connect-subtitle" class="status-sub" data-i18n="subUnprotected">Your connection is unprotected</p>
+            <p class="session-line" dir="ltr">
+              <strong id="conn-timer">00:00:00</strong>
+              <span class="session-sep" aria-hidden="true">·</span>
+              <span id="session-state" class="session-state" data-i18n="statusConnected">Connected</span>
+            </p>
+          </div>
+
+          <!-- V2Ray connection mode: quick switch on the hero's left edge (same as Settings → mode) -->
+          <div class="mode-rail v2ray-only" id="mode-rail" role="radiogroup" data-i18n-aria="modeRailLabel" aria-label="Connection mode">
+            <button type="button" class="mode-rail-btn" id="rail-mode-system" data-mode="system" role="radio" aria-checked="false" aria-describedby="tip-mode-system">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+              <span class="mode-tip" id="tip-mode-system" role="tooltip"><strong data-i18n="modeSystemShort">System</strong><span class="mode-tip-desc" data-mode-desc="system"></span><span class="mode-tip-hint" data-i18n="modeRailHint">Click to connect in this mode</span></span>
+            </button>
+            <button type="button" class="mode-rail-btn" id="rail-mode-perapp" data-mode="perApp" role="radio" aria-checked="false" aria-describedby="tip-mode-perapp">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+              <span class="mode-tip" id="tip-mode-perapp" role="tooltip"><strong data-i18n="modePerAppShort">Per-app</strong><span class="mode-tip-desc" data-mode-desc="perApp"></span><span class="mode-tip-hint" data-i18n="modeRailHint">Click to connect in this mode</span></span>
+            </button>
+            <button type="button" class="mode-rail-btn" id="rail-mode-tun" data-mode="tun" role="radio" aria-checked="false" aria-describedby="tip-mode-tun">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M8 12h8M12 8v8"/></svg>
+              <span class="mode-tip" id="tip-mode-tun" role="tooltip"><strong data-i18n="modeTunShort">TUN</strong><span class="mode-tip-desc" data-mode-desc="tun"></span><span class="mode-tip-hint" data-i18n="modeRailHint">Click to connect in this mode</span></span>
+            </button>
+          </div>
+
+          <div class="dash-switch">
+            <div class="segmented segmented-inline vpn-switch" id="vpn-type-switch" role="radiogroup" data-i18n-aria="vpnTypeLabel" aria-label="Client protocol">
+              <label class="seg-option"><input type="radio" name="vpnType" value="v2ray" checked><span>V2Ray</span></label>
+              <label class="seg-option"><input type="radio" name="vpnType" value="openvpn"><span>OpenVPN</span></label>
+              <label class="seg-option"><input type="radio" name="vpnType" value="ssh"><span>SSH</span></label>
+              <label class="seg-option"><input type="radio" name="vpnType" value="wireguard"><span>WireGuard</span></label>
+            </div>
+          </div>
+
+          <div class="dash-grid">
+            <div class="dcard location-card dcard-wide">
+              <button id="btn-location-card" class="lc-main" type="button">
+                <span class="flag-wrap" id="as-flag"></span>
+                <span class="lc-text">
+                  <span class="dcard-caption" data-i18n="selectedLocation">Selected location</span>
+                  <strong id="as-name" data-i18n="noServerSelected">No server selected</strong>
+                  <span class="lc-meta"><span id="as-protocol" class="proto-tag">-</span><span id="as-address">-</span></span>
+                </span>
+                <svg class="lc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
+              </button>
+              <div class="lc-side">
+                <span class="ping-pill latency-none" id="as-ping">-</span>
+                <button id="btn-quick-test" class="btn-icon" type="button" data-tooltip-key="btnTestPing" aria-label="Test ping" title="Test ping">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <button id="btn-smart-location" class="dcard dcard-btn v2ray-feature" type="button">
+              <span class="dcard-head">
+                <span class="dcard-caption" data-i18n="smartLocation">Smart Location</span>
+                <svg class="dcard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              <span class="dcard-value"><span class="flag-wrap flag-sm" id="smart-flag"></span><strong id="smart-name">-</strong></span>
+              <span class="dcard-meta" id="smart-meta"></span>
+            </button>
+
+            <button id="btn-recent-location" class="dcard dcard-btn v2ray-feature" type="button">
+              <span class="dcard-head">
+                <span class="dcard-caption" data-i18n="recentLocation">Recent Location</span>
+                <svg class="dcard-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
+              </span>
+              <span class="dcard-value"><span class="flag-wrap flag-sm" id="recent-flag"></span><strong id="recent-name">-</strong></span>
+              <span class="dcard-meta" id="recent-meta"></span>
+            </button>
+
+            <div class="dcard dcard-wide time-card" id="card-time-protected">
+              <div class="time-text">
+                <span class="time-head">
+                  <span class="dcard-caption" id="time-caption" data-i18n="timeProtected">Time Protected</span>
+                  <span class="segmented segmented-inline segmented-xs" role="radiogroup" data-i18n-aria="usageViewLabel" aria-label="Show">
+                    <label class="seg-option"><input type="radio" name="usageView" value="time" checked><span data-i18n="usageTime">Time</span></label>
+                    <label class="seg-option"><input type="radio" name="usageView" value="data"><span data-i18n="usageData">Data</span></label>
+                  </span>
+                </span>
+                <strong class="time-big" id="time-week">&lt;1h</strong>
+                <span class="dcard-meta" id="time-meta" data-i18n="thisWeek">this week</span>
+              </div>
+              <div class="time-bars" id="time-bars" role="img" aria-label="Time protected, last 7 days"></div>
+            </div>
+
+            <button id="btn-protocol-card" class="dcard dcard-btn" type="button">
+              <span class="dcard-head">
+                <span class="dcard-caption" data-i18n="protocolMode">Protocol &amp; Mode</span>
+                <svg class="dcard-icon lc-chevron-inline" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="9 18 15 12 9 6"/></svg>
+              </span>
+              <strong class="dcard-strong" id="protocol-name">-</strong>
+              <span class="dcard-meta" id="protocol-mode">-</span>
+            </button>
+
+            <div class="dcard speed-card" id="stats-row">
+              <div class="speed-chip">
+                <span class="stat-icon stat-down" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg></span>
+                <span class="stat-body">
+                  <span class="stat-label" data-i18n="downloadSpeed">Download</span>
+                  <strong id="live-down-speed" class="stat-value">0 B/s</strong>
+                  <span class="stat-meta"><span data-i18n="totalDownload">Total:</span> <span id="live-down-total">0 B</span></span>
+                </span>
+              </div>
+              <div class="speed-chip">
+                <span class="stat-icon stat-up" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" focusable="false"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg></span>
+                <span class="stat-body">
+                  <span class="stat-label" data-i18n="uploadSpeed">Upload</span>
+                  <strong id="live-up-speed" class="stat-value">0 B/s</strong>
+                  <span class="stat-meta"><span data-i18n="totalUpload">Total:</span> <span id="live-up-total">0 B</span></span>
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <section class="apps-live" id="apps-live" aria-labelledby="apps-live-title" hidden>
+            <div class="apps-live-head">
+              <h3 id="apps-live-title" data-i18n="appsLiveTitle">Apps using the client</h3>
+              <span class="dcard-meta" id="apps-live-note"></span>
+            </div>
+            <div class="apps-live-grid" id="apps-live-grid"></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- 2. LOCATIONS -->
+      <section id="tab-servers" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-servers">
+        <div class="loc-head v2ray-only">
+          <div class="search-box search-box-lg">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="search" id="input-search-server" placeholder="Search configs..." data-i18n-placeholder="searchServers" data-i18n-aria="searchServers" aria-label="Search configs">
+          </div>
+          <div class="loc-toolbar">
+            <div class="segmented segmented-inline" id="loc-filter" role="radiogroup" data-i18n-aria="tabLocations" aria-label="Locations">
+              <label class="seg-option"><input type="radio" name="locFilter" value="recommended" checked><span data-i18n="locRecommended">Recommended</span></label>
+              <label class="seg-option"><input type="radio" name="locFilter" value="all"><span data-i18n="locAll">All</span></label>
+              <label class="seg-option"><input type="radio" name="locFilter" value="recent"><span data-i18n="locRecent">Recent</span></label>
+              <label class="seg-option"><input type="radio" name="locFilter" value="favorites"><span data-i18n="locFavorites">Favorites</span></label>
+            </div>
+            <div class="toolbar-actions">
+              <button id="btn-scan-qr-server" class="btn-icon btn-icon-boxed" type="button" data-tooltip-key="scanQrConfig" aria-label="Scan QR" title="Scan QR">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </button>
+              <button id="btn-test-all-ping" class="btn btn-secondary btn-sm" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                <span data-i18n="testAllPing">Test All Ping</span>
+              </button>
+              <button id="btn-sort-ping" class="btn-icon btn-icon-boxed" type="button" data-tooltip-key="sortPing" aria-label="Sort by Ping" title="Sort by Ping">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M3 6h13M3 12h9M3 18h5"/><polyline points="17 15 20 18 23 15"/><line x1="20" y1="6" x2="20" y2="18"/></svg>
+              </button>
+              <button id="btn-import-modal" class="btn btn-primary btn-sm" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span data-i18n="addConfig">Add Config</span>
+              </button>
+              <button id="btn-clear-all" class="btn-icon btn-icon-boxed btn-icon-danger" type="button" data-tooltip-key="clearAll" aria-label="Clear All" title="Clear All">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="servers-list v2ray-only" id="servers-container"></div>
+
+        <div class="ovpn-panel ovpn-only" id="ovpn-panel">
+          <div class="page-header card">
+            <div class="page-header-text">
+              <h2 data-i18n="openVpnHeading">OpenVPN profiles</h2>
+              <p data-i18n="openVpnDesc">Import your .ovpn files. Configs and passwords stay on this device.</p>
+              <p class="os-note win-only" data-i18n="ovpnAdminWin">OpenVPN needs Administrator rights on Windows.</p>
+              <p class="os-note mac-only" data-i18n="ovpnAdminMac">macOS will ask for your administrator password when you connect.</p>
+            </div>
+            <div class="page-header-actions">
+              <button id="btn-ovpn-paste" class="btn btn-secondary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span data-i18n="pasteOvpnText">Paste config</span>
+              </button>
+              <button id="btn-ovpn-import" class="btn btn-primary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span data-i18n="importOvpnFile">Import .ovpn</span>
+              </button>
+            </div>
+          </div>
+          <div class="servers-list" id="ovpn-container"></div>
+        </div>
+
+        <!-- SSH Direct -->
+        <div class="ovpn-panel ssh-only" id="ssh-panel">
+          <div class="page-header card">
+            <div class="page-header-text">
+              <h2 data-i18n="sshHeading">SSH Direct accounts</h2>
+              <p data-i18n="sshDesc">TCP goes through SSH and UDP through the server's UDPGW port. Everything runs in the full tunnel (TUN).</p>
+              <p class="os-note win-only" data-i18n="tunnelAdminWin">SSH and WireGuard need Administrator rights on Windows.</p>
+            </div>
+            <div class="page-header-actions">
+              <button id="btn-ssh-scan" class="btn-icon btn-icon-boxed" type="button" data-tooltip-key="scanQrConfig" aria-label="Scan QR" title="Scan QR">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </button>
+              <button id="btn-ssh-paste" class="btn btn-secondary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span data-i18n="pasteConfig">Paste</span>
+              </button>
+              <button id="btn-ssh-add" class="btn btn-primary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span data-i18n="addSshAccount">Add SSH account</span>
+              </button>
+            </div>
+          </div>
+          <div class="servers-list" id="ssh-container"></div>
+        </div>
+
+        <!-- WireGuard -->
+        <div class="ovpn-panel wg-only" id="wg-panel">
+          <div class="page-header card">
+            <div class="page-header-text">
+              <h2 data-i18n="wgHeading">WireGuard configs</h2>
+              <p data-i18n="wgDesc">Import a .conf file, paste the config or scan its QR code. The keys inside the file are all WireGuard needs.</p>
+              <p class="os-note win-only" data-i18n="tunnelAdminWin">SSH and WireGuard need Administrator rights on Windows.</p>
+            </div>
+            <div class="page-header-actions">
+              <button id="btn-wg-scan" class="btn-icon btn-icon-boxed" type="button" data-tooltip-key="scanQrConfig" aria-label="Scan QR" title="Scan QR">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              </button>
+              <button id="btn-wg-paste" class="btn btn-secondary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+                <span data-i18n="pasteConfig">Paste</span>
+              </button>
+              <button id="btn-wg-import" class="btn btn-primary" type="button">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                <span data-i18n="importWgFile">Import .conf</span>
+              </button>
+            </div>
+          </div>
+          <div class="servers-list" id="wg-container"></div>
+        </div>
+      </section>
+      <!-- 3. PER-APP -->
+      <section id="tab-perapp" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-perapp">
+        <p class="ovpn-note not-v2ray" data-i18n="onlyV2ray">Only available with V2Ray</p>
+        <div class="v2ray-feature">
+        <div class="mode-banner" id="perapp-banner" role="status">
+          <span class="mode-banner-text">
+            <strong id="perapp-banner-title"></strong>
+            <span id="perapp-banner-desc"></span>
+          </span>
+          <button type="button" class="btn btn-sm" id="btn-perapp-toggle"></button>
+        </div>
+        <div class="page-header card">
+          <div class="page-header-text">
+            <h2 data-i18n="perAppHeading">Per-App Split Tunneling</h2>
+            <p data-i18n="perAppNotice">Only checked applications route through the client.</p>
+          </div>
+          <div class="page-header-actions">
+            <button id="btn-refresh-apps" class="btn btn-secondary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M23 4v6h-6M1 20v-6h6M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              <span data-i18n="refreshApps">Refresh</span>
+            </button>
+            <button id="btn-add-custom-app" class="btn btn-primary" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span data-i18n="addCustomExe">Add app</span>
+            </button>
+          </div>
+        </div>
+        <div class="search-box search-box-block">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="search" id="input-search-app" placeholder="Search applications..." data-i18n-placeholder="searchApps" data-i18n-aria="searchApps" aria-label="Search applications">
+        </div>
+        <div class="apps-grid" id="apps-container"></div>
+        </div>
+      </section>
+
+      <!-- 4. SUBSCRIPTIONS -->
+      <section id="tab-subs" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-subs">
+        <p class="ovpn-note not-v2ray" data-i18n="onlyV2ray">Only available with V2Ray</p>
+        <div class="v2ray-feature">
+        <div class="card sub-add-card">
+          <h3 class="panel-title" data-i18n="subHeading">Add New Subscription Link</h3>
+          <div class="form-row">
+            <input type="text" id="input-sub-name" class="input" placeholder="Title" data-i18n-placeholder="subNamePlaceholder" data-i18n-aria="subNamePlaceholder" aria-label="Title">
+            <input type="url" id="input-sub-url" autocapitalize="off" autocorrect="off" class="input input-grow" dir="ltr" placeholder="https://domain.com/sub/token..." data-i18n-placeholder="subUrlPlaceholder" data-i18n-aria="subUrlPlaceholder" aria-label="Subscription URL">
+            <button id="btn-scan-qr-sub" type="button" class="btn btn-secondary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              <span data-i18n="scanQrSub">Scan QR</span>
+            </button>
+            <button id="btn-add-sub" type="button" class="btn btn-primary" data-i18n="subFetchBtn">Fetch &amp; Save</button>
+          </div>
+        </div>
+        <div class="subs-list" id="subs-container"></div>
+        </div>
+      </section>
+
+      <!-- 5. LOGS -->
+      <section id="tab-logs" class="tab-pane tab-pane-fill" role="tabpanel" aria-labelledby="tabbtn-logs">
+        <div class="logs-header">
+          <h3 class="panel-title" data-i18n="coreLogsHeading">Live Core Logs</h3>
+          <button id="btn-clear-logs" class="btn btn-secondary btn-sm" type="button" data-i18n="clearLogs">Clear Logs</button>
+        </div>
+        <pre class="logs-terminal" id="logs-container" dir="ltr" tabindex="0"></pre>
+      </section>
+
+      <!-- 6. SETTINGS -->
+      <section id="tab-settings" class="tab-pane" role="tabpanel" aria-labelledby="tabbtn-settings">
+        <div class="settings-shell card">
+          <div class="settings-tabs" role="tablist" data-i18n-aria="tabSettings" aria-label="Settings">
+            <button class="set-tab active" id="settab-general" type="button" role="tab" aria-selected="true" aria-controls="setpane-general" data-setpane="setpane-general">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              <span data-i18n="settingsGeneral">General</span>
+            </button>
+            <button class="set-tab" id="settab-connection" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="setpane-connection" data-setpane="setpane-connection">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span data-i18n="settingsConnection">Connection</span>
+            </button>
+            <button class="set-tab" id="settab-split" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="setpane-split" data-setpane="setpane-split">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 3h5v5"/><path d="M8 3H3v5"/><path d="M12 22v-8.3a4 4 0 0 0-1.17-2.83L3 3"/><path d="m15 9 6-6"/></svg>
+              <span data-i18n="settingsSplit">Split tunneling</span>
+            </button>
+            <button class="set-tab" id="settab-advanced" type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="setpane-advanced" data-setpane="setpane-advanced">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+              <span data-i18n="advancedTitle">Advanced</span>
+            </button>
+          </div>
+
+          <div class="settings-body">
+            <!-- General -->
+            <div class="set-pane active" id="setpane-general" role="tabpanel" aria-labelledby="settab-general">
+              <section class="set-group">
+                <h3 class="set-group-title" data-i18n="appearanceTitle">Appearance</h3>
+                <div class="set-row">
+                  <span class="set-row-text"><strong data-i18n="themeToggle">Theme</strong></span>
+                  <div class="segmented segmented-inline" role="radiogroup" data-i18n-aria="themeToggle" aria-label="Theme">
+                    <label class="seg-option"><input type="radio" name="themeChoice" value="light"><span data-i18n="themeLight">Light</span></label>
+                    <label class="seg-option"><input type="radio" name="themeChoice" value="dark" checked><span data-i18n="themeDark">Dark</span></label>
+                  </div>
+                </div>
+                <div class="set-row">
+                  <label class="set-row-text" for="select-language"><strong data-i18n="languageLabel">Language</strong></label>
+                  <select id="select-language" class="input select-input">
+                    <option value="en" selected>English</option>
+                    <option value="fa">فارسی</option>
+                    <option value="ru">Русский</option>
+                    <option value="ar">العربية</option>
+                    <option value="zh">中文</option>
+                    <option value="tr">Türkçe</option>
+                  </select>
+                </div>
+              </section>
+              <section class="set-group">
+                <h3 class="set-group-title" data-i18n="notifyGroupTitle">Notifications &amp; shortcut</h3>
+                <label class="set-row toggle-row">
+                  <span class="set-row-text">
+                    <strong data-i18n="notificationsTitle">Desktop notifications</strong>
+                    <span data-i18n="notificationsDesc">Notify when connected, disconnected or reconnecting</span>
+                  </span>
+                  <input type="checkbox" class="switch" id="chk-notifications" checked>
+                </label>
+                <div class="set-row">
+                  <span class="set-row-text"><span data-i18n="testNotificationDesc">Check that notifications appear on this system</span></span>
+                  <button type="button" class="btn btn-secondary btn-sm" id="btn-test-notification" data-i18n="testNotificationBtn">Send test notification</button>
+                </div>
+                <label class="set-row toggle-row">
+                  <span class="set-row-text">
+                    <strong data-i18n="shortcutTitle">Global shortcut</strong>
+                    <span id="shortcut-desc"></span>
+                  </span>
+                  <input type="checkbox" class="switch" id="chk-shortcut" checked>
+                </label>
+              </section>
+              <section class="set-group">
+                <h3 class="set-group-title" data-i18n="aboutTitle">About &amp; privacy</h3>
+                <p class="set-help" data-i18n="privacySummary">No account, no ads, no analytics. Your configs stay encrypted on this device.</p>
+                <div class="set-actions">
+                  <button id="btn-open-privacy" class="btn btn-secondary btn-sm" type="button" data-i18n="privacyPolicy">Privacy policy</button>
+                </div>
+              </section>
+            </div>
+
+            <!-- Connection -->
+            <div class="set-pane" id="setpane-connection" role="tabpanel" aria-labelledby="settab-connection">
+              <section class="set-group">
+                <h3 class="set-group-title" data-i18n="vpnTypeLabel">Client protocol</h3>
+                <div class="segmented segmented-inline vpn-switch" id="vpn-type-switch-settings" role="radiogroup" data-i18n-aria="vpnTypeLabel" aria-label="Client protocol">
+                  <label class="seg-option"><input type="radio" name="vpnTypeSettings" value="v2ray" checked><span>V2Ray</span></label>
+                  <label class="seg-option"><input type="radio" name="vpnTypeSettings" value="openvpn"><span>OpenVPN</span></label>
+                  <label class="seg-option"><input type="radio" name="vpnTypeSettings" value="ssh"><span>SSH</span></label>
+                  <label class="seg-option"><input type="radio" name="vpnTypeSettings" value="wireguard"><span>WireGuard</span></label>
+                </div>
+                <p class="set-help os-note win-only tunnel-only" data-i18n="tunnelAdminWin">SSH and WireGuard need Administrator rights on Windows.</p>
+                <p class="ovpn-note tunnel-only" data-i18n="tunnelSettingsNote">SSH and WireGuard always use the full tunnel (TUN) with Kill Switch and Bypass Iran. Greyed options are V2Ray-only.</p>
+                <p class="set-help os-note win-only ovpn-only" data-i18n="ovpnAdminWin">OpenVPN needs Administrator rights on Windows.</p>
+                <p class="set-help os-note mac-only ovpn-only" data-i18n="ovpnAdminMac">macOS will ask for your administrator password when you connect.</p>
+                <p class="ovpn-note ovpn-only" data-i18n="ovpnSettingsNote">Greyed-out options are V2Ray-only and not available with OpenVPN.</p>
+              </section>
+              <section class="set-group v2ray-feature">
+                <h3 class="set-group-title" id="mode-heading" data-i18n="modeTitle">Proxy &amp; tunneling mode</h3>
+                <div class="segmented" id="mode-segmented" role="radiogroup" aria-labelledby="mode-heading">
+                  <label class="seg-option" id="label-mode-system"><input type="radio" name="proxyMode" value="system" checked><span data-i18n="modeSystemShort">System</span></label>
+                  <label class="seg-option" id="label-mode-perapp"><input type="radio" name="proxyMode" value="perApp"><span data-i18n="modePerAppShort">Per-app</span></label>
+                  <label class="seg-option" id="label-mode-tun"><input type="radio" name="proxyMode" value="tun"><span data-i18n="modeTunShort">TUN</span></label>
+                </div>
+                <p class="mode-desc" id="mode-desc"></p>
+              </section>
+              <section class="set-group">
+                <h3 class="set-group-title" data-i18n="networkLockTitle">Network Lock</h3>
+                <label class="set-row toggle-row hide-ovpn">
+                  <span class="set-row-text">
+                    <strong data-i18n="killSwitchTitle">Kill Switch</strong>
+                    <span data-i18n="killSwitchDesc">Block internet if Client drops unexpectedly</span>
+                  </span>
+                  <input type="checkbox" class="switch" id="chk-kill-switch">
+                </label>
+                <label class="set-row toggle-row ovpn-only">
+                  <span class="set-row-text">
+                    <strong data-i18n="killSwitchTitle">Kill Switch</strong>
+                    <span data-i18n="ovpnKillSwitchDesc">Recommended: keep off for OpenVPN. When on, traffic is held (blocked) while OpenVPN reconnects.</span>
+                  </span>
+                  <input type="checkbox" class="switch" id="chk-ovpn-kill-switch">
+                </label>
+                <label class="set-row toggle-row">
+                  <span class="set-row-text">
+                    <strong data-i18n="autoReconnectTitle">Auto-reconnect</strong>
+                    <span data-i18n="autoReconnectDesc">Reconnect automatically if the connection drops</span>
+                  </span>
+                  <input type="checkbox" class="switch" id="chk-auto-reconnect" checked>
+                </label>
+              </section>
+              <section class="set-group route-feature">
+                <h3 class="set-group-title" data-i18n="routingTitle">Routing</h3>
+                <label class="set-row toggle-row">
+                  <span class="set-row-text"><strong data-i18n="bypassIran">Bypass Iran</strong></span>
+                  <input type="checkbox" class="switch" id="chk-bypass-iran" checked>
+                </label>
+              </section>
+            </div>
+
+            <!-- Split tunneling -->
+            <div class="set-pane" id="setpane-split" role="tabpanel" aria-labelledby="settab-split">
+              <p class="ovpn-note not-v2ray" data-i18n="onlyV2ray">Only available with V2Ray</p>
+              <section class="set-group v2ray-feature">
+                <h3 class="set-group-title" data-i18n="settingsSplit">Split tunneling</h3>
+                <p class="set-help" data-i18n="splitDesc">Choose which apps use the client when Per-app mode is on.</p>
+                <div class="set-actions">
+                  <button id="btn-open-apps" class="btn btn-secondary" type="button" data-i18n="openAppList">Manage apps</button>
+                </div>
+              </section>
+            </div>
+
+            <!-- Advanced -->
+            <div class="set-pane" id="setpane-advanced" role="tabpanel" aria-labelledby="settab-advanced">
+              <p class="ovpn-note not-v2ray" data-i18n="onlyV2ray">Only available with V2Ray</p>
+              <section class="set-group v2ray-feature">
+                <h3 class="set-group-title" data-i18n="coreEngineTitle">Core Engine:</h3>
+                <div class="core-switcher" role="group">
+                  <button type="button" class="core-btn active" data-core="singbox" id="btn-core-singbox" aria-pressed="true">
+                    <span class="core-name">Sing-box</span>
+                    <span class="core-badge" id="badge-sb-version">--</span>
+                  </button>
+                  <button type="button" class="core-btn" data-core="xray" id="btn-core-xray" aria-pressed="false">
+                    <span class="core-name">Xray-core</span>
+                    <span class="core-badge" id="badge-xray-version">--</span>
+                  </button>
+                </div>
+                <div class="set-actions win-only">
+                  <button type="button" id="btn-open-core-updates" class="btn btn-secondary btn-sm">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+                    <span data-i18n="coreUpdates">Core Updates</span>
+                  </button>
+                </div>
+              </section>
+              <section class="set-group v2ray-feature">
+                <h3 class="set-group-title" data-i18n="localProxy">Local SOCKS5 / HTTP proxy:</h3>
+                <div class="proxy-row">
+                  <code id="local-proxy-addr" dir="ltr">127.0.0.1:20808</code>
+                  <button id="btn-copy-proxy" class="btn btn-secondary btn-sm" type="button" data-i18n="copyProxy">Copy</button>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ============ MODALS ============ -->
+  <div class="modal-overlay" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="import-modal-title" data-i18n="importModalTitle">Manual Config Import</h3>
+        <button class="modal-close btn-icon" type="button" id="btn-close-import" data-tooltip-key="btnClose" aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label for="import-textarea" class="modal-subtitle" data-i18n="importModalDesc">Paste config links:</label>
+        <textarea id="import-textarea" autocapitalize="off" autocorrect="off" class="input textarea" dir="ltr" placeholder="vless://...&#10;vmess://...&#10;trojan://...&#10;ss://..."></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-scan-qr-import" class="btn btn-secondary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span data-i18n="scanQrConfig">Scan QR</span>
+        </button>
+        <button id="btn-paste-clipboard" class="btn btn-secondary" type="button" data-i18n="btnPaste">Paste</button>
+        <button id="btn-confirm-import" class="btn btn-primary" type="button" data-i18n="btnConfirmAdd">Add to List</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="core-update-modal" role="dialog" aria-modal="true" aria-labelledby="core-update-modal-title">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+          <h3 id="core-update-modal-title" data-i18n="coreUpdateModalTitle">Core Engines Update</h3>
+        </div>
+        <button class="modal-close btn-icon" type="button" id="btn-close-core-update" data-tooltip-key="btnClose" aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div id="cuc-admin-banner" class="admin-banner">
+          <div class="admin-banner-content">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <strong id="cuc-admin-title" data-i18n="coreUpdateAdminBannerTitle">Administrator Privileges Required</strong>
+              <p id="cuc-admin-desc" data-i18n="coreUpdateAdminBannerDesc">Run as Administrator to update cores.</p>
+            </div>
+          </div>
+          <button id="btn-relaunch-admin-update" class="btn btn-primary btn-sm" type="button">
+            <span data-i18n="btnRelaunchAsAdmin">Run as Administrator</span>
+          </button>
+        </div>
+
+        <p class="modal-subtitle" data-i18n="coreUpdateModalDesc">Check for newer core versions:</p>
+
+        <div class="core-update-grid">
+          <div class="core-update-card" id="card-update-singbox">
+            <div class="cuc-title">
+              <strong>Sing-box</strong>
+              <span class="cuc-badge" id="cuc-status-sb" data-i18n="statusChecking">Checking...</span>
+            </div>
+            <dl class="cuc-versions">
+              <div class="cuc-ver-row"><dt data-i18n="installedVer">Installed:</dt><dd><code id="sb-installed-ver">--</code></dd></div>
+              <div class="cuc-ver-row"><dt data-i18n="latestVer">Latest:</dt><dd><code id="sb-latest-ver">--</code></dd></div>
+            </dl>
+            <div class="cuc-progress" id="sb-progress-box" style="display: none;">
+              <div class="cuc-progress-bar"><div class="cuc-progress-fill" id="sb-progress-fill" style="width: 0%;"></div></div>
+              <span class="cuc-progress-text" id="sb-progress-text">0%</span>
+            </div>
+            <button class="btn btn-secondary btn-block" type="button" id="btn-update-singbox" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="btnUpdateSingbox">Update Sing-box</span>
+            </button>
+          </div>
+          <div class="core-update-card" id="card-update-xray">
+            <div class="cuc-title">
+              <strong>Xray-core</strong>
+              <span class="cuc-badge" id="cuc-status-xray" data-i18n="statusChecking">Checking...</span>
+            </div>
+            <dl class="cuc-versions">
+              <div class="cuc-ver-row"><dt data-i18n="installedVer">Installed:</dt><dd><code id="xray-installed-ver">--</code></dd></div>
+              <div class="cuc-ver-row"><dt data-i18n="latestVer">Latest:</dt><dd><code id="xray-latest-ver">--</code></dd></div>
+            </dl>
+            <div class="cuc-progress" id="xray-progress-box" style="display: none;">
+              <div class="cuc-progress-bar"><div class="cuc-progress-fill" id="xray-progress-fill" style="width: 0%;"></div></div>
+              <span class="cuc-progress-text" id="xray-progress-text">0%</span>
+            </div>
+            <button class="btn btn-secondary btn-block" type="button" id="btn-update-xray" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="btnUpdateXray">Update Xray</span>
+            </button>
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-block" type="button" id="btn-update-all-cores">
+          <span data-i18n="btnUpdateAllCores">Update All Cores</span>
+        </button>
+        <div class="cuc-footer-note" id="cuc-general-msg" role="status"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-recheck-updates" class="btn btn-secondary" type="button">
+          <span data-i18n="btnRecheck">Check Again</span>
+        </button>
+        <button id="btn-dismiss-core-update" class="btn btn-primary" type="button" data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="admin-prompt-modal" role="dialog" aria-modal="true" aria-labelledby="admin-prompt-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          <h3 id="admin-prompt-title" data-i18n="adminModalTitle">Administrator Privileges Required</h3>
+        </div>
+        <button class="modal-close btn-icon" type="button" id="btn-close-admin-prompt" data-tooltip-key="btnClose" aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text" id="admin-prompt-text" data-i18n="adminModalDesc">Infinix Client must run as Administrator.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-admin-prompt" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+        <button id="btn-confirm-admin-prompt" class="btn btn-primary" type="button">
+          <span data-i18n="btnConfirmAdminRelaunch">Relaunch as Administrator</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title-with-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <h3 id="qr-modal-title" data-i18n="qrModalTitleConfig">Scan QR Code</h3>
+        </div>
+        <button class="modal-close btn-icon" type="button" id="btn-close-qr" data-tooltip-key="btnClose" aria-label="Close" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-subtitle" id="qr-modal-desc" data-i18n="qrScanInstruction">Point your camera at the QR code:</p>
+        <div class="qr-viewport" id="qr-viewport">
+          <video id="qr-video" playsinline autoplay muted></video>
+          <canvas id="qr-canvas" style="display:none;"></canvas>
+          <div class="qr-reticle" id="qr-reticle" aria-hidden="true">
+            <div class="qr-corner qr-top-left"></div>
+            <div class="qr-corner qr-top-right"></div>
+            <div class="qr-corner qr-bottom-left"></div>
+            <div class="qr-corner qr-bottom-right"></div>
+            <div class="qr-laser-line"></div>
+          </div>
+          <div class="qr-error-overlay" id="qr-camera-error" style="display: none;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+            <p id="qr-error-msg" data-i18n="qrCameraError">Could not access camera.</p>
+          </div>
+        </div>
+        <div class="qr-modal-actions">
+          <select id="qr-camera-select" class="input" style="display: none;" data-i18n-aria="cameraLabel" aria-label="Camera"></select>
+          <input type="file" id="qr-file-input" accept="image/*" style="display: none;">
+          <button type="button" id="btn-qr-browse-file" class="btn btn-secondary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <span data-i18n="qrSelectFileBtn">Select QR image</span>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-cancel-qr" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OpenVPN: paste config -->
+  <div class="modal-overlay" id="ovpn-paste-modal" role="dialog" aria-modal="true" aria-labelledby="ovpn-paste-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="ovpn-paste-title" data-i18n="ovpnModalTitle">Paste OpenVPN config</h3>
+        <button class="modal-close btn-icon" type="button" id="btn-close-ovpn-paste" data-tooltip-key="btnClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field"><span class="field-label" data-i18n="ovpnConfigName">Config name</span>
+          <input type="text" id="ovpn-paste-name" class="input"></label>
+        <label class="field"><span class="field-label" data-i18n="ovpnConfigText">Config (.ovpn contents)</span>
+          <textarea id="ovpn-paste-text" autocapitalize="off" autocorrect="off" class="input textarea" dir="ltr" spellcheck="false" placeholder="client&#10;dev tun&#10;remote vpn.example.com 1194"></textarea></label>
+        <div class="field-row">
+          <label class="field"><span class="field-label" data-i18n="ovpnUsername">Username (optional)</span>
+            <input type="text" id="ovpn-paste-user" autocapitalize="off" autocorrect="off" class="input" dir="ltr" autocomplete="off"></label>
+          <label class="field"><span class="field-label" data-i18n="ovpnPassword">Password (optional)</span>
+            <input type="password" id="ovpn-paste-pass" class="input" dir="ltr" autocomplete="new-password"></label>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-ovpn-paste-cancel" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+        <button id="btn-ovpn-paste-confirm" class="btn btn-primary" type="button" data-i18n="btnConfirmAdd">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- OpenVPN: edit profile -->
+  <div class="modal-overlay" id="ovpn-edit-modal" role="dialog" aria-modal="true" aria-labelledby="ovpn-edit-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h3 id="ovpn-edit-title" data-i18n="editOvpnModalTitle">Edit OpenVPN profile</h3>
+        <button class="modal-close btn-icon" type="button" id="btn-close-ovpn-edit" data-tooltip-key="btnClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field"><span class="field-label" data-i18n="ovpnConfigName">Config name</span>
+          <input type="text" id="ovpn-edit-name" class="input"></label>
+        <label class="field"><span class="field-label" data-i18n="ovpnUsername">Username</span>
+          <input type="text" id="ovpn-edit-user" autocapitalize="off" autocorrect="off" class="input" dir="ltr" autocomplete="off"></label>
+        <label class="field" for="ovpn-edit-pass"><span class="field-label" data-i18n="ovpnPassword">Password</span></label>
+        <div class="input-with-btn">
+          <input type="password" id="ovpn-edit-pass" class="input" dir="ltr" autocomplete="new-password">
+          <button type="button" id="btn-ovpn-pass-eye" class="btn-icon" aria-pressed="false" data-tooltip-key="showPassword" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+        <label class="check-row" id="row-ovpn-clear-pass"><input type="checkbox" id="chk-ovpn-clear-pass"> <span data-i18n="ovpnClearPassword">Remove saved password</span></label>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-ovpn-edit-cancel" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+        <button id="btn-ovpn-edit-save" class="btn btn-primary" type="button" data-i18n="saveChanges">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SSH Direct account (add / edit) -->
+  <div class="modal-overlay" id="ssh-modal" role="dialog" aria-modal="true" aria-labelledby="ssh-modal-title">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h3 id="ssh-modal-title" data-i18n="addSshAccount">Add SSH account</h3>
+        <button class="modal-close btn-icon" type="button" id="btn-close-ssh" data-tooltip-key="btnClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <label class="field"><span class="field-label" data-i18n="sshName">Name (optional)</span>
+          <input type="text" id="ssh-name" class="input" autocomplete="off"></label>
+        <div class="field-row field-row-port">
+          <label class="field"><span class="field-label" data-i18n="sshHost">SSH host</span>
+            <input type="text" id="ssh-host" autocapitalize="off" autocorrect="off" class="input" dir="ltr" autocomplete="off" spellcheck="false" placeholder="ssh.example.com"></label>
+          <label class="field"><span class="field-label" data-i18n="sshPort">SSH port</span>
+            <input type="number" id="ssh-port" class="input" dir="ltr" min="1" max="65535" value="22"></label>
+        </div>
+        <label class="field"><span class="field-label" data-i18n="sshUdpgw">UDPGW port</span>
+          <input type="number" id="ssh-udpgw" class="input" dir="ltr" min="1" max="65535" placeholder="7300"></label>
+        <p class="field-help" data-i18n="sshUdpgwHelp">Usually 7300. Leave empty if the server has no UDPGW (UDP will then be blocked).</p>
+        <label class="field"><span class="field-label" data-i18n="sshUsername">SSH username</span>
+          <input type="text" id="ssh-user" autocapitalize="off" autocorrect="off" class="input" dir="ltr" autocomplete="off" spellcheck="false"></label>
+        <label class="field" for="ssh-pass"><span class="field-label" data-i18n="sshPassword">Password</span></label>
+        <div class="input-with-btn">
+          <input type="password" id="ssh-pass" class="input" dir="ltr" autocomplete="new-password">
+          <button type="button" id="btn-ssh-pass-eye" class="btn-icon" aria-pressed="false" data-tooltip-key="showPassword" aria-label="Show password" title="Show password"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-ssh-cancel" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+        <button id="btn-ssh-save" class="btn btn-primary" type="button" data-i18n="saveChanges">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste any config (WireGuard / SSH link / OpenVPN text) -->
+  <div class="modal-overlay" id="tpaste-modal" role="dialog" aria-modal="true" aria-labelledby="tpaste-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="tpaste-title" data-i18n="pasteConfigTitle">Paste config</h3>
+        <button class="modal-close btn-icon" type="button" id="btn-close-tpaste" data-tooltip-key="btnClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p class="field-help" data-i18n="pasteConfigHint">WireGuard config, SSH link (ssh://…) or OpenVPN config text</p>
+        <textarea id="tpaste-text" autocapitalize="off" autocorrect="off" class="input textarea" dir="ltr" spellcheck="false" placeholder="[Interface]&#10;PrivateKey = …&#10;&#10;ssh://user:pass@host:22?udpgw=7300"></textarea>
+        <label class="field"><span class="field-label" data-i18n="sshName">Name (optional)</span>
+          <input type="text" id="tpaste-name" class="input" autocomplete="off"></label>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-tpaste-cancel" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+        <button id="btn-tpaste-ok" class="btn btn-primary" type="button" data-i18n="btnConfirmAdd">Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy policy (same text as docs/play/privacy-policy.html, which is the public URL for Google Play) -->
+  <div class="modal-overlay" id="privacy-modal" role="dialog" aria-modal="true" aria-labelledby="privacy-title">
+    <div class="modal-card privacy-card">
+      <div class="modal-header">
+        <h3 id="privacy-title" data-i18n="privacyPolicy">Privacy policy</h3>
+        <button class="modal-close btn-icon" type="button" id="btn-close-privacy" data-tooltip-key="btnClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+      <div class="modal-body privacy-body">
+        <div id="privacy-en" lang="en" dir="ltr">
+          <p><strong>INFINIX Client</strong> is a client app: it connects your device to Client / proxy servers that <em>you</em> add (subscription links, share links, SSH accounts, WireGuard or OpenVPN configs). The developer does not run those servers and never sees your traffic.</p>
+          <h4>Data we collect</h4>
+          <p>None. The app has no account, no advertising, no analytics or crash-reporting SDKs, and sends no personal data, browsing history, DNS queries or traffic logs to the developer or to third parties.</p>
+          <h4>Data stored on your device</h4>
+          <p>Your server list, subscriptions, settings and credentials (SSH passwords, WireGuard keys, OpenVPN logins) are stored only on this device, encrypted with the Android Keystore. Connection time and data-usage totals are kept locally for the in-app statistics. Removing the app or clearing its data deletes all of it.</p>
+          <h4>Client service</h4>
+          <p>The app uses Android's VpnService to route the traffic of all apps, or only the apps you pick, through the server you selected. Only encrypted connections are allowed. IPv6 and WebRTC leak protection keep your real IP address from being exposed.</p>
+          <h4>Network requests made by the app</h4>
+          <p>Your subscription URLs (to download your configs); connectivity checks through the tunnel (cp.cloudflare.com, www.gstatic.com); and, only when you tap “Check for updates”, GitHub (rules / core version information). None of these requests contain personal data.</p>
+          <h4>Permissions</h4>
+          <p>Client service and foreground service (to keep the tunnel running), notifications (connection status), camera (only while you scan a QR code; images are processed on the device and never saved or sent), and the list of launchable apps (only for choosing split-tunneling apps; it never leaves the device).</p>
+          <h4>Children</h4>
+          <p>The app is not directed to children under 13.</p>
+          <h4>Contact</h4>
+          <p>Questions about this policy: the developer email listed on the app's Google Play page.</p>
+        </div>
+        <div id="privacy-fa" lang="fa" dir="rtl" hidden>
+          <p><strong>INFINIX Client</strong> یک برنامه کلاینت است: دستگاه شما را به سرورهای کلاینت / پروکسی‌ای وصل می‌کند که <em>خودتان</em> اضافه می‌کنید (لینک سابسکریپشن، لینک اشتراک، اکانت SSH، کانفیگ WireGuard یا OpenVPN). توسعه‌دهنده این سرورها را اداره نمی‌کند و ترافیک شما را نمی‌بیند.</p>
+          <h4>داده‌هایی که جمع می‌کنیم</h4>
+          <p>هیچ. برنامه حساب کاربری، تبلیغات و ابزار آمار یا گزارش خطا ندارد و هیچ داده شخصی، تاریخچه مرور، درخواست DNS یا لاگ ترافیکی برای توسعه‌دهنده یا شخص ثالث ارسال نمی‌کند.</p>
+          <h4>داده‌های ذخیره‌شده روی دستگاه</h4>
+          <p>لیست سرورها، سابسکریپشن‌ها، تنظیمات و اطلاعات ورود (پسورد SSH، کلیدهای WireGuard، ورود OpenVPN) فقط روی همین دستگاه و رمزنگاری‌شده با Android Keystore نگه داشته می‌شوند. زمان اتصال و مجموع مصرف فقط برای آمار داخل برنامه محلی ذخیره می‌شود. حذف برنامه یا پاک کردن داده‌های آن همه را پاک می‌کند.</p>
+          <h4>سرویس کلاینت</h4>
+          <p>برنامه از VpnService اندروید استفاده می‌کند تا ترافیک همه برنامه‌ها یا فقط برنامه‌های انتخابی شما را از سرور انتخاب‌شده عبور دهد. فقط اتصال‌های رمزنگاری‌شده مجازند. محافظت در برابر نشت IPv6 و WebRTC از افشای آی‌پی واقعی شما جلوگیری می‌کند.</p>
+          <h4>درخواست‌های شبکه برنامه</h4>
+          <p>آدرس‌های سابسکریپشن شما (برای دریافت کانفیگ‌ها)؛ تست اتصال از داخل تونل (cp.cloudflare.com و www.gstatic.com)؛ و فقط وقتی «بررسی بروزرسانی» را بزنید، GitHub (اطلاعات قوانین / نسخه هسته). هیچ‌کدام داده شخصی ندارند.</p>
+          <h4>مجوزها</h4>
+          <p>سرویس کلاینت و سرویس پیش‌زمینه (برای فعال ماندن تونل)، اعلان (وضعیت اتصال)، دوربین (فقط هنگام اسکن QR؛ تصویر روی دستگاه پردازش می‌شود و ذخیره یا ارسال نمی‌شود) و لیست برنامه‌های قابل اجرا (فقط برای انتخاب برنامه‌های تفکیک تونل؛ از دستگاه خارج نمی‌شود).</p>
+          <h4>کودکان</h4>
+          <p>این برنامه برای کودکان زیر ۱۳ سال طراحی نشده است.</p>
+          <h4>تماس</h4>
+          <p>سؤال درباره این سیاست: ایمیل توسعه‌دهنده در صفحه برنامه در Google Play.</p>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-privacy-ok" class="btn btn-primary" type="button" data-i18n="btnClose">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Drag & drop target -->
+  <div class="drop-overlay" id="drop-overlay" aria-hidden="true">
+    <div class="drop-card">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <strong data-i18n="dropTitle">Drop the config file</strong>
+      <span data-i18n="dropDesc">OpenVPN (.ovpn), WireGuard (.conf) or a text file with links</span>
+    </div>
+  </div>
+
+  <!-- Generic in-app confirm / prompt dialog (replaces window.confirm / prompt) -->
+  <div class="modal-overlay modal-confirm" id="confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+    <div class="modal-card modal-narrow">
+      <div class="modal-header">
+        <h3 id="confirm-title" data-i18n="confirmTitle">Are you sure?</h3>
+      </div>
+      <div class="modal-body">
+        <p class="modal-text" id="confirm-message"></p>
+        <input type="text" id="confirm-input" class="input" dir="ltr" hidden>
+      </div>
+      <div class="modal-footer">
+        <button id="btn-confirm-cancel" class="btn btn-secondary" type="button" data-i18n="btnCancel">Cancel</button>
+        <button id="btn-confirm-ok" class="btn btn-primary" type="button" data-i18n="btnConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="false"></div>
+
+  <script src="jsQR.js"></script>
+  <script src="i18n.js"></script>
+  <script src="select.js"></script>
+  <script src="android-bridge.js"></script>
+<script src="app.js"></script>
+  <script src="tunnels.js"></script>
+</body>
+</html>

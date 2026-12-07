@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">INFINIX Client</string>
+    <string name="vpn_channel_name">Client Connection</string>
+    <string name="vpn_channel_desc">Shows active Client tunnel status and traffic speed</string>
+    <string name="vpn_connected_title">INFINIX Client Connected</string>
+    <string name="vpn_connecting_title">INFINIX Client Connecting…</string>
+    <string name="vpn_disconnect_action">Disconnect</string>
+    <string name="vpn_disclosure_title">Client Connection Disclosure</string>
+    <string name="vpn_disclosure_message">INFINIX Client uses Android\'s VpnService to create a secure, encrypted device-level tunnel to the server you configure.\n\n• Only the traffic you choose (All apps or Split-Tunneling apps) is routed through your selected Client server.\n• No browsing history, DNS queries, or personal traffic is collected, logged, or shared with third parties.</string>
+    <string name="vpn_disclosure_accept">I Agree &amp; Continue</string>
+    <string name="vpn_disclosure_decline">Cancel</string>
+    <string name="import_link_title">Add this server?</string>
+    <string name="import_link_message">A link wants to add a server:\n\n%1$s\n%2$s\n\nOnly add servers from sources you trust. All your traffic would pass through it when selected.</string>
+    <string name="import_link_add">Add server</string>
+</resources>
