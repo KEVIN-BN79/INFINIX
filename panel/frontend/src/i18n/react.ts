@@ -8,6 +8,7 @@ import { loadAntdLocale } from './AntdRootConfig';
 import enUS from '../../../internal/web/translation/en-US.json';
 
 const FALLBACK = 'en-US';
+export const RTL_LANGUAGES = new Set(['fa-IR', 'ar-EG']);
 
 // No locale uses $t(...) nesting, and untrusted text (node-reported names, remarks) must not
 // reach it; i18next 27 has no off switch, so the prefix is a NUL that no text contains.
@@ -56,6 +57,7 @@ export async function readyI18n(scope: LanguageScope = 'panel') {
   }
   // The html files ship lang="en"; screen readers pick their voice from it (s-ui#1293).
   document.documentElement.lang = i18next.language;
+  document.documentElement.dir = RTL_LANGUAGES.has(i18next.language) ? 'rtl' : 'ltr';
   await loadAntdLocale(i18next.language);
   return i18next;
 }

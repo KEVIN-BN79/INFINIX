@@ -7,6 +7,7 @@ describe('readyI18n page language', () => {
     document.cookie = 'lang=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
     document.cookie = 'subLang=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
     document.documentElement.lang = 'en';
+    document.documentElement.dir = '';
   });
 
   it.each([
@@ -20,6 +21,7 @@ describe('readyI18n page language', () => {
     await readyI18n(scope);
 
     expect(document.documentElement.lang).toBe(locale);
+    expect(document.documentElement.dir).toBe(locale === 'fa-IR' ? 'rtl' : 'ltr');
   });
 
   it('falls back to en-US when the cookie names an unknown locale', async () => {

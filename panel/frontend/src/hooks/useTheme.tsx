@@ -105,19 +105,22 @@ const initialUltra = readUltra();
 const initialDark = resolveDark(initialMode, systemPrefersDark());
 applyDom(initialDark, initialUltra && initialDark);
 
-// Infinix app palette (landing tokens.css): indigo/blue accent on navy.
+// Infinix "graphite + azure" system: flat surfaces, one blue accent, no violet.
+// --ix-font switches to Vazirmatn when <html lang> is Persian (styles/infinix.css).
 const BRAND_TOKENS = {
-  borderRadius: 10,
-  colorInfo: '#3743ff',
-  fontFamily: "'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+  borderRadius: 8,
+  borderRadiusLG: 12,
+  colorInfo: '#2f74ff',
+  fontFamily: 'var(--ix-font)',
+  fontFamilyCode: "ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
 };
-const DARK_BRAND_TOKENS = { ...BRAND_TOKENS, colorPrimary: '#5f69ff', colorLink: '#8f96ff' };
+const DARK_BRAND_TOKENS = { ...BRAND_TOKENS, colorPrimary: '#4d8dff', colorLink: '#8ab4ff' };
 const DARK_TOKENS = {
   ...DARK_BRAND_TOKENS,
-  colorBgBase: '#0b1124',
-  colorBgLayout: '#0b1124',
-  colorBgContainer: '#161d33',
-  colorBgElevated: '#252f4b',
+  colorBgBase: '#0c0e12',
+  colorBgLayout: '#0c0e12',
+  colorBgContainer: '#15181e',
+  colorBgElevated: '#1d2129',
 };
 const ULTRA_DARK_TOKENS = {
   ...DARK_BRAND_TOKENS,
@@ -127,12 +130,12 @@ const ULTRA_DARK_TOKENS = {
   colorBgElevated: '#1a1a1e',
 };
 const DARK_LAYOUT_TOKENS = {
-  bodyBg: '#0b1124',
-  headerBg: '#080e20',
+  bodyBg: '#0c0e12',
+  headerBg: '#101318',
   headerColor: '#ffffff',
-  footerBg: '#0b1124',
-  siderBg: '#080e20',
-  triggerBg: '#161d33',
+  footerBg: '#0c0e12',
+  siderBg: '#101318',
+  triggerBg: '#15181e',
   triggerColor: '#ffffff',
 };
 const ULTRA_DARK_LAYOUT_TOKENS = {
@@ -145,9 +148,9 @@ const ULTRA_DARK_LAYOUT_TOKENS = {
   triggerColor: '#ffffff',
 };
 const DARK_MENU_TOKENS = {
-  darkItemBg: '#080e20',
-  darkSubMenuItemBg: '#0b1124',
-  darkPopupBg: '#161d33',
+  darkItemBg: '#101318',
+  darkSubMenuItemBg: '#0c0e12',
+  darkPopupBg: '#15181e',
 };
 const ULTRA_DARK_MENU_TOKENS = {
   darkItemBg: '#050507',
@@ -155,7 +158,7 @@ const ULTRA_DARK_MENU_TOKENS = {
   darkPopupBg: '#101013',
 };
 const DARK_CARD_TOKENS = {
-  colorBorderSecondary: 'rgba(143, 150, 255, 0.12)',
+  colorBorderSecondary: 'rgba(255, 255, 255, 0.07)',
 };
 const ULTRA_DARK_CARD_TOKENS = {
   colorBorderSecondary: 'rgba(255, 255, 255, 0.04)',
@@ -166,9 +169,10 @@ const STATISTIC_TOKENS = {
 };
 const LIGHT_CONTRAST_TOKENS = {
   ...BRAND_TOKENS,
-  colorPrimary: '#2632d9',
-  colorLink: '#2632d9',
-  colorBgLayout: '#f5f6fb',
+  colorPrimary: '#1259d6',
+  colorLink: '#1259d6',
+  colorBgLayout: '#f3f4f6',
+  colorBorderSecondary: '#e7e9ee',
   colorTextDescription: 'rgba(0, 0, 0, 0.58)',
   colorTextTertiary: 'rgba(0, 0, 0, 0.58)',
   colorTextPlaceholder: '#767676',
@@ -177,9 +181,9 @@ const LIGHT_CONTRAST_TOKENS = {
   colorSuccessText: '#237804',
 };
 const LIGHT_BUTTON_TOKENS = {
-  colorPrimary: '#2632d9',
-  colorPrimaryHover: '#3743ff',
-  colorPrimaryActive: '#1c26a8',
+  colorPrimary: '#1259d6',
+  colorPrimaryHover: '#2f74ff',
+  colorPrimaryActive: '#0e47ad',
 };
 
 // hashed:false drops the `:where(.css-<hash>)` wrapper antd puts around every

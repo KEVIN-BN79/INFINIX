@@ -35,7 +35,11 @@ const FORM_CONFIG: ConfigProviderProps['form'] = {
 
 export function AntdRootConfig({ children }: { children: ReactNode }) {
   return (
-    <ConfigProvider locale={antdLocale} form={FORM_CONFIG}>
+    <ConfigProvider
+      locale={antdLocale}
+      form={FORM_CONFIG}
+      direction={document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}
+    >
       {children}
     </ConfigProvider>
   );

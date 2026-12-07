@@ -7,7 +7,7 @@
 .groups-page,
 .api-docs-page,
 .sponsors-page {
-  --bg-page: #eef0f8;
+  --bg-page: #f3f4f6;
   --bg-card: #ffffff;
   min-height: 100vh;
   background: var(--bg-page);
@@ -22,8 +22,8 @@
 .groups-page.is-dark,
 .api-docs-page.is-dark,
 .sponsors-page.is-dark {
-  --bg-page: #0b1124;
-  --bg-card: #161d33;
+  --bg-page: #0c0e12;
+  --bg-card: #15181e;
 }
 
 .index-page.is-dark.is-ultra,
@@ -193,15 +193,15 @@ body.dark .ant-dropdown-menu-item-divider {
 /* Hosts page shares the standard panel page shell (background, transparent
    layout, content padding, summary-card padding). */
 .hosts-page {
-  --bg-page: #eef0f8;
+  --bg-page: #f3f4f6;
   --bg-card: #ffffff;
   min-height: 100vh;
   background: var(--bg-page);
 }
 
 .hosts-page.is-dark {
-  --bg-page: #0b1124;
-  --bg-card: #161d33;
+  --bg-page: #0c0e12;
+  --bg-card: #15181e;
 }
 
 .hosts-page.is-dark.is-ultra {

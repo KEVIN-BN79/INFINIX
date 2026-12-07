@@ -77,7 +77,7 @@ const METRICS: MetricDef[] = [
     icon: <GlobalOutlined aria-hidden />,
     valueMax: null,
     unit: 'B/s',
-    stroke: '#3743ff',
+    stroke: '#2f74ff',
     key2: 'netDown',
     stroke2: '#13c2c2',
     name1: 'Up',

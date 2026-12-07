@@ -1,4 +1,5 @@
-/* Infinix look: Vazirmatn, navy glass surfaces and the indigo→blue accent of the Infinix apps. */
+/* Infinix "graphite + azure": flat surfaces, hairline borders, one blue accent.
+   Latin text uses the OS UI face; Persian switches to Vazirmatn (see --ix-font). */
 @font-face {
   font-family: 'Vazirmatn';
   src: url('../assets/fonts/Vazirmatn-Regular.woff2') format('woff2');
@@ -19,80 +20,204 @@
 }
 
 :root {
-  --ix-accent: #3743ff;
-  --ix-accent-deep: #2707ee;
-  --ix-gradient: linear-gradient(135deg, #2707ee 0%, #3743ff 55%, #5f69ff 100%);
-  --ix-glow: 0 6px 22px rgba(55, 67, 255, 0.35);
+  --ix-font: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter',
+    Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --ix-accent: #2f74ff;
+  --ix-line: #e7e9ee;
+  --ix-surface: #ffffff;
+  --ix-hover: rgba(15, 23, 42, 0.04);
+  --ix-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+body.dark {
+  --ix-line: rgba(255, 255, 255, 0.07);
+  --ix-surface: #15181e;
+  --ix-hover: rgba(255, 255, 255, 0.04);
+}
+html[data-theme='ultra-dark'] body.dark {
+  --ix-surface: #101013;
+}
+html[lang='fa-IR'] {
+  --ix-font: 'Vazirmatn', Tahoma, sans-serif;
 }
 
 html,
 body {
-  font-family: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--ix-font);
+  -webkit-font-smoothing: antialiased;
+  font-feature-settings: 'tnum' 1;
 }
 
-/* Page canvas: soft brand glows instead of a flat fill. */
-:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page) {
-  background:
-    radial-gradient(1200px 600px at 0% -10%, rgba(55, 67, 255, 0.1), transparent 60%),
-    radial-gradient(900px 500px at 100% 110%, rgba(39, 7, 238, 0.07), transparent 60%),
-    var(--bg-page);
-  background-attachment: fixed;
-}
-:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page).is-dark:not(.is-ultra) {
-  background:
-    radial-gradient(1100px 620px at 0% -10%, rgba(39, 7, 238, 0.22), transparent 60%),
-    radial-gradient(900px 520px at 100% 110%, rgba(55, 67, 255, 0.14), transparent 60%),
-    var(--bg-page);
-  background-attachment: fixed;
+/* Numbers in stats and tables line up instead of jittering on every refresh. */
+.ant-statistic-content,
+.ant-table,
+.ant-progress-text {
+  font-variant-numeric: tabular-nums;
 }
 
-/* Cards: rounder, hairline indigo border, glassy in dark mode. */
-:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page) .ant-card {
-  border-radius: 16px;
-  border-color: rgba(55, 67, 255, 0.12);
+/* ---------- Sidebar: a floating inset panel, not a full-height slab ---------- */
+@media (min-width: 769px) {
+  .ant-sidebar > .ant-layout-sider {
+    top: 12px;
+    height: calc(100vh - 24px);
+    margin-inline-start: 12px;
+    border: 1px solid var(--ix-line);
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--ix-surface) !important;
+  }
+  .ant-sidebar {
+    flex-basis: calc(var(--sider-rail, 72px) + 12px);
+    width: calc(var(--sider-rail, 72px) + 12px);
+  }
 }
-:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page).is-dark:not(.is-ultra) .ant-card {
-  background: linear-gradient(180deg, rgba(37, 47, 75, 0.55) 0%, rgba(22, 29, 51, 0.92) 100%);
-  border-color: rgba(143, 150, 255, 0.14);
-  backdrop-filter: blur(10px);
+.ant-sidebar .ant-menu,
+.ant-sidebar .ant-menu-sub {
+  background: transparent !important;
+  border-inline-end: none !important;
 }
-
-/* Primary actions carry the brand gradient. */
-.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost) {
-  background: var(--ix-gradient);
-  border: none;
-  box-shadow: var(--ix-glow);
+.sider-brand {
+  border-bottom-color: var(--ix-line);
 }
-.ant-btn-primary:not(:disabled):not(.ant-btn-dangerous):not(.ant-btn-background-ghost):hover {
-  filter: brightness(1.12);
+.brand-logo {
+  box-shadow: none;
 }
-
-/* Sidebar: selected item as a glowing gradient pill. */
-.sider-nav .ant-menu-item-selected,
-.sider-utility .ant-menu-item-selected {
-  background: var(--ix-gradient) !important;
-  color: #fff !important;
-  box-shadow: var(--ix-glow);
-}
-.sider-nav .ant-menu-item-selected :is(.anticon, .ant-menu-title-content, a),
-.sider-utility .ant-menu-item-selected :is(.anticon, .ant-menu-title-content, a) {
-  color: #fff !important;
+.brand-text {
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 .ant-layout-sider .ant-menu-item {
-  border-radius: 12px;
+  position: relative;
+  border-radius: 10px;
+  transition:
+    background-color 0.18s var(--ix-ease),
+    color 0.18s var(--ix-ease);
 }
-html:not([data-theme='ultra-dark']) body.dark .ant-layout-sider:not(.ant-layout-sider-light) {
-  background: linear-gradient(180deg, #0b1230 0%, #080e20 100%);
-  border-inline-end: 1px solid rgba(143, 150, 255, 0.08);
+.sider-nav .ant-menu-item-selected,
+.sider-utility .ant-menu-item-selected,
+.drawer-menu .ant-menu-item-selected {
+  background: color-mix(in srgb, var(--ant-color-primary) 12%, transparent) !important;
+  color: var(--ant-color-primary) !important;
+  font-weight: 600;
+}
+/* Selected item: a short accent bar on the reading-start edge (flips in RTL). */
+.sider-nav .ant-menu-item-selected::before,
+.drawer-menu .ant-menu-item-selected::before {
+  content: '';
+  position: absolute;
+  inset-inline-start: 0;
+  top: 25%;
+  height: 50%;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--ant-color-primary);
+}
+.sider-utility,
+.drawer-utility {
+  border-top-color: var(--ix-line);
+}
+.drawer-handle {
+  left: auto;
+  inset-inline-start: 12px;
+  background: var(--ix-surface);
+  color: var(--ant-color-text);
+  border: 1px solid var(--ix-line);
+  border-radius: 12px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
 }
 
-/* Tags and progress pick up the accent instead of antd blue. */
-.ant-progress-bg {
-  background: var(--ix-gradient) !important;
-}
-.ant-switch.ant-switch-checked {
-  background: var(--ix-gradient);
-}
-.ant-table-wrapper .ant-table {
+/* ---------- Page canvas and cards: flat, hairline, no glow ---------- */
+:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page, .sponsors-page) .ant-card {
   border-radius: 14px;
+  border: 1px solid var(--ix-line);
+  box-shadow: none !important;
+  background: var(--ix-surface);
+}
+:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page, .sponsors-page) .ant-card-head {
+  border-bottom-color: var(--ix-line);
+  min-height: 48px;
+}
+:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page, .sponsors-page) .ant-card-head-title {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: -0.005em;
+}
+.ant-statistic-title {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-weight: 600;
+}
+html[lang='fa-IR'] .ant-statistic-title,
+html[lang='ar-EG'] .ant-statistic-title {
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* ---------- Tables: tinted head, calm rows ---------- */
+.ant-table-wrapper .ant-table {
+  border-radius: 12px;
+  background: transparent;
+}
+.ant-table-wrapper .ant-table-thead > tr > th {
+  background: var(--ix-hover) !important;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ant-color-text-secondary);
+  border-bottom-color: var(--ix-line) !important;
+}
+.ant-table-wrapper .ant-table-thead > tr > th::before {
+  display: none;
+}
+.ant-table-wrapper .ant-table-tbody > tr > td {
+  border-bottom-color: var(--ix-line);
+}
+
+/* ---------- Controls: solid accent, step on hover, press on click ---------- */
+.ant-btn {
+  font-weight: 500;
+  box-shadow: none !important;
+  transition:
+    transform 0.15s var(--ix-ease),
+    background-color 0.18s var(--ix-ease),
+    border-color 0.18s var(--ix-ease),
+    color 0.18s var(--ix-ease);
+}
+.ant-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.ant-btn:not(:disabled):active {
+  transform: translateY(0) scale(0.98);
+}
+.ant-input-affix-wrapper,
+.ant-input,
+.ant-select-selector,
+.ant-input-number,
+.ant-picker {
+  transition:
+    border-color 0.18s var(--ix-ease),
+    box-shadow 0.18s var(--ix-ease) !important;
+}
+:is(.ant-input-affix-wrapper, .ant-input, .ant-input-number, .ant-picker):focus-within,
+.ant-select-focused .ant-select-selector {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ant-color-primary) 22%, transparent) !important;
+}
+.ant-tag {
+  border-radius: 6px;
+  font-weight: 500;
+}
+.ant-modal .ant-modal-content {
+  border-radius: 16px;
+  border: 1px solid var(--ix-line);
+}
+:focus-visible {
+  outline: 2px solid var(--ant-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ant-btn,
+  .ant-btn:not(:disabled):hover,
+  .ant-btn:not(:disabled):active {
+    transform: none;
+    transition: none;
+  }
 }

@@ -64,7 +64,7 @@ const METRICS: MetricDef[] = [
     title: 'pages.index.xrayTitleSys',
     icon: <CloudServerOutlined aria-hidden />,
     unit: 'B',
-    stroke: '#3743ff',
+    stroke: '#2f74ff',
   },
   {
     key: 'xrHeapObjects',
