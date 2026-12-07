@@ -138,7 +138,7 @@ export default function SubPage() {
         children: (
           <div style={{ display: 'grid', gap: 12, justifyItems: 'start', padding: '8px 0' }}>
             <Typography.Text type="secondary">{t('subscription.openvpnHint')}</Typography.Text>
-            <Button type="primary" icon={<CloudDownloadOutlined />} href={openvpnUrl} download>
+            <Button type="primary" icon={<CloudDownloadOutlined aria-hidden />} href={openvpnUrl} download>
               {t('subscription.openvpnDownload')}
             </Button>
           </div>
