@@ -167,6 +167,20 @@ install_base() {
     esac
 }
 
+# OpenVPN server support (optional; the panel reports when it is missing).
+install_openvpn() {
+    command -v openvpn > /dev/null 2>&1 && return 0
+    case "${release}" in
+        ubuntu | debian | armbian) apt-get install -y -q openvpn iptables iproute2 > /dev/null 2>&1 ;;
+        fedora | amzn | virtuozzo | rhel | almalinux | rocky | ol | centos) (dnf install -y -q openvpn iptables iproute || yum install -y -q openvpn iptables iproute) > /dev/null 2>&1 ;;
+        arch | manjaro | parch) pacman -S --noconfirm --needed openvpn iptables iproute2 > /dev/null 2>&1 ;;
+        opensuse-tumbleweed | opensuse-leap) zypper -q install -y openvpn iptables iproute2 > /dev/null 2>&1 ;;
+        alpine) apk add openvpn iptables iproute2 > /dev/null 2>&1 ;;
+        *) apt-get install -y -q openvpn iptables iproute2 > /dev/null 2>&1 ;;
+    esac
+    return 0
+}
+
 config_after_update() {
     local panel_needs_restart=0
 
@@ -788,4 +802,5 @@ update_x-ui() {
 echo -e "${green}Running...${plain}"
 require_writable_update_paths
 install_base
+install_openvpn
 update_x-ui $1

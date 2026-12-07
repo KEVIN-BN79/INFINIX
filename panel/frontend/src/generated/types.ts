@@ -51,6 +51,12 @@ export interface AllSetting {
   networkTrafficMode: string;
   nodeDownThreshold: number;
   nodeTrafficFetchTimeout: number;
+  openvpnClients: string;
+  openvpnEnable: boolean;
+  openvpnHost: string;
+  openvpnOutbound: string;
+  openvpnPort: number;
+  openvpnProto: string;
   outboundDownThreshold: number;
   pageSize: number;
   panelOutbound: string;
@@ -267,6 +273,12 @@ export interface AllSettingView {
   networkTrafficMode: string;
   nodeDownThreshold: number;
   nodeTrafficFetchTimeout: number;
+  openvpnClients: string;
+  openvpnEnable: boolean;
+  openvpnHost: string;
+  openvpnOutbound: string;
+  openvpnPort: number;
+  openvpnProto: string;
   outboundDownThreshold: number;
   pageSize: number;
   panelOutbound: string;

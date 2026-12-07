@@ -135,6 +135,7 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 	allSetting := &form.AllSetting
 	oldTwoFactor, twoFactorErr := a.settingService.GetTwoFactorEnable()
 	oldPanelOutbound, _ := a.settingService.GetPanelOutbound()
+	oldOpenVPN, _ := a.settingService.GetOpenVPNSettings()
 	oldTgEnable, _ := a.settingService.GetTgbotEnabled()
 	oldTgToken, _ := a.settingService.GetTgBotToken()
 	oldTgChatId, _ := a.settingService.GetTgBotChatId()
@@ -166,6 +167,12 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 	if err == nil && twoFactorErr == nil && !oldTwoFactor && allSetting.TwoFactorEnable {
 		if bumpErr := a.userService.BumpLoginEpoch(); bumpErr != nil {
 			err = bumpErr
+		}
+	}
+	if err == nil && (allSetting.OpenvpnEnable != oldOpenVPN.Enable || allSetting.OpenvpnOutbound != oldOpenVPN.Outbound) {
+		// The "openvpn" TPROXY inbound and its routing rule live in the generated config.
+		if applyErr := a.xrayService.RestartXray(false); applyErr != nil {
+			logger.Warning("apply openvpn change failed:", applyErr)
 		}
 	}
 	if err == nil && form.PanelOutbound != oldPanelOutbound {

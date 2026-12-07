@@ -37,14 +37,22 @@ type AllSetting struct {
 	WebBasePath   string `json:"webBasePath" form:"webBasePath"`
 	SessionMaxAge int    `json:"sessionMaxAge" form:"sessionMaxAge" validate:"gte=1,lte=525600"`
 	// 0 stops refreshing the detected public IP after the first success.
-	PublicIpRefreshMinutes  int    `json:"publicIpRefreshMinutes" form:"publicIpRefreshMinutes" validate:"gte=0,lte=10080"`
-	PublicIpv6Detect        bool   `json:"publicIpv6Detect" form:"publicIpv6Detect"`
-	PublicIpv4Override      string `json:"publicIpv4Override" form:"publicIpv4Override"`
-	PublicIpv6Override      string `json:"publicIpv6Override" form:"publicIpv6Override"`
-	TrustedProxyCIDRs       string `json:"trustedProxyCIDRs" form:"trustedProxyCIDRs"`
-	RealityScanCandidates   string `json:"realityScanCandidates" form:"realityScanCandidates"`
-	IpLimitAllowlist        string `json:"ipLimitAllowlist" form:"ipLimitAllowlist"`
-	PanelOutbound           string `json:"panelOutbound" form:"panelOutbound"`
+	PublicIpRefreshMinutes int    `json:"publicIpRefreshMinutes" form:"publicIpRefreshMinutes" validate:"gte=0,lte=10080"`
+	PublicIpv6Detect       bool   `json:"publicIpv6Detect" form:"publicIpv6Detect"`
+	PublicIpv4Override     string `json:"publicIpv4Override" form:"publicIpv4Override"`
+	PublicIpv6Override     string `json:"publicIpv6Override" form:"publicIpv6Override"`
+	TrustedProxyCIDRs      string `json:"trustedProxyCIDRs" form:"trustedProxyCIDRs"`
+	RealityScanCandidates  string `json:"realityScanCandidates" form:"realityScanCandidates"`
+	IpLimitAllowlist       string `json:"ipLimitAllowlist" form:"ipLimitAllowlist"`
+	PanelOutbound          string `json:"panelOutbound" form:"panelOutbound"`
+	// OpenVPN server (Linux): traffic enters Xray through the "openvpn" inbound tag.
+	OpenvpnEnable   bool   `json:"openvpnEnable" form:"openvpnEnable"`
+	OpenvpnPort     int    `json:"openvpnPort" form:"openvpnPort" validate:"gte=0,lte=65535" example:"1194"`
+	OpenvpnProto    string `json:"openvpnProto" form:"openvpnProto" validate:"omitempty,oneof=udp tcp" example:"udp"`
+	OpenvpnHost     string `json:"openvpnHost" form:"openvpnHost"`
+	OpenvpnOutbound string `json:"openvpnOutbound" form:"openvpnOutbound"`
+	// OpenvpnClients is a JSON array of the client emails allowed to use OpenVPN.
+	OpenvpnClients          string `json:"openvpnClients" form:"openvpnClients" example:"[\"user1\"]"`
 	NetworkTrafficMode      string `json:"networkTrafficMode" form:"networkTrafficMode" validate:"omitempty,oneof=legacy auto manual" example:"legacy"`
 	NetworkTrafficInterface string `json:"networkTrafficInterface" form:"networkTrafficInterface" example:"eth0"`
 
@@ -360,6 +368,15 @@ func (s *AllSetting) CheckValid() error {
 
 	if s.SubPort <= 0 || s.SubPort > math.MaxUint16 {
 		return common.NewError("Sub port is not a valid port:", s.SubPort)
+	}
+
+	if s.OpenvpnEnable {
+		if s.OpenvpnPort <= 0 || s.OpenvpnPort > math.MaxUint16 {
+			return common.NewError("OpenVPN port is not a valid port:", s.OpenvpnPort)
+		}
+		if s.OpenvpnProto == "tcp" && (s.OpenvpnPort == s.WebPort || s.OpenvpnPort == s.SubPort) {
+			return common.NewError("OpenVPN TCP port is already used by the panel or subscription:", s.OpenvpnPort)
+		}
 	}
 
 	if (s.SubPort == s.WebPort) && listenAddressesConflict(s.WebListen, s.SubListen) {

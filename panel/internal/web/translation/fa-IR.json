@@ -107,7 +107,10 @@
     "support": "پشتیبانی",
     "qrTitle": "اسکن. افزودن. اتصال.",
     "qrHint": "با اپلیکیشن کلاینت اسکن کنید. این کد را به کسی ندهید.",
-    "saveQr": "ذخیره QR"
+    "saveQr": "ذخیره QR",
+    "tabOpenvpn": "OpenVPN",
+    "openvpnDownload": "دانلود کانفیگ OpenVPN",
+    "openvpnHint": "این فایل ‎.ovpn را در OpenVPN Connect یا هر برنامهٔ OpenVPN وارد کنید."
   },
   "menu": {
     "theme": "تم",
@@ -2035,7 +2038,21 @@
       "wechatReportTime": "زمان‌بندی گزارش",
       "wechatReportTimeDesc": "از عبارت cron یا پیش‌تنظیمی مانند @daily استفاده کنید.",
       "wechatEvents": "هشدارهای رویداد",
-      "wechatEventsDesc": "رویدادهای ارسال اعلان و آستانه هشدار را انتخاب کنید."
+      "wechatEventsDesc": "رویدادهای ارسال اعلان و آستانه هشدار را انتخاب کنید.",
+      "openvpnSettings": "OpenVPN",
+      "openvpnInfo": "فقط لینوکس. بستهٔ openvpn لازم است (نصب و آپدیت آن را نصب می‌کنند). ترافیک کاربران با تگ ورودی «openvpn» وارد Xray می‌شود، پس قوانین روتینگ و اوت‌باندها روی آن اعمال می‌شوند. پورت را در فایروال سرور باز کنید.",
+      "openvpnEnable": "فعال‌سازی OpenVPN",
+      "openvpnEnableDesc": "یک سرور OpenVPN روی همین پنل اجرا می‌شود.",
+      "openvpnPort": "پورت",
+      "openvpnPortDesc": "پورتی که سرور OpenVPN روی آن گوش می‌دهد.",
+      "openvpnProto": "پروتکل انتقال",
+      "openvpnProtoDesc": "UDP سریع‌تر است؛ TCP از شبکه‌های سخت‌گیرتر رد می‌شود.",
+      "openvpnHost": "آدرس سرور",
+      "openvpnHostDesc": "دامنه یا IP که داخل کانفیگ کاربران نوشته می‌شود. خالی بماند، آدرسی که صفحهٔ ساب با آن باز شده استفاده می‌شود (نباید پشت CDN باشد).",
+      "openvpnOutbound": "اوت‌باند",
+      "openvpnOutboundDesc": "ترافیک OpenVPN از این اوت‌باند یا بالانسر خارج شود. خالی بماند، طبق قوانین روتینگ (تگ ورودی «openvpn») می‌رود.",
+      "openvpnClients": "کاربران",
+      "openvpnClientsDesc": "کاربرانی که می‌توانند از OpenVPN استفاده کنند. کانفیگ را از صفحهٔ ساب خودشان دانلود می‌کنند؛ کاربر غیرفعال، منقضی یا تمام‌شده وصل نمی‌شود."
     },
     "xray": {
       "save": "ذخیره",

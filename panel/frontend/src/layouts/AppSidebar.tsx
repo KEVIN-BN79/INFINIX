@@ -21,6 +21,7 @@ import {
   MoonOutlined,
   PushpinFilled,
   PushpinOutlined,
+  SafetyCertificateOutlined,
   SafetyOutlined,
   SearchOutlined,
   SettingOutlined,
@@ -213,6 +214,11 @@ export default function AppSidebar() {
         key: '/settings#subscription',
         icon: <CloudServerOutlined aria-hidden />,
         label: t('pages.settings.subSettings'),
+      },
+      {
+        key: '/settings#openvpn',
+        icon: <SafetyCertificateOutlined aria-hidden />,
+        label: t('pages.settings.openvpnSettings'),
       },
     ];
     if (showSubFormats) {

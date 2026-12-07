@@ -18,6 +18,7 @@ import (
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/config"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tuic"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/json_util"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/maskcompat"
@@ -495,6 +496,12 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		injectPanelEgress(xrayConfig, egressTag)
 	}
 
+	if ovpn, err := s.settingService.GetOpenVPNSettings(); err != nil {
+		logger.Warning("read openvpn settings failed:", err)
+	} else if ovpn.Enable && openvpn.Supported() {
+		injectOpenVPN(xrayConfig, ovpn.Outbound)
+	}
+
 	nodes, err := s.nodeService.ListOperational()
 	if err != nil {
 		logger.Warning("read nodes for egress injection failed:", err)
@@ -584,6 +591,55 @@ func injectPanelEgress(cfg *xray.Config, outboundTag string) {
 		Protocol: "socks",
 		Settings: json_util.RawMessage(`{"auth":"noauth","udp":false}`),
 		Tag:      PanelEgressInboundTag,
+	})
+}
+
+// injectOpenVPN adds the loopback TPROXY inbound that OpenVPN traffic is
+// redirected into, tagged "openvpn" so routing rules can match it, and a rule
+// to outboundTag (an outbound or balancer) when one is selected.
+func injectOpenVPN(cfg *xray.Config, outboundTag string) {
+	for i := range cfg.InboundConfigs {
+		if cfg.InboundConfigs[i].Tag == openvpn.InboundTag {
+			logger.Warning("openvpn: inbound tag [", openvpn.InboundTag, "] already exists, skipping injection")
+			return
+		}
+		if cfg.InboundConfigs[i].Port == openvpn.TproxyPort {
+			logger.Warning("openvpn: port ", openvpn.TproxyPort, " is used by another inbound, skipping injection")
+			return
+		}
+	}
+	if outboundTag != "" {
+		routing := map[string]any{}
+		if len(cfg.RouterConfig) > 0 {
+			if err := json.Unmarshal(cfg.RouterConfig, &routing); err != nil {
+				logger.Warning("openvpn: routing section is unparsable, skipping outbound rule:", err)
+				routing = nil
+			}
+		}
+		if routing != nil && routingTargetExists(routing, cfg.OutboundConfigs, outboundTag) {
+			rule := map[string]any{"type": "field", "inboundTag": []any{openvpn.InboundTag}}
+			if routingTagIsBalancer(routing, outboundTag) {
+				rule["balancerTag"] = outboundTag
+			} else {
+				rule["outboundTag"] = outboundTag
+			}
+			rules, _ := routing["rules"].([]any)
+			routing["rules"] = append([]any{rule}, rules...)
+			if raw, err := json.Marshal(routing); err == nil {
+				cfg.RouterConfig = json_util.RawMessage(raw)
+			}
+		} else if routing != nil {
+			logger.Warning("openvpn: outbound [", outboundTag, "] not found, using the routing rules only")
+		}
+	}
+	cfg.InboundConfigs = append(cfg.InboundConfigs, xray.InboundConfig{
+		Listen:         json_util.RawMessage(`"127.0.0.1"`),
+		Port:           openvpn.TproxyPort,
+		Protocol:       "tunnel",
+		Settings:       json_util.RawMessage(`{"network":"tcp,udp","allowedNetwork":"tcp,udp","followRedirect":true}`),
+		StreamSettings: json_util.RawMessage(`{"sockopt":{"tproxy":"tproxy"}}`),
+		Sniffing:       json_util.RawMessage(`{"enabled":true,"destOverride":["http","tls","quic"],"routeOnly":true}`),
+		Tag:            openvpn.InboundTag,
 	})
 }
 

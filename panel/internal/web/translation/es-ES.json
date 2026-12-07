@@ -107,7 +107,10 @@
     "support": "Soporte",
     "qrTitle": "Escanea. Importa. Conéctate.",
     "qrHint": "Escanéalo con tu aplicación cliente. Mantén este código en privado.",
-    "saveQr": "Guardar QR"
+    "saveQr": "Guardar QR",
+    "tabOpenvpn": "OpenVPN",
+    "openvpnDownload": "Download OpenVPN config",
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
   },
   "menu": {
     "theme": "Tema",
@@ -2035,7 +2038,21 @@
       "wechatReportTime": "Horario del informe",
       "wechatReportTimeDesc": "Usa una expresión cron o un valor como @daily.",
       "wechatEvents": "Alertas de eventos",
-      "wechatEventsDesc": "Elige los eventos que envían notificaciones y sus umbrales."
+      "wechatEventsDesc": "Elige los eventos que envían notificaciones y sus umbrales.",
+      "openvpnSettings": "OpenVPN",
+      "openvpnInfo": "Linux only. Needs the openvpn package (installed by install/update). Client traffic enters Xray on the inbound tag \"openvpn\", so routing rules and outbounds apply to it. Open the port in the server firewall.",
+      "openvpnEnable": "Enable OpenVPN",
+      "openvpnEnableDesc": "Run an OpenVPN server on this panel.",
+      "openvpnPort": "Port",
+      "openvpnPortDesc": "Port the OpenVPN server listens on.",
+      "openvpnProto": "Transport",
+      "openvpnProtoDesc": "UDP is faster; TCP passes stricter networks.",
+      "openvpnHost": "Server address",
+      "openvpnHostDesc": "Domain or IP written into client profiles. Leave empty to use the address the subscription was opened with (it must not be behind a CDN).",
+      "openvpnOutbound": "Outbound",
+      "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
+      "openvpnClients": "Clients",
+      "openvpnClientsDesc": "Clients that may use OpenVPN. They download their profile from their subscription page; disabled, expired or depleted clients are refused."
     },
     "xray": {
       "save": "Guardar configuración",

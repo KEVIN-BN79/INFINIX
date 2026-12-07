@@ -4,10 +4,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	piaprotocol "github.com/KEVIN-BN79/INFINIX/panel/v3/internal/pia"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/common"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/json_util"
@@ -103,6 +105,15 @@ func (a *XraySettingController) getXraySetting(c *gin.Context) {
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.settings.toasts.getSettings"), err)
 		return
+	}
+	// The OpenVPN server's traffic enters Xray on the "openvpn" inbound tag.
+	if ovpn, ovpnErr := a.SettingService.GetOpenVPNSettings(); ovpnErr == nil && ovpn.Enable {
+		var tags []string
+		if json.Unmarshal([]byte(inboundTags), &tags) == nil && !slices.Contains(tags, openvpn.InboundTag) {
+			if raw, mErr := json.Marshal(append(tags, openvpn.InboundTag)); mErr == nil {
+				inboundTags = string(raw)
+			}
+		}
 	}
 	clientReverseTags, err := a.InboundService.GetClientReverseTags()
 	if err != nil {

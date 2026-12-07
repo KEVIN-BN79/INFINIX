@@ -107,7 +107,10 @@
     "support": "支援",
     "qrTitle": "掃描。匯入。連線。",
     "qrHint": "使用用戶端應用程式掃描。請勿外洩此 QR 碼。",
-    "saveQr": "儲存 QR 碼"
+    "saveQr": "儲存 QR 碼",
+    "tabOpenvpn": "OpenVPN",
+    "openvpnDownload": "Download OpenVPN config",
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
   },
   "menu": {
     "theme": "主題",
@@ -2035,7 +2038,21 @@
       "wechatReportTime": "報告時間",
       "wechatReportTimeDesc": "使用 Cron 運算式或 @daily 等預設。",
       "wechatEvents": "事件警報",
-      "wechatEventsDesc": "選擇需要傳送微信通知的面板事件，並設定警報門檻。"
+      "wechatEventsDesc": "選擇需要傳送微信通知的面板事件，並設定警報門檻。",
+      "openvpnSettings": "OpenVPN",
+      "openvpnInfo": "Linux only. Needs the openvpn package (installed by install/update). Client traffic enters Xray on the inbound tag \"openvpn\", so routing rules and outbounds apply to it. Open the port in the server firewall.",
+      "openvpnEnable": "Enable OpenVPN",
+      "openvpnEnableDesc": "Run an OpenVPN server on this panel.",
+      "openvpnPort": "Port",
+      "openvpnPortDesc": "Port the OpenVPN server listens on.",
+      "openvpnProto": "Transport",
+      "openvpnProtoDesc": "UDP is faster; TCP passes stricter networks.",
+      "openvpnHost": "Server address",
+      "openvpnHostDesc": "Domain or IP written into client profiles. Leave empty to use the address the subscription was opened with (it must not be behind a CDN).",
+      "openvpnOutbound": "Outbound",
+      "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
+      "openvpnClients": "Clients",
+      "openvpnClientsDesc": "Clients that may use OpenVPN. They download their profile from their subscription page; disabled, expired or depleted clients are refused."
     },
     "xray": {
       "save": "儲存",

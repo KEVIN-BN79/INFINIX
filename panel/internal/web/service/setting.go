@@ -234,6 +234,12 @@ var defaultValueMap = map[string]string{
 
 	"xrayOutboundTestUrl": "https://www.google.com/generate_204",
 	"panelOutbound":       "",
+	"openvpnEnable":       "false",
+	"openvpnPort":         "1194",
+	"openvpnProto":        "udp",
+	"openvpnHost":         "",
+	"openvpnOutbound":     "",
+	"openvpnClients":      "[]",
 	"devChannelEnable":    "false",
 
 	// LDAP defaults
@@ -604,6 +610,50 @@ func (s *SettingService) SetTgBotProxy(token string) error {
 // requests (version checks, Telegram, subscription fetches) are routed through.
 func (s *SettingService) GetPanelOutbound() (string, error) {
 	return s.getString("panelOutbound")
+}
+
+// OpenVPNSettings is the stored OpenVPN server configuration.
+type OpenVPNSettings struct {
+	Enable   bool
+	Port     int
+	Proto    string
+	Host     string
+	Outbound string
+	Clients  []string
+}
+
+// GetOpenVPNSettings reads the OpenVPN settings; Clients holds the allowed client emails.
+func (s *SettingService) GetOpenVPNSettings() (OpenVPNSettings, error) {
+	var o OpenVPNSettings
+	var err error
+	if o.Enable, err = s.getBool("openvpnEnable"); err != nil {
+		return o, err
+	}
+	if o.Port, err = s.getInt("openvpnPort"); err != nil {
+		return o, err
+	}
+	if o.Proto, err = s.getString("openvpnProto"); err != nil {
+		return o, err
+	}
+	if o.Proto != "tcp" {
+		o.Proto = "udp"
+	}
+	if o.Host, err = s.getString("openvpnHost"); err != nil {
+		return o, err
+	}
+	if o.Outbound, err = s.getString("openvpnOutbound"); err != nil {
+		return o, err
+	}
+	raw, err := s.getString("openvpnClients")
+	if err != nil {
+		return o, err
+	}
+	if strings.TrimSpace(raw) != "" {
+		if err := json.Unmarshal([]byte(raw), &o.Clients); err != nil {
+			return o, fmt.Errorf("openvpnClients is not a JSON array: %w", err)
+		}
+	}
+	return o, nil
 }
 
 func (s *SettingService) SetPanelOutbound(tag string) error {

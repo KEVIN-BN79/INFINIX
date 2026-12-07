@@ -107,7 +107,10 @@
     "support": "サポート",
     "qrTitle": "スキャン。インポート。接続。",
     "qrHint": "クライアントアプリでスキャンしてください。このコードは他人に見せないでください。",
-    "saveQr": "QR を保存"
+    "saveQr": "QR を保存",
+    "tabOpenvpn": "OpenVPN",
+    "openvpnDownload": "Download OpenVPN config",
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
   },
   "menu": {
     "theme": "テーマ",
@@ -2035,7 +2038,21 @@
       "wechatReportTime": "レポートのスケジュール",
       "wechatReportTimeDesc": "Cron 式または @daily などのプリセットを使用します。",
       "wechatEvents": "イベントアラート",
-      "wechatEventsDesc": "WeChat 通知を送信するイベントとアラートのしきい値を選択します。"
+      "wechatEventsDesc": "WeChat 通知を送信するイベントとアラートのしきい値を選択します。",
+      "openvpnSettings": "OpenVPN",
+      "openvpnInfo": "Linux only. Needs the openvpn package (installed by install/update). Client traffic enters Xray on the inbound tag \"openvpn\", so routing rules and outbounds apply to it. Open the port in the server firewall.",
+      "openvpnEnable": "Enable OpenVPN",
+      "openvpnEnableDesc": "Run an OpenVPN server on this panel.",
+      "openvpnPort": "Port",
+      "openvpnPortDesc": "Port the OpenVPN server listens on.",
+      "openvpnProto": "Transport",
+      "openvpnProtoDesc": "UDP is faster; TCP passes stricter networks.",
+      "openvpnHost": "Server address",
+      "openvpnHostDesc": "Domain or IP written into client profiles. Leave empty to use the address the subscription was opened with (it must not be behind a CDN).",
+      "openvpnOutbound": "Outbound",
+      "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
+      "openvpnClients": "Clients",
+      "openvpnClientsDesc": "Clients that may use OpenVPN. They download their profile from their subscription page; disabled, expired or depleted clients are refused."
     },
     "xray": {
       "importRules": "ルールをインポート",

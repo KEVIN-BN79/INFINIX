@@ -24,6 +24,7 @@ import (
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/eventbus"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/mtproto"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tuic"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/common"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/cronspec"
@@ -309,6 +310,7 @@ const (
 	cadenceMtproto       = "@every 10s"
 	cadenceAmneziaWG     = "@every 10s"
 	cadenceTuic          = "@every 10s"
+	cadenceOpenVPN       = "@every 10s"
 	cadenceClientIPScan  = "@every 10s"
 	cadenceNodeHeartbeat = "@every 5s"
 	cadenceNodeTraffic   = "@every 5s"
@@ -354,6 +356,11 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	awgJob := job.NewAmneziaWGJob()
 	_, _ = s.cron.AddJob(cadenceAmneziaWG, awgJob)
 	go awgJob.Run()
+
+	// Run the OpenVPN server and keep its allowed clients current
+	ovpnJob := job.NewOpenVPNJob()
+	_, _ = s.cron.AddJob(cadenceOpenVPN, ovpnJob)
+	go ovpnJob.Run()
 
 	tuicJob := job.NewTuicJob()
 	_, _ = s.cron.AddJob(cadenceTuic, tuicJob)
@@ -815,6 +822,7 @@ func (s *Server) stop(stopXray bool, stopTgBot bool) error {
 			err2 = err
 		}
 		mtproto.GetManager().StopAll()
+		openvpn.GetManager().StopAll()
 		amneziawgnet.GetManager().StopAll()
 		job.NewAmneziaWGJob().FlushKernelTraffic()
 		amneziawgkern.GetManager().StopAll()

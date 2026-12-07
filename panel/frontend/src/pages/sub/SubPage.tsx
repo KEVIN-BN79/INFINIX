@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Card, ConfigProvider, Layout, Tabs, message } from 'antd';
+import { Alert, Button, Card, ConfigProvider, Layout, Tabs, Typography, message } from 'antd';
 import type { TabsProps } from 'antd';
 import {
   AppstoreOutlined,
   ClockCircleOutlined,
+  CloudDownloadOutlined,
   CustomerServiceOutlined,
   LinkOutlined,
   UnorderedListOutlined,
@@ -33,6 +34,7 @@ const subTitle = subData.subTitle || '';
 const subSupportUrl = subData.subSupportUrl || '';
 const updateHours = Number(subData.subUpdates || 0);
 const announce = subData.announce || '';
+const openvpnUrl = subData.openvpnUrl || '';
 const links: string[] = Array.isArray(subData.links) ? subData.links : [];
 const linkEmails: string[] = Array.isArray(subData.emails) ? subData.emails : [];
 const linkRemarks: string[] = Array.isArray(subData.linkRemarks) ? subData.linkRemarks : [];
@@ -126,6 +128,21 @@ export default function SubPage() {
           </>
         ),
         children: <SubConfigsTab links={links} linkRemarks={linkRemarks} onCopy={copy} />,
+      });
+    }
+    if (openvpnUrl) {
+      items.push({
+        key: 'openvpn',
+        icon: <CloudDownloadOutlined aria-hidden />,
+        label: t('subscription.tabOpenvpn'),
+        children: (
+          <div style={{ display: 'grid', gap: 12, justifyItems: 'start', padding: '8px 0' }}>
+            <Typography.Text type="secondary">{t('subscription.openvpnHint')}</Typography.Text>
+            <Button type="primary" icon={<CloudDownloadOutlined />} href={openvpnUrl} download>
+              {t('subscription.openvpnDownload')}
+            </Button>
+          </div>
+        ),
       });
     }
     return items;

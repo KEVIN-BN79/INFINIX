@@ -155,6 +155,35 @@ export const SCHEMAS: Record<string, unknown> = {
         "example": 4,
         "type": "integer"
       },
+      "openvpnClients": {
+        "description": "OpenvpnClients is a JSON array of the client emails allowed to use OpenVPN.",
+        "example": "[\"user1\"]",
+        "type": "string"
+      },
+      "openvpnEnable": {
+        "description": "OpenVPN server (Linux): traffic enters Xray through the \"openvpn\" inbound tag.",
+        "type": "boolean"
+      },
+      "openvpnHost": {
+        "type": "string"
+      },
+      "openvpnOutbound": {
+        "type": "string"
+      },
+      "openvpnPort": {
+        "example": 1194,
+        "maximum": 65535,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "openvpnProto": {
+        "enum": [
+          "udp",
+          "tcp"
+        ],
+        "example": "udp",
+        "type": "string"
+      },
       "outboundDownThreshold": {
         "maximum": 100,
         "minimum": 1,
@@ -716,6 +745,12 @@ export const SCHEMAS: Record<string, unknown> = {
       "networkTrafficMode",
       "nodeDownThreshold",
       "nodeTrafficFetchTimeout",
+      "openvpnClients",
+      "openvpnEnable",
+      "openvpnHost",
+      "openvpnOutbound",
+      "openvpnPort",
+      "openvpnProto",
       "outboundDownThreshold",
       "pageSize",
       "panelOutbound",
@@ -1061,6 +1096,35 @@ export const SCHEMAS: Record<string, unknown> = {
       "nodeTrafficFetchTimeout": {
         "example": 4,
         "type": "integer"
+      },
+      "openvpnClients": {
+        "description": "OpenvpnClients is a JSON array of the client emails allowed to use OpenVPN.",
+        "example": "[\"user1\"]",
+        "type": "string"
+      },
+      "openvpnEnable": {
+        "description": "OpenVPN server (Linux): traffic enters Xray through the \"openvpn\" inbound tag.",
+        "type": "boolean"
+      },
+      "openvpnHost": {
+        "type": "string"
+      },
+      "openvpnOutbound": {
+        "type": "string"
+      },
+      "openvpnPort": {
+        "example": 1194,
+        "maximum": 65535,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "openvpnProto": {
+        "enum": [
+          "udp",
+          "tcp"
+        ],
+        "example": "udp",
+        "type": "string"
       },
       "outboundDownThreshold": {
         "maximum": 100,
@@ -1633,6 +1697,12 @@ export const SCHEMAS: Record<string, unknown> = {
       "networkTrafficMode",
       "nodeDownThreshold",
       "nodeTrafficFetchTimeout",
+      "openvpnClients",
+      "openvpnEnable",
+      "openvpnHost",
+      "openvpnOutbound",
+      "openvpnPort",
+      "openvpnProto",
       "outboundDownThreshold",
       "pageSize",
       "panelOutbound",
