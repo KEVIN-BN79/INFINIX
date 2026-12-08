@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "حد HWID",
       "fieldAdTag": "وسم الإعلان",
       "fieldGroup": "المجموعة",
-      "changes": "التغييرات"
+      "changes": "التغييرات",
+      "tunnelOutbound": "صادر OpenVPN/L2TP",
+      "tunnelOutboundDefault": "صادر الخادم"
     },
     "groups": {
       "name": "الاسم",

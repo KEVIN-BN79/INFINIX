@@ -8,6 +8,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 )
 
 // User is one client allowed to log in.
@@ -16,6 +18,29 @@ type User struct {
 	Password string
 	// LimitIP caps the sessions connected at once; 0 = no limit.
 	LimitIP int
+	// Port is the Xray inbound of the user's own outbound; 0 = the server's.
+	Port int
+}
+
+// userMatches reads the live sessions straight from the ip-up files, so a new
+// session is redirected without waiting for the traffic poll.
+func userMatches(dir string, users map[string]User) []tproxy.Match {
+	entries, _ := os.ReadDir(dir)
+	var out []tproxy.Match
+	for _, e := range entries {
+		if !strings.HasPrefix(e.Name(), "up.") {
+			continue
+		}
+		raw, err := os.ReadFile(filepath.Join(dir, e.Name()))
+		if err != nil {
+			continue
+		}
+		if f := splitTab(raw, 3); f != nil && users[f[2]].Port > 0 {
+			out = append(out, tproxy.Match{Iface: f[1], Port: users[f[2]].Port})
+		}
+	}
+	slices.SortFunc(out, func(x, y tproxy.Match) int { return strings.Compare(x.Iface, y.Iface) })
+	return out
 }
 
 // Traffic is the bytes one client moved since the last collect.

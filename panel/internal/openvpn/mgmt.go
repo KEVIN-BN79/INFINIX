@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 )
 
 // User is one client allowed to log in.
@@ -28,6 +29,8 @@ type User struct {
 	LimitDevices int
 	// Devices are the MAC addresses already registered for this user.
 	Devices []string
+	// Port is the Xray inbound of the user's own outbound; 0 = the server's.
+	Port int
 }
 
 type session struct {
@@ -36,6 +39,7 @@ type session struct {
 	ip    string
 	hw    string
 	seq   uint64
+	vip   string // tunnel address
 	// in and out are the byte counters last reported for this session.
 	in, out int64
 }
@@ -57,6 +61,36 @@ type authServer struct {
 	conn     net.Conn
 	// onDevice persists a newly registered device of a user.
 	onDevice func(email, hw string)
+	// onRoutes runs when the per-session redirects may have changed.
+	onRoutes func()
+}
+
+// matches returns the redirects of live sessions whose user has an own outbound.
+func (a *authServer) matches() []tproxy.Match {
+	a.mu.Lock()
+	defer a.mu.Unlock()
+	var out []tproxy.Match
+	for _, s := range a.sessions {
+		if p := a.users[s.user].Port; p > 0 && s.vip != "" {
+			out = append(out, tproxy.Match{Src: s.vip, Port: p})
+		}
+	}
+	slices.SortFunc(out, func(x, y tproxy.Match) int { return strings.Compare(x.Src, y.Src) })
+	return out
+}
+
+func (a *authServer) setAddressLocked(cid, vip string) {
+	if s, ok := a.sessions[cid]; ok && vip != "" && s.vip != vip {
+		s.vip = vip
+		a.sessions[cid] = s
+		a.routesChangedLocked()
+	}
+}
+
+func (a *authServer) routesChangedLocked() {
+	if a.onRoutes != nil {
+		go a.onRoutes()
+	}
 }
 
 func newAuthServer() *authServer {
@@ -192,6 +226,15 @@ func (a *authServer) read(conn io.Reader) {
 			continue
 		}
 		body := strings.TrimPrefix(line, ">CLIENT:")
+		if addr, ok := strings.CutPrefix(body, "ADDRESS,"); ok {
+			// ADDRESS carries no ENV block: cid,addr,primary.
+			if f := strings.Split(addr, ","); len(f) >= 2 {
+				a.mu.Lock()
+				a.setAddressLocked(f[0], f[1])
+				a.mu.Unlock()
+			}
+			continue
+		}
 		if strings.HasPrefix(body, "ENV,") {
 			kv := strings.TrimPrefix(body, "ENV,")
 			if kv != "END" {
@@ -229,6 +272,9 @@ func (a *authServer) handle(event string, args []string, env map[string]string) 
 			if in, err := strconv.ParseInt(env["bytes_received"], 10, 64); err == nil {
 				out, _ := strconv.ParseInt(env["bytes_sent"], 10, 64)
 				a.countLocked(args[0], in, out)
+			}
+			if a.sessions[args[0]].vip != "" {
+				a.routesChangedLocked()
 			}
 			delete(a.sessions, args[0])
 		}

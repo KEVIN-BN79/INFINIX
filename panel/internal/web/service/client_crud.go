@@ -351,6 +351,13 @@ func (s *ClientService) Create(inboundSvc *InboundService, payload *ClientCreate
 			return needRestart, err
 		}
 	}
+	if payload.TunnelOutbound != "" && (payload.Openvpn || payload.L2tp) {
+		changed, err := (&OpenVPNService{}).SetTunnelOutbound(client.Email, payload.TunnelOutbound)
+		if err != nil {
+			return needRestart, err
+		}
+		needRestart = needRestart || changed
+	}
 	return needRestart, s.setClientLimitHwidByEmail(client.Email, payload.LimitHwid)
 }
 

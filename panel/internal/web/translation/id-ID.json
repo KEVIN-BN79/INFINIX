@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "Batas HWID",
       "fieldAdTag": "Tag iklan",
       "fieldGroup": "Grup",
-      "changes": "Perubahan"
+      "changes": "Perubahan",
+      "tunnelOutbound": "Outbound OpenVPN/L2TP",
+      "tunnelOutboundDefault": "Outbound server"
     },
     "groups": {
       "name": "Nama",

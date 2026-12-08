@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "HWID 上限",
       "fieldAdTag": "広告タグ",
       "fieldGroup": "グループ",
-      "changes": "変更"
+      "changes": "変更",
+      "tunnelOutbound": "OpenVPN/L2TP のアウトバウンド",
+      "tunnelOutboundDefault": "サーバーのアウトバウンド"
     },
     "groups": {
       "name": "名前",

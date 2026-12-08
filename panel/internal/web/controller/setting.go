@@ -92,6 +92,28 @@ func (a *SettingController) initRouter(g *gin.RouterGroup) {
 	g.POST("/l2tpStatus", a.l2tpStatus)
 	g.GET("/l2tpClient", a.l2tpClient)
 	g.POST("/l2tpClientSet", a.l2tpClientSet)
+	g.GET("/tunnelOutbound", a.tunnelOutbound)
+	g.POST("/tunnelOutboundSet", a.tunnelOutboundSet)
+}
+
+// tunnelOutbound returns a client's own OpenVPN/L2TP outbound tag; blank = the server's.
+func (a *SettingController) tunnelOutbound(c *gin.Context) {
+	email := strings.TrimSpace(c.Query("email"))
+	jsonObj(c, (&service.OpenVPNService{}).TunnelOutbound(email), nil)
+}
+
+// tunnelOutboundSet sets a client's own OpenVPN/L2TP outbound, rebuilding Xray when needed.
+func (a *SettingController) tunnelOutboundSet(c *gin.Context) {
+	email := strings.TrimSpace(c.PostForm("email"))
+	if email == "" {
+		pureJsonMsg(c, http.StatusOK, false, "email is required")
+		return
+	}
+	changed, err := (&service.OpenVPNService{}).SetTunnelOutbound(email, strings.TrimSpace(c.PostForm("outbound")))
+	if err == nil && changed {
+		err = a.xrayService.RestartXray(false)
+	}
+	jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifySettings"), err)
 }
 
 // l2tpStatus reports whether the L2TP server runs, and its recent log.

@@ -10718,6 +10718,10 @@
                   "l2tp": {
                     "type": "boolean",
                     "description": "Grant L2TP access. The login is shared with OpenVPN."
+                  },
+                  "tunnelOutbound": {
+                    "type": "string",
+                    "description": "With openvpn or l2tp: the outbound or balancer tag this client's OpenVPN/L2TP traffic leaves through. Empty uses the server's outbound."
                   }
                 },
                 "required": [
@@ -17125,6 +17129,66 @@
         ],
         "summary": "Turn L2TP on or off for one client. Form fields: email, enabled (true or false).",
         "operationId": "post_panel_api_setting_l2tpClientSet",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/tunnelOutbound": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Return a client's own OpenVPN/L2TP outbound or balancer tag. Query: email. An empty string means the server's outbound.",
+        "operationId": "get_panel_api_setting_tunnelOutbound",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/tunnelOutboundSet": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Set a client's own OpenVPN/L2TP outbound or balancer. Form fields: email, outbound (empty = the server's). Xray restarts when a new outbound comes into use.",
+        "operationId": "post_panel_api_setting_tunnelOutboundSet",
         "responses": {
           "200": {
             "description": "Successful response",

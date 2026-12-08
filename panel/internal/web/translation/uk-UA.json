@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "Ліміт HWID",
       "fieldAdTag": "Рекламний тег",
       "fieldGroup": "Група",
-      "changes": "Зміни"
+      "changes": "Зміни",
+      "tunnelOutbound": "Вихідний OpenVPN/L2TP",
+      "tunnelOutboundDefault": "Вихідний сервера"
     },
     "groups": {
       "name": "Назва",

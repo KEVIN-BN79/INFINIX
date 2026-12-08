@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "سقف HWID",
       "fieldAdTag": "برچسب تبلیغاتی",
       "fieldGroup": "گروه",
-      "changes": "تغییرات"
+      "changes": "تغییرات",
+      "tunnelOutbound": "خروجی OpenVPN/L2TP",
+      "tunnelOutboundDefault": "خروجی سرور"
     },
     "groups": {
       "name": "نام",

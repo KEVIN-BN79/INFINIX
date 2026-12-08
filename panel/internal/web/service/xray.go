@@ -507,6 +507,11 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 	} else if l2.Enable && l2tp.Supported() {
 		injectTproxyInbound(xrayConfig, l2tp.InboundTag, l2tp.TproxyPort, l2.Outbound)
 	}
+	if openvpn.Supported() && tunnelServerEnabled(&s.settingService) {
+		for outboundTag, r := range tunnelRoutes() {
+			injectTproxyInbound(xrayConfig, r.Tag, r.Port, outboundTag)
+		}
+	}
 
 	nodes, err := s.nodeService.ListOperational()
 	if err != nil {

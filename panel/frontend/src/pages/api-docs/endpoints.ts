@@ -1337,6 +1337,13 @@ export const sections: readonly Section[] = [
             desc: 'Grant L2TP access. The login is shared with OpenVPN.',
             optional: true,
           },
+          {
+            name: 'tunnelOutbound',
+            in: 'body (json)',
+            type: 'string',
+            desc: "With openvpn or l2tp: the outbound or balancer tag this client's OpenVPN/L2TP traffic leaves through. Empty uses the server's outbound.",
+            optional: true,
+          },
         ],
         body: '{\n  "client": {\n    "email": "alice@example.com",\n    "totalGB": 53687091200,\n    "expiryTime": 1735689600000,\n    "tgId": 0,\n    "limitIp": 0,\n    "limitHwid": 0,\n    "enable": true\n  },\n  "inboundIds": [3, 5]\n}',
         response: '{\n  "success": true,\n  "msg": "Client added"\n}',
@@ -2527,6 +2534,18 @@ export const sections: readonly Section[] = [
         method: 'POST',
         path: '/panel/api/setting/l2tpClientSet',
         summary: 'Turn L2TP on or off for one client. Form fields: email, enabled (true or false).',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/setting/tunnelOutbound',
+        summary:
+          "Return a client's own OpenVPN/L2TP outbound or balancer tag. Query: email. An empty string means the server's outbound.",
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/tunnelOutboundSet',
+        summary:
+          "Set a client's own OpenVPN/L2TP outbound or balancer. Form fields: email, outbound (empty = the server's). Xray restarts when a new outbound comes into use.",
       },
       {
         method: 'GET',

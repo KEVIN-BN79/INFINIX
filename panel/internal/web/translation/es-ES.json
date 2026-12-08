@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "Límite de HWID",
       "fieldAdTag": "Etiqueta publicitaria",
       "fieldGroup": "Grupo",
-      "changes": "Cambios"
+      "changes": "Cambios",
+      "tunnelOutbound": "Salida de OpenVPN/L2TP",
+      "tunnelOutboundDefault": "Salida del servidor"
     },
     "groups": {
       "name": "Nombre",

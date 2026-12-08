@@ -52,7 +52,35 @@ import type {
 import { useFail2banStatusQuery, getLimitIpNotice } from '@/api/queries/useFail2banStatusQuery';
 import ClientRenewalFields from './ClientRenewalFields';
 import { ClientFormSchema, ClientCreateFormSchema, type ClientFormValues } from '@/schemas/client';
+import { useOutboundOptions } from '@/pages/openvpn/tunnel';
 import './ClientFormModal.css';
+
+/** Mounted only while a tunnel switch is on, so the Xray config is fetched only then. */
+function TunnelOutboundSelect({
+  id,
+  value,
+  onChange,
+}: {
+  id: string;
+  value: string;
+  onChange: (outbound: string) => void;
+}) {
+  const { t } = useTranslation();
+  const options = useOutboundOptions();
+  return (
+    <Form.Item label={t('pages.clients.tunnelOutbound')} htmlFor={id}>
+      <Select
+        id={id}
+        allowClear
+        showSearch
+        value={value || undefined}
+        placeholder={t('pages.clients.tunnelOutboundDefault')}
+        options={options}
+        onChange={(v) => onChange((v as string | undefined) || '')}
+      />
+    </Form.Item>
+  );
+}
 
 const FLOW_OPTIONS = Object.values(TLS_FLOW_CONTROL);
 const VMESS_SECURITY_OPTIONS = ['auto', 'aes-128-gcm', 'chacha20-poly1305'] as const;
@@ -273,6 +301,8 @@ export default function ClientFormModal({
     server: NO_TUNNEL,
     on: NO_TUNNEL,
     initial: NO_TUNNEL,
+    outbound: '',
+    initialOutbound: '',
   });
   const tunnelEmail = isEdit ? client?.email || '' : '';
   const presetOpenvpn = !isEdit && !!initialTunnel?.openvpn;
@@ -282,6 +312,13 @@ export default function ClientFormModal({
     let cancelled = false;
     (async () => {
       const preset: TunnelFlags = { openvpn: presetOpenvpn, l2tp: presetL2tp };
+      const outboundReq = tunnelEmail
+        ? (HttpUtil.get(
+            `/panel/api/setting/tunnelOutbound?email=${encodeURIComponent(tunnelEmail)}`,
+            undefined,
+            { silent: true },
+          ) as Promise<{ success?: boolean; obj?: unknown }>)
+        : Promise.resolve(undefined);
       const results = await Promise.all(
         TUNNEL_KINDS.map(
           async (kind) =>
@@ -292,7 +329,10 @@ export default function ClientFormModal({
             )) as { success?: boolean; obj?: { serverEnabled?: boolean; enabled?: boolean } },
         ),
       );
+      const outboundMsg = await outboundReq;
       if (cancelled) return;
+      const outbound =
+        outboundMsg?.success && typeof outboundMsg.obj === 'string' ? outboundMsg.obj : '';
       const server = { ...NO_TUNNEL };
       const on = { ...NO_TUNNEL };
       const initial = { ...NO_TUNNEL };
@@ -302,7 +342,7 @@ export default function ClientFormModal({
         initial[kind] = !!msg?.success && !!msg.obj?.enabled;
         on[kind] = initial[kind] || preset[kind];
       });
-      setTunnel({ server, on, initial });
+      setTunnel({ server, on, initial, outbound, initialOutbound: outbound });
     })();
     return () => {
       cancelled = true;
@@ -929,6 +969,7 @@ export default function ClientFormModal({
             inboundIds: values.inboundIds,
             openvpn: tunnel.server.openvpn && tunnel.on.openvpn,
             l2tp: tunnel.server.l2tp && tunnel.on.l2tp,
+            tunnelOutbound: tunnel.outbound,
           },
           { isEdit: false, email: clientPayload.email as string, externalLinks },
         );
@@ -939,6 +980,12 @@ export default function ClientFormModal({
           await HttpUtil.post(`/panel/api/setting/${kind}ClientSet`, {
             email: clientPayload.email as string,
             enabled: String(tunnel.on[kind]),
+          });
+        }
+        if (tunnel.outbound !== tunnel.initialOutbound) {
+          await HttpUtil.post('/panel/api/setting/tunnelOutboundSet', {
+            email: clientPayload.email as string,
+            outbound: tunnel.outbound,
           });
         }
       }
@@ -1035,6 +1082,17 @@ export default function ClientFormModal({
                               </Form.Item>
                             </Col>
                           ))}
+                          {TUNNEL_KINDS.some((kind) => tunnel.server[kind] && tunnel.on[kind]) && (
+                            <Col xs={24} md={12}>
+                              <TunnelOutboundSelect
+                                id={`${uid}-tunnel-outbound`}
+                                value={tunnel.outbound}
+                                onChange={(outbound) =>
+                                  setTunnel((prev) => ({ ...prev, outbound }))
+                                }
+                              />
+                            </Col>
+                          )}
                         </Row>
                       )}
                       <Row gutter={16}>

@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "HWID limiti",
       "fieldAdTag": "Reklam etiketi",
       "fieldGroup": "Grup",
-      "changes": "Değişiklikler"
+      "changes": "Değişiklikler",
+      "tunnelOutbound": "OpenVPN/L2TP giden bağlantısı",
+      "tunnelOutboundDefault": "Sunucunun giden bağlantısı"
     },
     "groups": {
       "name": "İsim",

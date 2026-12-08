@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "HWID limit",
       "fieldAdTag": "Ad tag",
       "fieldGroup": "Group",
-      "changes": "Changes"
+      "changes": "Changes",
+      "tunnelOutbound": "OpenVPN/L2TP outbound",
+      "tunnelOutboundDefault": "Server's outbound"
     },
     "groups": {
       "name": "Name",

@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "HWID 上限",
       "fieldAdTag": "广告标签",
       "fieldGroup": "分组",
-      "changes": "变更"
+      "changes": "变更",
+      "tunnelOutbound": "OpenVPN/L2TP 出站",
+      "tunnelOutboundDefault": "服务器出站"
     },
     "groups": {
       "name": "名称",

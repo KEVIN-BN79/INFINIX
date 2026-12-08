@@ -6,6 +6,8 @@ import (
 	"slices"
 	"testing"
 	"time"
+
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 )
 
 func TestChapSecretsKeepsForeignLinesAndReplacesBlock(t *testing.T) {
@@ -118,5 +120,18 @@ func TestTrackerKickList(t *testing.T) {
 	slices.Sort(got)
 	if want := []int{11, 12, 13}; !slices.Equal(got, want) {
 		t.Fatalf("kicked %v, want %v", got, want)
+	}
+}
+
+func TestUserMatchesFollowLiveSessions(t *testing.T) {
+	dir := t.TempDir()
+	now := time.Now()
+	writeFile(t, dir, "up.10", "10\tppp0\tu1\n", now)
+	writeFile(t, dir, "up.11", "11\tppp1\tu2\n", now)
+	writeFile(t, dir, "up.12", "12\tppp2\tgone\n", now)
+	users := map[string]User{"u1": {Email: "a", Port: 62201}, "u2": {Email: "b"}}
+	got := userMatches(dir, users)
+	if want := []tproxy.Match{{Iface: "ppp0", Port: 62201}}; !slices.Equal(got, want) {
+		t.Fatalf("matches = %v, want %v (u2 uses the server outbound, gone is unknown)", got, want)
 	}
 }

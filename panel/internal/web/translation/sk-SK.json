@@ -1167,7 +1167,9 @@
       "fieldLimitHwid": "Limit HWID",
       "fieldAdTag": "Reklamný štítok",
       "fieldGroup": "Skupina",
-      "changes": "Zmeny"
+      "changes": "Zmeny",
+      "tunnelOutbound": "Výstup OpenVPN/L2TP",
+      "tunnelOutboundDefault": "Výstup servera"
     },
     "groups": {
       "name": "Názov",

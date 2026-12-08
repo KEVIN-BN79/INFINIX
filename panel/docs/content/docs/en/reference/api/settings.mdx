@@ -92,6 +92,15 @@ _openapi:
         false).'
       url: '#turn-l2tp-on-or-off-for-one-client-form-fields-email-enabled-true-or-false'
     - depth: 2
+      title: "Return a client's own OpenVPN/L2TP outbound or balancer tag. Query:
+        email. An empty string means the server's outbound."
+      url: '#return-a-clients-own-openvpnl2tp-outbound-or-balancer-tag-query-email-an-empty-string-means-the-servers-outbound'
+    - depth: 2
+      title: "Set a client's own OpenVPN/L2TP outbound or balancer. Form fields:
+        email, outbound (empty = the server's). Xray restarts when a new
+        outbound comes into use."
+      url: '#set-a-clients-own-openvpnl2tp-outbound-or-balancer-form-fields-email-outbound-empty--the-servers-xray-restarts-when-a-new-outbound-comes-into-use'
+    - depth: 2
       title: Return the built-in default Xray JSON config template that ships with
         this panel version.
       url: '#return-the-built-in-default-xray-json-config-template-that-ships-with-this-panel-version'
@@ -163,6 +172,13 @@ _openapi:
       - content: 'Turn L2TP on or off for one client. Form fields: email, enabled (true
           or false).'
         id: turn-l2tp-on-or-off-for-one-client-form-fields-email-enabled-true-or-false
+      - content: "Return a client's own OpenVPN/L2TP outbound or balancer tag. Query:
+          email. An empty string means the server's outbound."
+        id: return-a-clients-own-openvpnl2tp-outbound-or-balancer-tag-query-email-an-empty-string-means-the-servers-outbound
+      - content: "Set a client's own OpenVPN/L2TP outbound or balancer. Form fields:
+          email, outbound (empty = the server's). Xray restarts when a new
+          outbound comes into use."
+        id: set-a-clients-own-openvpnl2tp-outbound-or-balancer-form-fields-email-outbound-empty--the-servers-xray-restarts-when-a-new-outbound-comes-into-use
       - content: Return the built-in default Xray JSON config template that ships with
           this panel version.
         id: return-the-built-in-default-xray-json-config-template-that-ships-with-this-panel-version
@@ -182,7 +198,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/openvpnStatus","method":"post"},{"path":"/panel/api/setting/openvpnClient","method":"get"},{"path":"/panel/api/setting/openvpnClientSet","method":"post"},{"path":"/panel/api/setting/l2tpStatus","method":"post"},{"path":"/panel/api/setting/l2tpClient","method":"get"},{"path":"/panel/api/setting/l2tpClientSet","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/openvpnStatus","method":"post"},{"path":"/panel/api/setting/openvpnClient","method":"get"},{"path":"/panel/api/setting/openvpnClientSet","method":"post"},{"path":"/panel/api/setting/l2tpStatus","method":"post"},{"path":"/panel/api/setting/l2tpClient","method":"get"},{"path":"/panel/api/setting/l2tpClientSet","method":"post"},{"path":"/panel/api/setting/tunnelOutbound","method":"get"},{"path":"/panel/api/setting/tunnelOutboundSet","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
     </>
   );
 }

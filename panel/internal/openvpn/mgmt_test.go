@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 )
 
 func login(a *authServer, cid, user, pass, ip, hw string) string {
@@ -102,6 +104,30 @@ func TestKickListRemovedAndOverLimit(t *testing.T) {
 	slices.Sort(got)
 	if want := []string{"2", "3", "4"}; !slices.Equal(got, want) {
 		t.Fatalf("kicked %v, want %v", got, want)
+	}
+}
+
+func TestUserMatchesFollowSessionAddresses(t *testing.T) {
+	a := newAuthServer()
+	a.users = map[string]User{"u1": {Email: "a", Password: "pw", Port: 62201}, "u2": {Email: "b", Password: "pw"}}
+	a.read(strings.NewReader(strings.Join([]string{
+		">CLIENT:CONNECT,1,1",
+		">CLIENT:ENV,username=u1",
+		">CLIENT:ENV,password=pw",
+		">CLIENT:ENV,END",
+		">CLIENT:CONNECT,2,1",
+		">CLIENT:ENV,username=u2",
+		">CLIENT:ENV,password=pw",
+		">CLIENT:ENV,END",
+		">CLIENT:ADDRESS,1,10.66.0.7,1",
+		">CLIENT:ADDRESS,2,10.66.0.8,1",
+	}, "\n") + "\n"))
+	if got, want := a.matches(), []tproxy.Match{{Src: "10.66.0.7", Port: 62201}}; !slices.Equal(got, want) {
+		t.Fatalf("matches = %v, want %v (u2 has no own outbound)", got, want)
+	}
+	a.read(strings.NewReader(">CLIENT:DISCONNECT,1\n>CLIENT:ENV,END\n"))
+	if got := a.matches(); len(got) != 0 {
+		t.Fatalf("disconnected session still routed: %v", got)
 	}
 }
 

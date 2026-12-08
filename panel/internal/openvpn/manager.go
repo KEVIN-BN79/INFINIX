@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -62,6 +63,25 @@ type Manager struct {
 	auth    *authServer
 	// OnDevice persists a device (MAC) a user registered on first login.
 	OnDevice func(email, hw string)
+
+	routesMu   sync.Mutex
+	lastRoutes []tproxy.Match
+}
+
+// syncRoutes points sessions of users with an own outbound at its Xray inbound.
+func (m *Manager) syncRoutes(auth *authServer) {
+	m.routesMu.Lock()
+	defer m.routesMu.Unlock()
+	matches := auth.matches()
+	if m.lastRoutes != nil && slices.Equal(matches, m.lastRoutes) {
+		return
+	}
+	if err := redirect.SetUsers(matches); err != nil {
+		logger.Warning("openvpn: per-user outbound redirect:", err)
+		m.lastRoutes = nil
+		return
+	}
+	m.lastRoutes = append([]tproxy.Match{}, matches...)
 }
 
 var (
@@ -182,6 +202,7 @@ func (m *Manager) Reconcile(d Desired) {
 	}
 	if m.auth != nil {
 		m.auth.setUsers(d.Users)
+		m.syncRoutes(m.auth)
 	}
 	conf := serverConf(d)
 	if m.runningLocked() && conf == m.conf {
@@ -201,15 +222,20 @@ func (m *Manager) Reconcile(d Desired) {
 	}
 	done := make(chan struct{})
 	m.cmd, m.done, m.conf = cmd, done, conf
-	m.auth = newAuthServer()
-	m.auth.onDevice = m.OnDevice
-	m.auth.setUsers(d.Users)
+	auth := newAuthServer()
+	auth.onDevice = m.OnDevice
+	auth.onRoutes = func() { m.syncRoutes(auth) }
+	auth.setUsers(d.Users)
+	m.auth = auth
 	go m.auth.serve(dir, done)
 	go func() {
 		err := cmd.Wait()
 		close(done)
 		logger.Warning("openvpn: process exited:", err)
 	}()
+	m.routesMu.Lock()
+	m.lastRoutes = nil
+	m.routesMu.Unlock()
 	if err := redirect.Setup(); err != nil {
 		m.lastErr = "traffic redirect into Xray failed: " + err.Error()
 		logger.Warning("openvpn:", m.lastErr)

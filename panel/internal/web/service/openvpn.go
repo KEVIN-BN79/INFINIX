@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"maps"
 	"slices"
 	"strings"
 	"sync"
@@ -13,6 +14,7 @@ import (
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/random"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/xray"
 
@@ -34,6 +36,52 @@ type openvpnCred struct {
 	User     string   `json:"u"`
 	Password string   `json:"p"`
 	Devices  []string `json:"d,omitempty"`
+	// Outbound is the user's own OpenVPN/L2TP exit; blank = the server's.
+	Outbound string `json:"o,omitempty"`
+}
+
+// tunnelRoutes maps every per-user outbound in use to its Xray inbound.
+func tunnelRoutes() map[string]tproxy.Route {
+	creds := (&OpenVPNService{}).loadCreds()
+	tags := make([]string, 0, len(creds))
+	for _, c := range creds {
+		tags = append(tags, c.Outbound)
+	}
+	return tproxy.UserRoutes(tags)
+}
+
+func tunnelServerEnabled(settings *SettingService) bool {
+	o, err1 := settings.GetOpenVPNSettings()
+	l, err2 := settings.GetL2TPSettings()
+	return (err1 == nil && o.Enable) || (err2 == nil && l.Enable)
+}
+
+// TunnelOutbound returns a client's own OpenVPN/L2TP outbound tag.
+func (s *OpenVPNService) TunnelOutbound(email string) string {
+	return s.loadCreds()[strings.ToLower(email)].Outbound
+}
+
+// SetTunnelOutbound sets a client's own outbound; changed reports whether the
+// Xray inbounds must be rebuilt.
+func (s *OpenVPNService) SetTunnelOutbound(email, outboundTag string) (bool, error) {
+	if _, err := s.credsFor([]string{email}); err != nil {
+		return false, err
+	}
+	openvpnCredMu.Lock()
+	defer openvpnCredMu.Unlock()
+	before := tunnelRoutes()
+	creds := s.loadCreds()
+	key := strings.ToLower(email)
+	c := creds[key]
+	if c.Outbound == outboundTag {
+		return false, nil
+	}
+	c.Outbound = outboundTag
+	creds[key] = c
+	if err := s.saveCreds(creds); err != nil {
+		return false, err
+	}
+	return !maps.Equal(before, tunnelRoutes()), nil
 }
 
 // openvpnCredMu serializes read-modify-write of the stored credentials.
@@ -163,9 +211,11 @@ func (s *OpenVPNService) Desired() (openvpn.Desired, error) {
 	if err != nil {
 		return d, err
 	}
+	routes := tunnelRoutes()
 	for key, r := range active {
 		c := creds[key]
 		d.Users[c.User] = openvpn.User{
+			Port:         routes[c.Outbound].Port,
 			Email:        r.Email,
 			Password:     c.Password,
 			LimitIP:      r.LimitIP,

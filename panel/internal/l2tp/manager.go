@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -102,6 +103,45 @@ type Manager struct {
 	out     *lineBuffer
 	users   map[string]User
 	track   *tracker
+	stopW   chan struct{}
+
+	routesMu   sync.Mutex
+	lastRoutes []tproxy.Match
+}
+
+// syncRoutes points sessions of users with an own outbound at its Xray inbound.
+func (m *Manager) syncRoutes(users map[string]User) {
+	m.routesMu.Lock()
+	defer m.routesMu.Unlock()
+	matches := userMatches(filepath.Join(Dir(), sessionsRel), users)
+	if m.lastRoutes != nil && slices.Equal(matches, m.lastRoutes) {
+		return
+	}
+	if err := redirect.SetUsers(matches); err != nil {
+		logger.Warning("l2tp: per-user outbound redirect:", err)
+		m.lastRoutes = nil
+		return
+	}
+	m.lastRoutes = append([]tproxy.Match{}, matches...)
+}
+
+// watchSessions redirects new sessions within a second instead of the next job tick.
+func (m *Manager) watchSessions(stop chan struct{}) {
+	tick := time.NewTicker(time.Second)
+	defer tick.Stop()
+	for {
+		select {
+		case <-stop:
+			return
+		case <-tick.C:
+			m.mu.Lock()
+			users, stopped := m.users, m.stopW != stop
+			m.mu.Unlock()
+			if !stopped {
+				m.syncRoutes(users)
+			}
+		}
+	}
 }
 
 var (
@@ -224,6 +264,9 @@ func (m *Manager) Reconcile(d Desired) {
 		logger.Warning("l2tp:", m.lastErr)
 	}
 	m.kickLocked()
+	if m.stopW != nil {
+		m.syncRoutes(d.Users)
+	}
 	dir := Dir()
 	conf := strconv.Itoa(d.Port) + "\x00" + d.PSK + "\x00" + strconv.FormatBool(d.AllowPlain)
 	if m.charon.running() && m.xl2tpd.running() && conf == m.conf {
@@ -238,10 +281,15 @@ func (m *Manager) Reconcile(d Desired) {
 	}
 	m.conf = conf
 	m.lastErr = ""
+	m.routesMu.Lock()
+	m.lastRoutes = nil
+	m.routesMu.Unlock()
 	if err := redirect.Setup(); err != nil {
 		m.lastErr = "traffic redirect into Xray failed: " + err.Error()
 		logger.Warning("l2tp:", m.lastErr)
 	}
+	m.stopW = make(chan struct{})
+	go m.watchSessions(m.stopW)
 	if err := setupFilter(d.Port, d.AllowPlain); err != nil {
 		m.lastErr = "firewall rules failed: " + err.Error()
 		logger.Warning("l2tp:", m.lastErr)
@@ -354,6 +402,10 @@ func (m *Manager) stopLocked() {
 		m.charon.stop()
 		redirect.Teardown()
 		teardownFilter()
+	}
+	if m.stopW != nil {
+		close(m.stopW)
+		m.stopW = nil
 	}
 	m.xl2tpd, m.charon, m.conf = nil, nil, ""
 }

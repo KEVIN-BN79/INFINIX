@@ -8,6 +8,7 @@ import (
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/xray"
 )
 
@@ -118,5 +119,55 @@ func TestTunnelOnlyClientLifecycle(t *testing.T) {
 	}
 	if creds := (&OpenVPNService{}).loadCreds(); len(creds) != 0 {
 		t.Fatalf("deleted client's login kept: %+v", creds)
+	}
+}
+
+// A tunnel user's own outbound must reach both servers as the port of its Xray
+// inbound, and setting one asks for an Xray restart so that inbound exists.
+func TestTunnelUserOutbound(t *testing.T) {
+	setupBulkDB(t)
+	settings := SettingService{}
+	for _, k := range []string{"l2tpEnable", "openvpnEnable"} {
+		if err := settings.setString(k, "true"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	restart, err := (&ClientService{}).Create(&InboundService{}, &ClientCreatePayload{
+		Client:         model.Client{Email: "routed", Enable: true},
+		Openvpn:        true,
+		L2tp:           true,
+		TunnelOutbound: "warp",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !restart {
+		t.Fatal("a new per-user outbound did not ask for an Xray restart")
+	}
+	want := tproxy.UserRoutes([]string{"warp"})["warp"].Port
+	l2, err := (&L2TPService{}).Desired()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ov, err := (&OpenVPNService{}).Desired()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, u := range l2.Users {
+		if u.Port != want {
+			t.Fatalf("l2tp port = %d, want %d", u.Port, want)
+		}
+	}
+	for _, u := range ov.Users {
+		if u.Port != want {
+			t.Fatalf("openvpn port = %d, want %d", u.Port, want)
+		}
+	}
+	ovpn := OpenVPNService{}
+	if changed, err := ovpn.SetTunnelOutbound("routed", ""); err != nil || !changed {
+		t.Fatalf("clearing the outbound: changed=%v err=%v", changed, err)
+	}
+	if got := ovpn.TunnelOutbound("routed"); got != "" {
+		t.Fatalf("outbound after clear = %q", got)
 	}
 }
