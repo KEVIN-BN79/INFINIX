@@ -1133,6 +1133,8 @@ func (s *ClientService) Delete(inboundSvc *InboundService, id int, keepTraffic b
 			return nr, delErr
 		}})
 	}
+	// Removing a user from Xray leaves its open connections alive; only a restart drops them.
+	wasOnline := len(applies) > 0 && slices.Contains(inboundSvc.GetOnlineClients(), existing.Email)
 	needRestart, applyErr := fanoutInboundApplies(applies)
 	if applyErr != nil {
 		delErrs = append(delErrs, applyErr)
@@ -1179,7 +1181,7 @@ func (s *ClientService) Delete(inboundSvc *InboundService, id int, keepTraffic b
 		withdrawClientTombstones(existing.Email)
 		return needRestart, err
 	}
-	return needRestart, DropTunnelAccess(existing.Email)
+	return needRestart || wasOnline, DropTunnelAccess(existing.Email)
 }
 
 // hasTunnelAttachment reports whether any of inboundIds is a currently
