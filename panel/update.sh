@@ -197,15 +197,30 @@ install_l2tp() {
         esac
     fi
     if command -v systemctl > /dev/null 2>&1; then
-        systemctl disable --now strongswan.service strongswan-starter.service ipsec.service xl2tpd.service > /dev/null 2>&1
+        # One unit per call: systemctl aborts the whole list when any unit is missing,
+        # and disable --now leaves a SysV-generated xl2tpd running.
+        for unit in strongswan.service strongswan-starter.service ipsec.service xl2tpd.service; do
+            systemctl stop "$unit" > /dev/null 2>&1
+            systemctl disable "$unit" > /dev/null 2>&1
+        done
     fi
     local modules="ppp_generic ppp_async l2tp_core l2tp_netlink l2tp_ppp af_key xfrm_user esp4 xfrm4_tunnel xt_policy"
     if command -v modprobe > /dev/null 2>&1; then
         for m in $modules; do modprobe "$m" > /dev/null 2>&1; done
     fi
     if [[ -d /etc/modules-load.d ]]; then
-        printf '%s
-' $modules > /etc/modules-load.d/infinix-l2tp.conf
+        printf '%s\n' $modules > /etc/modules-load.d/infinix-l2tp.conf
+    fi
+    # Ubuntu's AppArmor profiles confine charon and swanctl to /etc/swanctl; allow the panel's own L2TP dir.
+    if [[ -f /etc/apparmor.d/usr.lib.ipsec.charon ]]; then
+        mkdir -p /etc/apparmor.d/local
+        printf '%s\n' '/etc/infinix/l2tp/ r,' '/etc/infinix/l2tp/** rwk,' > /etc/apparmor.d/local/usr.lib.ipsec.charon
+        command -v apparmor_parser > /dev/null 2>&1 && apparmor_parser -r /etc/apparmor.d/usr.lib.ipsec.charon > /dev/null 2>&1
+    fi
+    if [[ -f /etc/apparmor.d/usr.sbin.swanctl ]]; then
+        mkdir -p /etc/apparmor.d/local
+        printf '%s\n' '/etc/infinix/l2tp/swanctl.conf r,' '/etc/infinix/l2tp/charon.vici rw,' > /etc/apparmor.d/local/usr.sbin.swanctl
+        command -v apparmor_parser > /dev/null 2>&1 && apparmor_parser -r /etc/apparmor.d/usr.sbin.swanctl > /dev/null 2>&1
     fi
     return 0
 }
