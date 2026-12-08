@@ -7,7 +7,9 @@ import {
   ExportOutlined,
   GlobalOutlined,
   ImportOutlined,
+  QuestionCircleOutlined,
   SettingOutlined,
+  ShoppingCartOutlined,
   SwapOutlined,
   TagsOutlined,
   TeamOutlined,
@@ -23,6 +25,8 @@ const HostsPage = lazy(() => import('@/pages/hosts/HostsPage'));
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const XrayPage = lazy(() => import('@/pages/xray/XrayPage'));
 const ApiDocsPage = lazy(() => import('@/pages/api-docs/ApiDocsPage'));
+const ShopPage = lazy(() => import('@/pages/shop/ShopPage'));
+const HelpPage = lazy(() => import('@/pages/help/HelpPage'));
 
 export interface PanelRoute {
   path: string;
@@ -40,11 +44,13 @@ export const PANEL_ROUTES: PanelRoute[] = [
   { path: '/groups', titleKey: 'menu.groups', icon: TagsOutlined, component: GroupsPage },
   { path: '/nodes', titleKey: 'menu.nodes', icon: ClusterOutlined, component: NodesPage },
   { path: '/hosts', titleKey: 'menu.hosts', icon: GlobalOutlined, component: HostsPage },
+  { path: '/shop', titleKey: 'menu.shop', icon: ShoppingCartOutlined, component: ShopPage },
   { path: '/outbound', titleKey: 'menu.outbounds', icon: ExportOutlined, component: XrayPage },
   { path: '/routing', titleKey: 'menu.routing', icon: SwapOutlined, component: XrayPage },
   { path: '/settings', titleKey: 'menu.settings', icon: SettingOutlined, component: SettingsPage },
   { path: '/xray', titleKey: 'menu.xray', icon: ToolOutlined, component: XrayPage },
   { path: '/api-docs', titleKey: 'menu.apiDocs', icon: ApiOutlined, component: ApiDocsPage },
+  { path: '/help', titleKey: 'menu.help', icon: QuestionCircleOutlined, component: HelpPage },
 ];
 
 export const PANEL_ROUTE_PATHS = PANEL_ROUTES.map((route) => route.path);

@@ -1329,6 +1329,46 @@ export interface Setting {
   value: string;
 }
 
+export interface ShopConfig {
+  cardHolder: string;
+  cardNumber: string;
+  enabled: boolean;
+  usdtAddress: string;
+  usdtNetwork: string;
+}
+
+export interface ShopOrder {
+  amount: string;
+  clientEmail: string;
+  createdAt: number;
+  decidedAt: number;
+  id: number;
+  kind: string;
+  method: string;
+  planId: number;
+  planName: string;
+  receipt: string;
+  receiptKind: string;
+  status: string;
+  tgName: string;
+  tgUserId: number;
+}
+
+export interface ShopPlan {
+  createdAt: number;
+  days: number;
+  enabled: boolean;
+  id: number;
+  inboundIds: number[];
+  kind: string;
+  limitIp: number;
+  name: string;
+  priceToman: number;
+  priceUsdt: number;
+  sortOrder: number;
+  totalGB: number;
+}
+
 export interface Sponsor {
   enable?: boolean | null;
   from?: string | null;

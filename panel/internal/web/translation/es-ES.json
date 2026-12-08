@@ -128,6 +128,8 @@
     "routing": "Enrutamiento",
     "outbounds": "Salidas",
     "apiDocs": "Documentación de la API",
+    "shop": "Tienda",
+    "help": "Ayuda",
     "hosts": "Hosts",
     "openMenu": "Abrir menú",
     "pinSidebar": "Fijar barra lateral",
@@ -2738,6 +2740,133 @@
       "yourBrand": "Tu marca aquí",
       "yourBrandText": "Muestra tu empresa a miles de administradores de servidores que abren Infinix cada día."
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "Guía del panel",
+      "intro": "Qué hace cada parte del panel y cómo usarla. Abre una sección o busca una palabra.",
+      "search": "Buscar en la guía",
+      "sections": {
+        "start": {
+          "title": "Primeros pasos",
+          "body": "Tras instalar, entra con la dirección, el puerto y la ruta que mostró el instalador. Primero cambia el usuario y la contraseña del administrador en Ajustes → Seguridad, luego crea un inbound (Inbounds → Añadir), añade clientes y comparte el enlace de suscripción o el código QR de cada cliente."
+        },
+        "dashboard": {
+          "title": "Panel principal",
+          "body": "Muestra CPU, memoria, disco, velocidad de red y tráfico total del servidor, el estado y la versión de Xray y los clientes en línea. Desde aquí puedes reiniciar o detener Xray, cambiar su versión, actualizar los archivos geo y ver los registros."
+        },
+        "inbounds": {
+          "title": "Inbounds",
+          "body": "Un inbound es un puerto a la escucha con un protocolo (VLESS, VMess, Trojan, Shadowsocks, Hysteria, TUIC, WireGuard, AmneziaWG, MTProto y más) y un transporte (TCP, WebSocket, gRPC, XHTTP…) con TLS o REALITY. Añade, edita, activa o desactiva inbounds, consulta su tráfico y exporta sus enlaces. Los cambios se aplican a Xray sin cortar a los demás usuarios."
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "Ejecuta un servidor OpenVPN junto a Xray. Actívalo, define el puerto y el protocolo y da acceso a los clientes. Cada cliente tiene su propio usuario, contraseña y perfil .ovpn, visibles en su página de suscripción. En la tabla de usuarios puedes cambiar el acceso de un usuario, editarlo o eliminarlo y elegir la salida o el inbound V2Ray por el que pasa su tráfico."
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "Ejecuta un servidor L2TP/IPsec para dispositivos con cliente L2TP integrado (móviles, Windows, macOS). Define la clave precompartida (PSK) y da acceso a los clientes; usan el mismo usuario y contraseña que en OpenVPN. La cuota, la caducidad y el límite de IP del cliente también se aplican aquí."
+        },
+        "clients": {
+          "title": "Clientes",
+          "body": "Todos los usuarios en una lista. Un cliente puede estar en varios inbounds y tener también OpenVPN y L2TP, con una sola cuota, fecha de caducidad, límite de IP y de dispositivos. Usa la búsqueda, los filtros y las acciones masivas, reinicia el tráfico, renueva y abre el enlace de suscripción o el QR. Al eliminar un cliente se cortan todas sus conexiones."
+        },
+        "groups": {
+          "title": "Grupos",
+          "body": "Agrupa clientes para cambiar muchos a la vez: ampliar la caducidad, añadir tráfico, activar, desactivar o eliminar un grupo entero."
+        },
+        "nodes": {
+          "title": "Nodos",
+          "body": "Conecta otros servidores con este panel como nodos. El maestro envía inbounds y clientes a cada nodo y recoge su tráfico, así un panel gestiona muchos servidores."
+        },
+        "hosts": {
+          "title": "Hosts",
+          "body": "Los hosts cambian la dirección, el puerto, el SNI u otros datos que muestran los enlaces de suscripción de un inbound, por ejemplo para pasar a los usuarios por una CDN o un dominio, sin cambiar el inbound."
+        },
+        "shop": {
+          "title": "Tienda",
+          "body": "Vende planes con el bot de Telegram. Introduce tu número de tarjeta y/o dirección USDT (Tether) y añade planes: protocolo (V2Ray, OpenVPN, L2TP o todos), tráfico, días, límite de IP y precio. El cliente elige un plan en el bot con /buy, paga y envía el comprobante; un administrador lo aprueba en el bot y la cuenta se crea y se envía automáticamente. Aquí se listan todos los pedidos."
+        },
+        "outbounds": {
+          "title": "Salidas",
+          "body": "Las salidas son por donde el tráfico deja el servidor: directo, bloqueado o a través de otro proxy, WARP, WireGuard y similares. Prueba una salida antes de usarla en el enrutamiento."
+        },
+        "routing": {
+          "title": "Enrutamiento",
+          "body": "Las reglas de enrutamiento deciden qué salida usa cada conexión según dominio, IP, listas geosite/geoip, puerto, inbound o usuario. Úsalo para bloquear anuncios, enviar algunos sitios por otra salida o mantener directo el tráfico local."
+        },
+        "xray": {
+          "title": "Ajustes de Xray",
+          "body": "Configuración avanzada de Xray: opciones básicas, balanceadores, DNS y la plantilla JSON completa. Cámbialos solo si sabes lo que hacen; una plantilla incorrecta puede detener Xray."
+        },
+        "settings": {
+          "title": "Ajustes del panel",
+          "body": "Puerto, ruta, dominio y certificado SSL del panel, acceso del administrador y doble factor, zona horaria, idioma y otras opciones. Guarda y reinicia el panel tras cambiar el puerto o la ruta."
+        },
+        "subscription": {
+          "title": "Suscripción",
+          "body": "El servidor de suscripción da a cada cliente un enlace que siempre contiene sus configuraciones actuales, además de los formatos JSON y Clash. Define su puerto, ruta, dominio y certificado, la plantilla de nombres y si se añaden banderas de país a los nombres."
+        },
+        "telegram": {
+          "title": "Bot de Telegram",
+          "body": "Conecta un bot con su token y los ID de chat de los administradores para recibir informes, copias de seguridad y alertas y gestionar clientes desde Telegram. Los clientes ven su consumo y enlaces, cambian el idioma del bot y compran planes cuando la tienda está activa. Puedes cambiar el nombre, la descripción y la foto del bot en Ajustes → Telegram."
+        },
+        "backup": {
+          "title": "Copia de seguridad y restauración",
+          "body": "Desde el panel principal puedes descargar la base de datos e importarla en otro servidor; contiene inbounds, clientes, accesos de OpenVPN/L2TP, planes y pedidos de la tienda y todos los ajustes. Las copias también pueden enviarse a Telegram automáticamente. Guárdalas en privado: contienen contraseñas y claves."
+        },
+        "security": {
+          "title": "Consejos de seguridad",
+          "body": "Usa una contraseña fuerte y doble factor, cambia la ruta predeterminada del panel, mantenlo detrás de HTTPS, limita el acceso con Fail2ban y límites de IP, mantén el panel y Xray actualizados y no compartas tokens de API ni copias de seguridad."
+        },
+        "apiDocs": {
+          "title": "Documentación de la API",
+          "body": "Todas las acciones del panel están disponibles por la API REST. Crea un token de API en Ajustes y usa los endpoints y ejemplos documentados para automatizar el panel con tus herramientas."
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "Clientes",
     "offline": "🔴 Sin conexión",
     "online": "🟢 En línea",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ Comando desconocido",
       "pleaseChoose": "👇 Por favor elige:\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ Error en la operación.\r\n\r\n<code>Error: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core no está en ejecución.",
       "startDesc": "Mostrar el menú principal",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ ¡El bot funciona!"
     },
     "messages": {

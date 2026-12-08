@@ -1517,6 +1517,45 @@ export const EXAMPLES: Record<string, unknown> = {
     "key": "",
     "value": ""
   },
+  "ShopConfig": {
+    "cardHolder": "Ali Rezaei",
+    "cardNumber": "6037-9911-2233-4455",
+    "enabled": true,
+    "usdtAddress": "TQ7x9wJ3ExampleAddressTRC20xxxxxx",
+    "usdtNetwork": "TRC20"
+  },
+  "ShopOrder": {
+    "amount": "150000 Toman",
+    "clientEmail": "tg123456789-1",
+    "createdAt": 1710000000000,
+    "decidedAt": 1710000300000,
+    "id": 1,
+    "kind": "all",
+    "method": "card",
+    "planId": 1,
+    "planName": "30 days / 50 GB",
+    "receipt": "AgACAgQAAxkBAAI...",
+    "receiptKind": "photo",
+    "status": "pending",
+    "tgName": "@ali",
+    "tgUserId": 123456789
+  },
+  "ShopPlan": {
+    "createdAt": 1710000000000,
+    "days": 30,
+    "enabled": true,
+    "id": 1,
+    "inboundIds": [
+      1
+    ],
+    "kind": "all",
+    "limitIp": 2,
+    "name": "30 days / 50 GB",
+    "priceToman": 150000,
+    "priceUsdt": 2.5,
+    "sortOrder": 1,
+    "totalGB": 50
+  },
   "Sponsor": {
     "enable": true,
     "from": "2026-10-01T00:00:00Z",

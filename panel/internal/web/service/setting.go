@@ -250,6 +250,7 @@ var defaultValueMap = map[string]string{
 	"l2tpClients":         "[]",
 	// Generated per-client OpenVPN logins; not part of AllSetting, never sent to the settings form.
 	openvpnCredentialsKey: "{}",
+	shopConfigKey:         "{}",
 	"devChannelEnable":    "false",
 
 	// LDAP defaults

@@ -128,6 +128,8 @@
     "routing": "ルーティング",
     "outbounds": "アウトバウンド",
     "apiDocs": "API ドキュメント",
+    "shop": "ショップ",
+    "help": "ヘルプ",
     "hosts": "ホスト",
     "openMenu": "メニューを開く",
     "pinSidebar": "サイドバーを固定",
@@ -2738,6 +2740,133 @@
       "yourBrand": "ここにあなたのブランドを",
       "yourBrandText": "毎日 Infinix を開く何千人ものサーバー管理者に御社をアピールできます。"
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "パネルガイド",
+      "intro": "パネルの各部分の役割と使い方です。セクションを開くか、キーワードで検索してください。",
+      "search": "ガイドを検索",
+      "sections": {
+        "start": {
+          "title": "はじめに",
+          "body": "インストール後、インストーラーが表示したアドレス・ポート・パスでログインします。まず 設定 → セキュリティ で管理者のユーザー名とパスワードを変更し、インバウンドを作成（インバウンド → 追加）、クライアントを追加して、各クライアントのサブスクリプションリンクまたは QR コードを共有します。"
+        },
+        "dashboard": {
+          "title": "ダッシュボード",
+          "body": "サーバーの CPU、メモリ、ディスク、ネットワーク速度、総トラフィック、Xray の状態とバージョン、オンラインのクライアントを表示します。ここから Xray の再起動・停止、バージョン切り替え、geo ファイルの更新、ログの確認ができます。"
+        },
+        "inbounds": {
+          "title": "インバウンド",
+          "body": "インバウンドは、プロトコル（VLESS、VMess、Trojan、Shadowsocks、Hysteria、TUIC、WireGuard、AmneziaWG、MTProto など）とトランスポート（TCP、WebSocket、gRPC、XHTTP など）を TLS または REALITY と組み合わせた待ち受けポートです。追加・編集・有効化・無効化、トラフィックの確認、リンクのエクスポートができます。変更は他のユーザーを切断せずに Xray へ反映されます。"
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "Xray と並んで OpenVPN サーバーを動かします。有効にしてポートとプロトコルを設定し、クライアントにアクセスを与えます。各クライアントには専用のユーザー名・パスワード・.ovpn プロファイルがあり、サブスクリプションページに表示されます。ユーザー表では、ログインの変更、編集・削除、トラフィックが通るアウトバウンドや V2Ray インバウンドの選択ができます。"
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "L2TP クライアントを内蔵した端末（スマートフォン、Windows、macOS）向けに L2TP/IPsec サーバーを動かします。事前共有鍵（PSK）を設定し、クライアントにアクセスを与えます。ユーザー名とパスワードは OpenVPN と同じです。クライアントの容量・有効期限・IP 制限もここに適用されます。"
+        },
+        "clients": {
+          "title": "クライアント",
+          "body": "すべてのユーザーを一覧で管理します。1 つのクライアントが複数のインバウンドに所属し、OpenVPN と L2TP も持てます。容量・有効期限・IP 制限・端末制限は共通です。検索、フィルター、一括操作、トラフィックのリセット、更新、サブスクリプションリンクや QR の表示ができます。クライアントを削除するとすべての接続が切断されます。"
+        },
+        "groups": {
+          "title": "グループ",
+          "body": "クライアントをグループにまとめて一括変更できます：期限延長、容量追加、有効化、無効化、グループ全体の削除。"
+        },
+        "nodes": {
+          "title": "ノード",
+          "body": "このパネルを動かす他のサーバーをノードとして接続します。マスターが各ノードにインバウンドとクライアントを配布し、トラフィックを集計するので、1 つのパネルで多数のサーバーを管理できます。"
+        },
+        "hosts": {
+          "title": "ホスト",
+          "body": "ホストは、インバウンドのサブスクリプションリンクに表示されるアドレス・ポート・SNI などを変更します。インバウンド自体を変えずに、CDN やドメイン経由でユーザーを接続させる場合などに使います。"
+        },
+        "shop": {
+          "title": "ショップ",
+          "body": "Telegram ボットでプランを販売します。カード番号や USDT（テザー）アドレスを入力し、プラン（プロトコル：V2Ray、OpenVPN、L2TP、すべて／容量／日数／IP 制限／価格）を追加します。顧客はボットで /buy からプランを選び、支払って領収書を送ります。管理者がボットで承認すると、アカウントが自動で作成され顧客に送信されます。すべての注文はここに表示されます。"
+        },
+        "outbounds": {
+          "title": "アウトバウンド",
+          "body": "アウトバウンドはトラフィックがサーバーから出ていく経路です：直接、ブロック、または別のプロキシ、WARP、WireGuard など。ルーティングで使う前にテストしてください。"
+        },
+        "routing": {
+          "title": "ルーティング",
+          "body": "ルーティングルールは、ドメイン、IP、geosite/geoip リスト、ポート、インバウンド、ユーザーに応じて各接続のアウトバウンドを決めます。広告のブロック、一部サイトの別経路への振り分け、ローカル通信の直接接続などに使います。"
+        },
+        "xray": {
+          "title": "Xray 設定",
+          "body": "Xray の詳細設定：基本オプション、バランサー、DNS、完全な JSON テンプレート。内容を理解している場合のみ変更してください。誤ったテンプレートは Xray を停止させることがあります。"
+        },
+        "settings": {
+          "title": "パネル設定",
+          "body": "パネルのポート、パス、ドメイン、SSL 証明書、管理者ログインと二要素認証、タイムゾーン、言語などのオプション。ポートやパスを変えたら保存してパネルを再起動してください。"
+        },
+        "subscription": {
+          "title": "サブスクリプション",
+          "body": "サブスクリプションサーバーは、各クライアントに常に最新の設定を含む 1 つのリンクを提供し、JSON と Clash 形式も用意します。ポート、パス、ドメイン、証明書、名前テンプレート、設定名に国旗を付けるかどうかを設定します。"
+        },
+        "telegram": {
+          "title": "Telegram ボット",
+          "body": "トークンと管理者のチャット ID でボットを接続すると、レポート・バックアップ・通知を受け取り、Telegram からクライアントを管理できます。クライアントは使用量とリンクの確認、ボットの言語変更、ショップが有効ならプランの購入ができます。ボットの名前・説明・写真は 設定 → Telegram で変更できます。"
+        },
+        "backup": {
+          "title": "バックアップと復元",
+          "body": "ダッシュボードからデータベースをダウンロードし、別のサーバーにインポートできます。インバウンド、クライアント、OpenVPN/L2TP のログイン、ショップのプランと注文、すべての設定が含まれます。バックアップを Telegram へ自動送信することもできます。パスワードや鍵が含まれるため、非公開で保管してください。"
+        },
+        "security": {
+          "title": "セキュリティのヒント",
+          "body": "強力なパスワードと二要素認証を使い、既定のパネルパスを変更し、パネルを HTTPS の背後に置き、Fail2ban と IP 制限でアクセスを絞り、パネルと Xray を最新に保ち、API トークンやバックアップを共有しないでください。"
+        },
+        "apiDocs": {
+          "title": "API ドキュメント",
+          "body": "パネルのすべての操作は REST API で利用できます。設定で API トークンを作成し、ドキュメントのエンドポイントと例を使って自分のツールからパネルを自動化できます。"
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "クライアント",
     "offline": "🔴 オフライン",
     "online": "🟢 オンライン",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ 不明なコマンド",
       "pleaseChoose": "👇 選択してください：\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ 操作エラー。\r\n\r\n<code>エラー: {{ .Error }}</code>",
       "xrayNotRunning": "❗ Xray Core は動作していません。",
       "startDesc": "メインメニューを表示",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ ボットは正常です！"
     },
     "messages": {

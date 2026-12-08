@@ -128,6 +128,8 @@
     "routing": "路由",
     "outbounds": "出站",
     "apiDocs": "API 文件",
+    "shop": "商店",
+    "help": "說明",
     "hosts": "主機",
     "openMenu": "開啟選單",
     "pinSidebar": "固定側邊欄",
@@ -2738,6 +2740,133 @@
       "yourBrand": "您的品牌展示位",
       "yourBrandText": "讓每天打開 Infinix 的數千名伺服器管理員看到您的公司。"
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "面板指南",
+      "intro": "面板每個部分的功能與用法。展開章節，或搜尋關鍵字。",
+      "search": "搜尋指南",
+      "sections": {
+        "start": {
+          "title": "快速開始",
+          "body": "安裝後，使用安裝程式顯示的位址、連接埠和路徑登入。先在 設定 → 安全性 中修改管理員帳號和密碼，接著建立入站（入站 → 新增），新增用戶端，並把每個用戶端的訂閱連結或 QR 碼傳給對方。"
+        },
+        "dashboard": {
+          "title": "儀表板",
+          "body": "顯示伺服器的 CPU、記憶體、磁碟、網速和總流量，Xray 的狀態與版本，以及線上用戶端。可在此重新啟動或停止 Xray、切換 Xray 版本、更新 geo 檔案並查看日誌。"
+        },
+        "inbounds": {
+          "title": "入站",
+          "body": "入站是一個監聽連接埠，包含協定（VLESS、VMess、Trojan、Shadowsocks、Hysteria、TUIC、WireGuard、AmneziaWG、MTProto 等）和傳輸方式（TCP、WebSocket、gRPC、XHTTP 等），可搭配 TLS 或 REALITY。可新增、編輯、啟用或停用入站，查看流量並匯出連結。變更會直接套用到 Xray，不會中斷其他使用者。"
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "在 Xray 旁執行 OpenVPN 伺服器。啟用後設定連接埠與協定，再為用戶端開通權限。每個用戶端都有自己的帳號、密碼和 .ovpn 設定檔，顯示在訂閱頁面中。在使用者表格中可以修改登入資訊、編輯或刪除使用者，並選擇其流量經過的出站或 V2Ray 入站。"
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "為內建 L2TP 用戶端的裝置（手機、Windows、macOS）執行 L2TP/IPsec 伺服器。設定預先共用金鑰（PSK）後為用戶端開通權限；帳號密碼與 OpenVPN 相同。用戶端的流量額度、到期時間和 IP 限制同樣適用。"
+        },
+        "clients": {
+          "title": "用戶端",
+          "body": "所有使用者集中在一個清單中。一個用戶端可以在多個入站中，也能同時擁有 OpenVPN 與 L2TP，共用一個流量額度、到期時間、IP 限制和裝置限制。可使用搜尋、篩選、批次操作、重設流量、續期，並開啟訂閱連結或 QR 碼。刪除用戶端會中斷其所有連線。"
+        },
+        "groups": {
+          "title": "群組",
+          "body": "把用戶端放進群組，一次修改多個：延長到期時間、增加流量、啟用、停用或刪除整個群組。"
+        },
+        "nodes": {
+          "title": "節點",
+          "body": "把執行本面板的其他伺服器作為節點連接。主伺服器會將入站和用戶端下發到每個節點並彙總流量，一個面板即可管理多台伺服器。"
+        },
+        "hosts": {
+          "title": "主機",
+          "body": "主機用於修改訂閱連結中某個入站顯示的位址、連接埠、SNI 等資訊，例如讓使用者經由 CDN 或網域連線，而不必修改入站本身。"
+        },
+        "shop": {
+          "title": "商店",
+          "body": "透過 Telegram 機器人販售方案。填寫銀行卡號和/或 USDT（泰達幣）地址，然後新增方案：協定（V2Ray、OpenVPN、L2TP 或全部）、流量、天數、IP 限制和價格。顧客在機器人中以 /buy 選擇方案、付款並傳送憑證；管理員在機器人中核准後，帳號會自動建立並傳送給顧客。所有訂單都列在這裡。"
+        },
+        "outbounds": {
+          "title": "出站",
+          "body": "出站是流量離開伺服器的方式：直連、封鎖，或經由其他代理、WARP、WireGuard 等。在路由中使用前請先測試。"
+        },
+        "routing": {
+          "title": "路由",
+          "body": "路由規則依網域、IP、geosite/geoip 清單、連接埠、入站或使用者，決定每個連線使用哪個出站。可用於封鎖廣告、讓部分網站走其他出口，或讓本地流量直連。"
+        },
+        "xray": {
+          "title": "Xray 設定",
+          "body": "Xray 進階設定：基本選項、負載平衡、DNS 和完整 JSON 範本。只有在清楚其作用時才修改；錯誤的範本可能讓 Xray 停止。"
+        },
+        "settings": {
+          "title": "面板設定",
+          "body": "面板連接埠、路徑、網域和 SSL 憑證，管理員登入與兩步驟驗證，時區、語言及其他選項。修改連接埠或路徑後請儲存並重新啟動面板。"
+        },
+        "subscription": {
+          "title": "訂閱",
+          "body": "訂閱伺服器為每個用戶端提供一個永遠包含最新設定的連結，並提供 JSON 和 Clash 格式。可設定其連接埠、路徑、網域和憑證、名稱範本，以及是否在設定名稱前加上國旗。"
+        },
+        "telegram": {
+          "title": "Telegram 機器人",
+          "body": "使用機器人權杖和管理員聊天 ID 連接機器人，即可接收報告、備份和提醒，並在 Telegram 中管理用戶端。用戶端可以查看用量和連結、切換機器人語言，並在商店開啟時購買方案。機器人的名稱、簡介和頭像可在 設定 → Telegram 中修改。"
+        },
+        "backup": {
+          "title": "備份與還原",
+          "body": "可在儀表板下載資料庫並匯入到其他伺服器；其中包含入站、用戶端、OpenVPN/L2TP 登入資訊、商店方案和訂單以及全部設定。備份也可以自動傳送到 Telegram。備份含有密碼和金鑰，請妥善保管。"
+        },
+        "security": {
+          "title": "安全建議",
+          "body": "使用強密碼和兩步驟驗證，修改預設面板路徑，讓面板使用 HTTPS，以 Fail2ban 和 IP 限制控管存取，及時更新面板和 Xray，不要分享 API 權杖或備份。"
+        },
+        "apiDocs": {
+          "title": "API 文件",
+          "body": "面板的所有操作都能透過 REST API 完成。在設定中建立 API 權杖，然後依照文件中的端點和範例，用自己的工具自動化管理面板。"
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "客戶端",
     "offline": "🔴 離線",
     "online": "🟢 上線",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ 未知命令",
       "pleaseChoose": "👇 請選擇：\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ 操作錯誤。\r\n\r\n<code>錯誤: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core 未運行。",
       "startDesc": "顯示主選單",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ 機器人運作正常！"
     },
     "messages": {

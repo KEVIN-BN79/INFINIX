@@ -129,6 +129,8 @@
     "routing": "Smerovanie",
     "outbounds": "Výstupy",
     "apiDocs": "Dokumentácia API",
+    "shop": "Obchod",
+    "help": "Pomoc",
     "openMenu": "Otvoriť menu",
     "pinSidebar": "Pripnúť bočné menu",
     "unpinSidebar": "Odopnúť bočné menu",
@@ -2738,6 +2740,133 @@
       "yourBrand": "Miesto pre vašu značku",
       "yourBrandText": "Predstavte svoju spoločnosť tisícom správcov serverov, ktorí denne otvárajú Infinix."
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "Príručka panela",
+      "intro": "Čo robí každá časť panela a ako ju používať. Otvorte sekciu alebo vyhľadajte slovo.",
+      "search": "Hľadať v príručke",
+      "sections": {
+        "start": {
+          "title": "Začíname",
+          "body": "Po inštalácii sa prihláste adresou, portom a cestou, ktoré zobrazil inštalátor. Najprv zmeňte meno a heslo správcu v Nastavenia → Zabezpečenie, potom vytvorte inbound (Inbounds → Pridať), pridajte klientov a pošlite každému odkaz na odber alebo QR kód."
+        },
+        "dashboard": {
+          "title": "Prehľad",
+          "body": "Zobrazuje CPU, pamäť, disk, rýchlosť siete a celkovú prevádzku servera, stav a verziu Xray a online klientov. Odtiaľto môžete Xray reštartovať alebo zastaviť, zmeniť jeho verziu, aktualizovať geo súbory a zobraziť logy."
+        },
+        "inbounds": {
+          "title": "Inbounds",
+          "body": "Inbound je počúvajúci port s protokolom (VLESS, VMess, Trojan, Shadowsocks, Hysteria, TUIC, WireGuard, AmneziaWG, MTProto a ďalšie) a transportom (TCP, WebSocket, gRPC, XHTTP…) s TLS alebo REALITY. Pridávajte, upravujte, zapínajte a vypínajte inboundy, sledujte prevádzku a exportujte odkazy. Zmeny sa do Xray použijú bez odpojenia ostatných používateľov."
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "Spúšťa server OpenVPN vedľa Xray. Zapnite ho, nastavte port a protokol a udeľte prístup klientom. Každý klient má vlastné meno, heslo a profil .ovpn zobrazené na stránke odberu. V tabuľke používateľov môžete zmeniť prihlásenie, upraviť alebo odstrániť používateľa a vybrať outbound alebo V2Ray inbound, cez ktorý ide jeho prevádzka."
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "Spúšťa server L2TP/IPsec pre zariadenia so vstavaným klientom L2TP (telefóny, Windows, macOS). Nastavte predzdieľaný kľúč (PSK) a udeľte prístup klientom; používajú rovnaké meno a heslo ako pri OpenVPN. Kvóta, platnosť a limit IP klienta platia aj tu."
+        },
+        "clients": {
+          "title": "Klienti",
+          "body": "Všetci používatelia v jednom zozname. Klient môže byť na viacerých inboundoch a mať aj OpenVPN a L2TP, s jednou kvótou, platnosťou, limitom IP a zariadení. Používajte vyhľadávanie, filtre, hromadné akcie, nulovanie prevádzky, predĺženie a odkaz na odber alebo QR. Odstránením klienta sa prerušia všetky jeho pripojenia."
+        },
+        "groups": {
+          "title": "Skupiny",
+          "body": "Zaraďte klientov do skupín a meňte mnohých naraz: predĺžiť platnosť, pridať prevádzku, zapnúť, vypnúť alebo odstrániť celú skupinu."
+        },
+        "nodes": {
+          "title": "Uzly",
+          "body": "Pripojte ďalšie servery s týmto panelom ako uzly. Hlavný server posiela inboundy a klientov na každý uzol a zbiera ich prevádzku, takže jeden panel spravuje mnoho serverov."
+        },
+        "hosts": {
+          "title": "Hosty",
+          "body": "Hosty menia adresu, port, SNI a ďalšie údaje, ktoré odkazy na odber zobrazujú pre inbound, napríklad na presmerovanie používateľov cez CDN alebo doménu bez zmeny samotného inboundu."
+        },
+        "shop": {
+          "title": "Obchod",
+          "body": "Predávajte plány cez Telegram bota. Zadajte číslo karty a/alebo adresu USDT (Tether) a pridajte plány: protokol (V2Ray, OpenVPN, L2TP alebo všetky), prevádzku, dni, limit IP a cenu. Zákazník vyberie plán v bote príkazom /buy, zaplatí a pošle doklad; správca ho v bote schváli a účet sa automaticky vytvorí a odošle. Všetky objednávky sú tu."
+        },
+        "outbounds": {
+          "title": "Outbounds",
+          "body": "Outboundy sú cesty, ktorými prevádzka opúšťa server: priamo, blokovane alebo cez iný proxy, WARP, WireGuard a podobne. Pred použitím v smerovaní outbound otestujte."
+        },
+        "routing": {
+          "title": "Smerovanie",
+          "body": "Pravidlá smerovania určujú, ktorý outbound použije každé pripojenie podľa domény, IP, zoznamov geosite/geoip, portu, inboundu alebo používateľa. Použite ich na blokovanie reklám, posielanie niektorých stránok iným výstupom alebo priamu lokálnu prevádzku."
+        },
+        "xray": {
+          "title": "Nastavenia Xray",
+          "body": "Pokročilá konfigurácia Xray: základné voľby, balansovače, DNS a celá šablóna JSON. Meňte ich, len ak viete, čo robia; chybná šablóna môže Xray zastaviť."
+        },
+        "settings": {
+          "title": "Nastavenia panela",
+          "body": "Port, cesta, doména a SSL certifikát panela, prihlásenie správcu a dvojfaktorové overenie, časové pásmo, jazyk a ďalšie voľby. Po zmene portu alebo cesty uložte a reštartujte panel."
+        },
+        "subscription": {
+          "title": "Odber",
+          "body": "Server odberov dáva každému klientovi jeden odkaz, ktorý vždy obsahuje jeho aktuálne konfigurácie, plus formáty JSON a Clash. Nastavte port, cestu, doménu a certifikát, šablónu názvov a pridávanie vlajok krajín do názvov."
+        },
+        "telegram": {
+          "title": "Telegram bot",
+          "body": "Pripojte bota tokenom a ID chatov správcov, aby ste dostávali správy, zálohy a upozornenia a spravovali klientov z Telegramu. Klienti vidia spotrebu a odkazy, menia jazyk bota a kupujú plány, keď je obchod zapnutý. Meno, popis a fotku bota zmeníte v Nastavenia → Telegram."
+        },
+        "backup": {
+          "title": "Záloha a obnova",
+          "body": "V prehľade môžete stiahnuť databázu a importovať ju na inom serveri; obsahuje inboundy, klientov, prihlásenia OpenVPN/L2TP, plány a objednávky obchodu a všetky nastavenia. Zálohy sa dajú automaticky posielať do Telegramu. Uchovávajte ich v súkromí: obsahujú heslá a kľúče."
+        },
+        "security": {
+          "title": "Bezpečnostné tipy",
+          "body": "Používajte silné heslo a dvojfaktorové overenie, zmeňte predvolenú cestu panela, držte panel za HTTPS, obmedzte prístup cez Fail2ban a limity IP, aktualizujte panel aj Xray a nikdy nezdieľajte API tokeny ani zálohy."
+        },
+        "apiDocs": {
+          "title": "Dokumentácia API",
+          "body": "Každá akcia panela je dostupná cez REST API. Vytvorte API token v Nastaveniach a používajte zdokumentované endpointy a príklady na automatizáciu panela vlastnými nástrojmi."
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "Klienti",
     "offline": "🔴 Offline",
     "online": "🟢 Online",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ Neznámy príkaz.",
       "pleaseChoose": "👇 Vyberte možnosť:\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ Pri vykonávaní nastala chyba.\r\n\r\n<code>Chyba: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Jadro Xray nebeží.",
       "startDesc": "Zobraziť hlavné menu",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ Bot je v poriadku!"
     },
     "messages": {

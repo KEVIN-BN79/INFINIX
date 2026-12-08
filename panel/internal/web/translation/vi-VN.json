@@ -128,6 +128,8 @@
     "routing": "Định tuyến",
     "outbounds": "Outbound",
     "apiDocs": "Tài liệu API",
+    "shop": "Cửa hàng",
+    "help": "Trợ giúp",
     "hosts": "Hosts",
     "openMenu": "Mở menu",
     "pinSidebar": "Ghim thanh bên",
@@ -2738,6 +2740,133 @@
       "yourBrand": "Thương hiệu của bạn ở đây",
       "yourBrandText": "Đưa công ty bạn đến hàng nghìn quản trị viên máy chủ mở Infinix mỗi ngày."
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "Hướng dẫn bảng điều khiển",
+      "intro": "Chức năng của từng phần trong bảng điều khiển và cách dùng. Mở một mục hoặc tìm theo từ khóa.",
+      "search": "Tìm trong hướng dẫn",
+      "sections": {
+        "start": {
+          "title": "Bắt đầu",
+          "body": "Sau khi cài đặt, đăng nhập bằng địa chỉ, cổng và đường dẫn mà trình cài đặt đã hiển thị. Trước tiên đổi tên đăng nhập và mật khẩu quản trị trong Cài đặt → Bảo mật, sau đó tạo inbound (Inbounds → Thêm), thêm client và gửi liên kết đăng ký hoặc mã QR cho từng client."
+        },
+        "dashboard": {
+          "title": "Tổng quan",
+          "body": "Hiển thị CPU, bộ nhớ, ổ đĩa, tốc độ mạng và tổng lưu lượng của máy chủ, trạng thái và phiên bản Xray cùng các client đang trực tuyến. Từ đây bạn có thể khởi động lại hoặc dừng Xray, đổi phiên bản, cập nhật tệp geo và xem nhật ký."
+        },
+        "inbounds": {
+          "title": "Inbound",
+          "body": "Inbound là một cổng lắng nghe với một giao thức (VLESS, VMess, Trojan, Shadowsocks, Hysteria, TUIC, WireGuard, AmneziaWG, MTProto…) và một phương thức truyền tải (TCP, WebSocket, gRPC, XHTTP…) cùng TLS hoặc REALITY. Thêm, sửa, bật hoặc tắt inbound, xem lưu lượng và xuất liên kết. Thay đổi được áp dụng vào Xray mà không ngắt người dùng khác."
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "Chạy máy chủ OpenVPN song song với Xray. Bật lên, đặt cổng và giao thức rồi cấp quyền cho client. Mỗi client có tên đăng nhập, mật khẩu và hồ sơ .ovpn riêng hiển thị trên trang đăng ký. Trong bảng Người dùng bạn có thể đổi thông tin đăng nhập, sửa hoặc xóa người dùng và chọn outbound hay inbound V2Ray mà lưu lượng của họ đi qua."
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "Chạy máy chủ L2TP/IPsec cho thiết bị có sẵn client L2TP (điện thoại, Windows, macOS). Đặt khóa chia sẻ trước (PSK) rồi cấp quyền cho client; họ dùng cùng tên đăng nhập và mật khẩu như OpenVPN. Hạn mức, ngày hết hạn và giới hạn IP của client cũng áp dụng ở đây."
+        },
+        "clients": {
+          "title": "Client",
+          "body": "Tất cả người dùng trong một danh sách. Một client có thể ở nhiều inbound và có cả OpenVPN, L2TP với một hạn mức, ngày hết hạn, giới hạn IP và thiết bị chung. Dùng tìm kiếm, bộ lọc, thao tác hàng loạt, đặt lại lưu lượng, gia hạn và mở liên kết đăng ký hoặc QR. Xóa client sẽ ngắt mọi kết nối của họ."
+        },
+        "groups": {
+          "title": "Nhóm",
+          "body": "Đưa client vào nhóm để thay đổi nhiều client cùng lúc: gia hạn, thêm lưu lượng, bật, tắt hoặc xóa cả nhóm."
+        },
+        "nodes": {
+          "title": "Node",
+          "body": "Kết nối các máy chủ khác chạy bảng điều khiển này làm node. Máy chủ chính gửi inbound và client tới từng node và thu thập lưu lượng, nhờ vậy một bảng điều khiển quản lý được nhiều máy chủ."
+        },
+        "hosts": {
+          "title": "Host",
+          "body": "Host thay đổi địa chỉ, cổng, SNI hoặc thông tin khác mà liên kết đăng ký hiển thị cho một inbound, ví dụ để người dùng đi qua CDN hoặc tên miền mà không cần sửa inbound."
+        },
+        "shop": {
+          "title": "Cửa hàng",
+          "body": "Bán gói qua bot Telegram. Nhập số thẻ và/hoặc địa chỉ USDT (Tether), sau đó thêm gói: giao thức (V2Ray, OpenVPN, L2TP hoặc tất cả), lưu lượng, số ngày, giới hạn IP và giá. Khách hàng chọn gói trong bot bằng /buy, thanh toán và gửi biên lai; quản trị viên duyệt trong bot và tài khoản được tạo rồi gửi tự động. Mọi đơn hàng được liệt kê tại đây."
+        },
+        "outbounds": {
+          "title": "Outbound",
+          "body": "Outbound là nơi lưu lượng rời máy chủ: trực tiếp, bị chặn hoặc qua proxy khác, WARP, WireGuard và tương tự. Hãy kiểm tra outbound trước khi dùng trong định tuyến."
+        },
+        "routing": {
+          "title": "Định tuyến",
+          "body": "Quy tắc định tuyến quyết định mỗi kết nối dùng outbound nào theo tên miền, IP, danh sách geosite/geoip, cổng, inbound hoặc người dùng. Dùng để chặn quảng cáo, gửi một số trang qua lối ra khác hoặc giữ lưu lượng nội địa đi trực tiếp."
+        },
+        "xray": {
+          "title": "Cài đặt Xray",
+          "body": "Cấu hình Xray nâng cao: tùy chọn cơ bản, bộ cân bằng tải, DNS và mẫu JSON đầy đủ. Chỉ thay đổi khi bạn hiểu rõ; mẫu sai có thể làm Xray dừng."
+        },
+        "settings": {
+          "title": "Cài đặt bảng điều khiển",
+          "body": "Cổng, đường dẫn, tên miền và chứng chỉ SSL của bảng điều khiển, đăng nhập quản trị và xác thực hai lớp, múi giờ, ngôn ngữ và các tùy chọn khác. Lưu và khởi động lại sau khi đổi cổng hoặc đường dẫn."
+        },
+        "subscription": {
+          "title": "Đăng ký",
+          "body": "Máy chủ đăng ký cho mỗi client một liên kết luôn chứa cấu hình hiện tại, kèm định dạng JSON và Clash. Đặt cổng, đường dẫn, tên miền, chứng chỉ, mẫu tên và việc thêm cờ quốc gia vào tên cấu hình."
+        },
+        "telegram": {
+          "title": "Bot Telegram",
+          "body": "Kết nối bot bằng token và ID trò chuyện của quản trị viên để nhận báo cáo, bản sao lưu, cảnh báo và quản lý client từ Telegram. Client xem mức sử dụng và liên kết, đổi ngôn ngữ bot và mua gói khi cửa hàng bật. Tên, mô tả và ảnh của bot có thể đổi trong Cài đặt → Telegram."
+        },
+        "backup": {
+          "title": "Sao lưu và khôi phục",
+          "body": "Từ trang tổng quan bạn có thể tải cơ sở dữ liệu và nhập vào máy chủ khác; trong đó có inbound, client, đăng nhập OpenVPN/L2TP, gói và đơn hàng của cửa hàng và mọi cài đặt. Bản sao lưu cũng có thể tự động gửi tới Telegram. Hãy giữ kín vì chúng chứa mật khẩu và khóa."
+        },
+        "security": {
+          "title": "Mẹo bảo mật",
+          "body": "Dùng mật khẩu mạnh và xác thực hai lớp, đổi đường dẫn mặc định, đặt bảng điều khiển sau HTTPS, giới hạn truy cập bằng Fail2ban và giới hạn IP, cập nhật bảng điều khiển và Xray, và không chia sẻ token API hay bản sao lưu."
+        },
+        "apiDocs": {
+          "title": "Tài liệu API",
+          "body": "Mọi thao tác của bảng điều khiển đều có qua REST API. Tạo token API trong Cài đặt rồi dùng các endpoint và ví dụ đã mô tả để tự động hóa bằng công cụ của bạn."
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "Client",
     "offline": "🔴 Ngoại tuyến",
     "online": "🟢 Trực tuyến",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ Lệnh không rõ",
       "pleaseChoose": "👇 Vui lòng chọn:\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ Lỗi trong quá trình hoạt động.\r\n\r\n<code>Lỗi: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core không chạy.",
       "startDesc": "Hiển thị menu chính",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ Bot hoạt động bình thường!"
     },
     "messages": {

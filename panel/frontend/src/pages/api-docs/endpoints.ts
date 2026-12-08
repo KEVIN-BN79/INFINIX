@@ -3235,6 +3235,56 @@ export const sections: readonly Section[] = [
   },
 
   {
+    id: 'shop',
+    title: 'Telegram Shop',
+    description:
+      'Plans the Telegram bot sells and where customers pay. A customer picks a plan and a payment method (card-to-card or USDT), sends a receipt, and an admin approves it in the bot; approval creates the client the plan describes (V2Ray inbounds, OpenVPN, L2TP or all).',
+    endpoints: [
+      {
+        method: 'GET',
+        path: '/panel/api/shop/plans',
+        summary: 'List every shop plan in sort order, enabled or not.',
+        responseSchema: 'ShopPlan',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/plans/save',
+        summary:
+          'Create a plan (id 0) or replace one by id. Body is JSON. kind is v2ray, openvpn, l2tp or all; v2ray and all need inboundIds.',
+        body: '{\n  "id": 0,\n  "name": "30 days / 50 GB",\n  "kind": "all",\n  "totalGB": 50,\n  "days": 30,\n  "limitIp": 2,\n  "priceToman": 150000,\n  "priceUsdt": 2.5,\n  "inboundIds": [1],\n  "sortOrder": 1,\n  "enabled": true\n}',
+        responseSchema: 'ShopPlan',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/plans/:id/del',
+        summary: 'Delete a plan by id. Orders already placed keep their copy of its name.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Plan id.' }],
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/orders',
+        summary: 'The newest 500 orders, pending, approved or rejected.',
+        responseSchema: 'ShopOrder',
+        responseSchemaArray: true,
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/config',
+        summary: 'The shop switch and the card number / USDT address customers pay to.',
+        responseSchema: 'ShopConfig',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/shop/config',
+        summary:
+          'Replace the shop switch and payment details. Body is JSON. A blank card number or USDT address hides that payment method in the bot.',
+        body: '{\n  "enabled": true,\n  "cardNumber": "6037-9911-2233-4455",\n  "cardHolder": "Ali Rezaei",\n  "usdtAddress": "TQ7x9wJ3ExampleAddressTRC20xxxxxx",\n  "usdtNetwork": "TRC20"\n}',
+      },
+    ],
+  },
+
+  {
     id: 'subscription',
     title: 'Subscription Server',
     description:

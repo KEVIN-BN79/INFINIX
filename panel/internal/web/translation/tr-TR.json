@@ -128,6 +128,8 @@
     "routing": "Yönlendirme",
     "outbounds": "Giden Bağlantılar",
     "apiDocs": "API Belgeleri",
+    "shop": "Mağaza",
+    "help": "Yardım",
     "hosts": "Host'lar",
     "openMenu": "Menüyü aç",
     "pinSidebar": "Kenar çubuğunu sabitle",
@@ -2738,6 +2740,133 @@
       "yourBrand": "Markanız burada",
       "yourBrandText": "Şirketinizi her gün Infinix açan binlerce sunucu yöneticisinin önüne çıkarın."
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "Panel rehberi",
+      "intro": "Panelin her bölümünün ne yaptığı ve nasıl kullanılacağı. Bir bölüm açın veya bir kelime arayın.",
+      "search": "Rehberde ara",
+      "sections": {
+        "start": {
+          "title": "Başlarken",
+          "body": "Kurulumdan sonra kurulum aracının gösterdiği adres, port ve yolla giriş yapın. Önce Ayarlar → Güvenlik bölümünden yönetici kullanıcı adını ve şifresini değiştirin, ardından bir inbound oluşturun (Inbounds → Ekle), istemci ekleyin ve her istemcinin abonelik bağlantısını veya QR kodunu paylaşın."
+        },
+        "dashboard": {
+          "title": "Gösterge paneli",
+          "body": "Sunucunun CPU, bellek, disk, ağ hızı ve toplam trafiğini, Xray durumunu ve sürümünü ve çevrimiçi istemcileri gösterir. Buradan Xray'i yeniden başlatabilir veya durdurabilir, sürümünü değiştirebilir, geo dosyalarını güncelleyebilir ve günlükleri görebilirsiniz."
+        },
+        "inbounds": {
+          "title": "Inbound'lar",
+          "body": "Inbound, bir protokol (VLESS, VMess, Trojan, Shadowsocks, Hysteria, TUIC, WireGuard, AmneziaWG, MTProto ve diğerleri) ve TLS veya REALITY ile bir aktarım (TCP, WebSocket, gRPC, XHTTP…) kullanan dinleyen bir porttur. Inbound ekleyin, düzenleyin, açıp kapatın, trafiğini görün ve bağlantılarını dışa aktarın. Değişiklikler diğer kullanıcılar kesilmeden Xray'e uygulanır."
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "Xray'in yanında bir OpenVPN sunucusu çalıştırır. Açın, port ve protokolü ayarlayın ve istemcilere erişim verin. Her istemcinin abonelik sayfasında gösterilen kendi kullanıcı adı, şifresi ve .ovpn profili vardır. Kullanıcılar tablosunda girişi değiştirebilir, kullanıcıyı düzenleyip silebilir ve trafiğinin geçeceği outbound'u veya V2Ray inbound'unu seçebilirsiniz."
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "Yerleşik L2TP istemcisi olan cihazlar (telefon, Windows, macOS) için L2TP/IPsec sunucusu çalıştırır. Ön paylaşımlı anahtarı (PSK) ayarlayın ve istemcilere erişim verin; OpenVPN ile aynı kullanıcı adı ve şifreyi kullanırlar. İstemcinin kotası, süresi ve IP sınırı burada da geçerlidir."
+        },
+        "clients": {
+          "title": "İstemciler",
+          "body": "Tüm kullanıcılar tek listede. Bir istemci birden fazla inbound'da olabilir, OpenVPN ve L2TP'ye de sahip olabilir; tek kota, bitiş tarihi, IP ve cihaz sınırıyla. Arama, filtre, toplu işlem, trafik sıfırlama, yenileme ve abonelik bağlantısı ya da QR kullanın. İstemciyi silmek tüm bağlantılarını keser."
+        },
+        "groups": {
+          "title": "Gruplar",
+          "body": "Birçok istemciyi aynı anda değiştirmek için gruplara koyun: süre uzatma, trafik ekleme, etkinleştirme, devre dışı bırakma veya tüm grubu silme."
+        },
+        "nodes": {
+          "title": "Düğümler",
+          "body": "Bu paneli çalıştıran diğer sunucuları düğüm olarak bağlayın. Ana sunucu inbound ve istemcileri her düğüme gönderir ve trafiklerini toplar; böylece tek panel birçok sunucuyu yönetir."
+        },
+        "hosts": {
+          "title": "Host'lar",
+          "body": "Host'lar, bir inbound için abonelik bağlantılarında görünen adres, port, SNI ve diğer ayrıntıları değiştirir; örneğin inbound'un kendisini değiştirmeden kullanıcıları bir CDN veya alan adı üzerinden geçirmek için."
+        },
+        "shop": {
+          "title": "Mağaza",
+          "body": "Telegram botu üzerinden plan satın. Kart numaranızı ve/veya USDT (Tether) adresinizi girin, ardından plan ekleyin: protokol (V2Ray, OpenVPN, L2TP veya hepsi), trafik, gün, IP sınırı ve fiyat. Müşteri botta /buy ile plan seçer, öder ve dekontu gönderir; yönetici botta onaylar ve hesap otomatik oluşturulup müşteriye gönderilir. Tüm siparişler burada listelenir."
+        },
+        "outbounds": {
+          "title": "Outbound'lar",
+          "body": "Outbound'lar trafiğin sunucudan çıktığı yerlerdir: doğrudan, engelli veya başka bir proxy, WARP, WireGuard ve benzerleri üzerinden. Yönlendirmede kullanmadan önce test edin."
+        },
+        "routing": {
+          "title": "Yönlendirme",
+          "body": "Yönlendirme kuralları her bağlantının hangi outbound'u kullanacağını alan adı, IP, geosite/geoip listeleri, port, inbound veya kullanıcıya göre belirler. Reklamları engellemek, bazı siteleri başka çıkıştan göndermek veya yerel trafiği doğrudan tutmak için kullanın."
+        },
+        "xray": {
+          "title": "Xray ayarları",
+          "body": "Gelişmiş Xray yapılandırması: temel seçenekler, dengeleyiciler, DNS ve tam JSON şablonu. Ne yaptıklarını biliyorsanız değiştirin; hatalı şablon Xray'i durdurabilir."
+        },
+        "settings": {
+          "title": "Panel ayarları",
+          "body": "Panel portu, yolu, alan adı ve SSL sertifikası, yönetici girişi ve iki adımlı doğrulama, saat dilimi, dil ve diğer seçenekler. Port veya yolu değiştirdikten sonra kaydedip paneli yeniden başlatın."
+        },
+        "subscription": {
+          "title": "Abonelik",
+          "body": "Abonelik sunucusu her istemciye her zaman güncel yapılandırmalarını içeren tek bir bağlantı ve JSON ile Clash biçimlerini verir. Port, yol, alan adı ve sertifikayı, ad şablonunu ve yapılandırma adlarına ülke bayrağı eklenip eklenmeyeceğini ayarlayın."
+        },
+        "telegram": {
+          "title": "Telegram botu",
+          "body": "Rapor, yedek ve uyarı almak ve istemcileri Telegram'dan yönetmek için token ve yönetici sohbet kimlikleriyle bir bot bağlayın. İstemciler kullanımlarını ve bağlantılarını görür, bot dilini değiştirir ve mağaza açıkken plan satın alır. Botun adını, açıklamasını ve fotoğrafını Ayarlar → Telegram'dan değiştirebilirsiniz."
+        },
+        "backup": {
+          "title": "Yedekleme ve geri yükleme",
+          "body": "Gösterge panelinden veritabanını indirip başka bir sunucuya aktarabilirsiniz; inbound'lar, istemciler, OpenVPN/L2TP girişleri, mağaza planları ve siparişleri ile tüm ayarları içerir. Yedekler Telegram'a otomatik de gönderilebilir. Şifre ve anahtar içerdikleri için gizli tutun."
+        },
+        "security": {
+          "title": "Güvenlik ipuçları",
+          "body": "Güçlü şifre ve iki adımlı doğrulama kullanın, varsayılan panel yolunu değiştirin, paneli HTTPS arkasında tutun, erişimi Fail2ban ve IP sınırlarıyla kısıtlayın, paneli ve Xray'i güncel tutun ve API token'larını veya yedekleri paylaşmayın."
+        },
+        "apiDocs": {
+          "title": "API belgeleri",
+          "body": "Panelin her işlemi REST API ile yapılabilir. Ayarlar'dan bir API token'ı oluşturun ve belgelenmiş uç noktalar ve örneklerle paneli kendi araçlarınızdan otomatikleştirin."
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "Kullanıcılar",
     "offline": "🔴 Çevrimdışı",
     "online": "🟢 Çevrimiçi",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ Bilinmeyen komut.",
       "pleaseChoose": "👇 Lütfen seçin:\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ İşlem hatası.\r\n\r\n<code>Hata: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core çalışmıyor.",
       "startDesc": "Ana menüyü göster",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ Bot çalışıyor!"
     },
     "messages": {

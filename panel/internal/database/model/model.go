@@ -1822,3 +1822,39 @@ func MergeClientRecord(existing *ClientRecord, incoming *ClientRecord) []ClientM
 	}
 	return conflicts
 }
+
+// ShopPlan is a package the Telegram bot sells; Kind picks which protocols the
+// bought client gets, and InboundIds the V2Ray inbounds for v2ray and all.
+type ShopPlan struct {
+	Id         int     `json:"id" gorm:"primaryKey;autoIncrement" example:"1"`
+	Name       string  `json:"name" validate:"required,max=64" example:"30 days / 50 GB"`
+	Kind       string  `json:"kind" validate:"oneof=v2ray openvpn l2tp all" example:"all"`
+	TotalGB    int     `json:"totalGB" validate:"gte=0" example:"50"`
+	Days       int     `json:"days" validate:"gte=0" example:"30"`
+	LimitIP    int     `json:"limitIp" validate:"gte=0" example:"2"`
+	PriceToman int64   `json:"priceToman" validate:"gte=0" example:"150000"`
+	PriceUSDT  float64 `json:"priceUsdt" validate:"gte=0" example:"2.5"`
+	InboundIds []int   `json:"inboundIds" gorm:"serializer:json;column:inbound_ids" example:"[1]"`
+	SortOrder  int     `json:"sortOrder" example:"1"`
+	Enabled    bool    `json:"enabled" example:"true"`
+	CreatedAt  int64   `json:"createdAt" gorm:"autoCreateTime:milli" example:"1710000000000"`
+}
+
+// ShopOrder is one purchase awaiting, or past, an admin's decision; plan
+// fields are copied so editing the plan later does not rewrite history.
+type ShopOrder struct {
+	Id          int    `json:"id" gorm:"primaryKey;autoIncrement" example:"1"`
+	TgUserID    int64  `json:"tgUserId" gorm:"index" example:"123456789"`
+	TgName      string `json:"tgName" example:"@ali"`
+	PlanID      int    `json:"planId" example:"1"`
+	PlanName    string `json:"planName" example:"30 days / 50 GB"`
+	Kind        string `json:"kind" example:"all"`
+	Method      string `json:"method" example:"card"`
+	Amount      string `json:"amount" example:"150000 Toman"`
+	Receipt     string `json:"receipt" example:"AgACAgQAAxkBAAI..."`
+	ReceiptKind string `json:"receiptKind" example:"photo"`
+	Status      string `json:"status" gorm:"index" example:"pending"`
+	ClientEmail string `json:"clientEmail" example:"tg123456789-1"`
+	CreatedAt   int64  `json:"createdAt" gorm:"autoCreateTime:milli" example:"1710000000000"`
+	DecidedAt   int64  `json:"decidedAt" example:"1710000300000"`
+}

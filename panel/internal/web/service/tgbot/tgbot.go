@@ -413,6 +413,7 @@ func (t *Tgbot) trySetBotCommands(bot *telego.Bot) {
 	err := bot.SetMyCommands(context.Background(), &telego.SetMyCommandsParams{
 		Commands: []telego.BotCommand{
 			{Command: "start", Description: t.I18nBot("tgbot.commands.startDesc")},
+			{Command: "buy", Description: t.I18nBot("tgbot.commands.buyDesc")},
 		},
 	})
 	if err != nil {

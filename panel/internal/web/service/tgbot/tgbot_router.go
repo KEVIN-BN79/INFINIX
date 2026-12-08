@@ -143,6 +143,11 @@ func (t *Tgbot) OnReceive() {
 			// Use goroutine with worker pool for concurrent callback processing
 			go runBotHandler(func() {
 				userStateMgr.clear(callbackActor(&query))
+				// Strangers buy here, so the shop sits before the member gate.
+				if isShopCallback(query.Data) {
+					t.handleShopCallback(&query)
+					return
+				}
 				if isAdmin, ok := t.gateCallback(&query); ok {
 					t.answerCallback(&query, isAdmin)
 				}
@@ -157,6 +162,10 @@ func (t *Tgbot) OnReceive() {
 			if userState, exists := userStateMgr.get(actor); exists {
 				if userState == broadcastAwaitingText {
 					t.handleBroadcastInput(&message, actor)
+					return nil
+				}
+				if strings.HasPrefix(userState, shopReceiptState) {
+					go runBotHandler(func() { t.handleShopReceipt(&message, userState) })
 					return nil
 				}
 				// Only a wizard step touches the draft, so only it takes the lock.
@@ -273,6 +282,9 @@ func (t *Tgbot) answerCommand(message *telego.Message, chatId int64, isAdmin boo
 		// A stranger learns only its ChatID, which is what an admin needs to bind it.
 		if !isAdmin && (sentForChat(message) || t.levelOf(message.From.ID) == levelStranger) {
 			t.sendNotice(chatId, t.I18nBot("tgbot.answers.askToAddUserId", "TgUserID=="+strconv.FormatInt(message.From.ID, 10)))
+			if !sentForChat(message) && shopOpen() {
+				t.screenShop(chatId)
+			}
 			return
 		}
 		t.clearBroadcastPrompt(messageActor(*message))
@@ -289,6 +301,12 @@ func (t *Tgbot) answerCommand(message *telego.Message, chatId int64, isAdmin boo
 		return
 	case "id":
 		t.sendNotice(chatId, t.I18nBot("tgbot.commands.getID", "ID=="+strconv.FormatInt(message.From.ID, 10)))
+		return
+	case "buy":
+		if sentForChat(message) {
+			return
+		}
+		t.screenShop(chatId)
 		return
 	case "usage":
 		if len(commandArgs) > 0 {

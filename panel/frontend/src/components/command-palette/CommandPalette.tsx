@@ -84,7 +84,8 @@ export const PALETTE_KEYWORDS: Record<string, string[]> = {
   '/settings': ['settings', 'config', 'port', 'password', 'ssl', 'telegram'],
   '/xray': ['xray', 'templates', 'balancer', 'dns'],
   '/api-docs': ['api', 'api docs', 'swagger', 'rest api', 'endpoints'],
-  '/sponsors': ['sponsors', 'sponsor', 'partners'],
+  '/shop': ['shop', 'store', 'plans', 'orders', 'payment', 'telegram'],
+  '/help': ['help', 'guide', 'docs', 'tutorial', 'manual'],
 };
 
 export default function CommandPalette() {

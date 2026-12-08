@@ -128,6 +128,8 @@
     "routing": "التوجيه",
     "outbounds": "الصادرات",
     "apiDocs": "توثيق API",
+    "shop": "المتجر",
+    "help": "المساعدة",
     "hosts": "المضيفات",
     "openMenu": "فتح القائمة",
     "pinSidebar": "تثبيت الشريط الجانبي",
@@ -2738,6 +2740,133 @@
       "yourBrand": "علامتك التجارية هنا",
       "yourBrandText": "ضع شركتك أمام آلاف مسؤولي الخوادم الذين يفتحون Infinix كل يوم."
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "دليل اللوحة",
+      "intro": "ما يفعله كل قسم في اللوحة وكيفية استخدامه. افتح قسمًا أو ابحث عن كلمة.",
+      "search": "ابحث في الدليل",
+      "sections": {
+        "start": {
+          "title": "البدء",
+          "body": "بعد التثبيت، سجّل الدخول بالعنوان والمنفذ والمسار الذي عرضه المثبّت. غيّر أولًا اسم المستخدم وكلمة مرور المسؤول من الإعدادات ← الأمان، ثم أنشئ اتصالًا واردًا (Inbounds ← إضافة)، وأضف العملاء، وشارك رابط الاشتراك أو رمز QR لكل عميل."
+        },
+        "dashboard": {
+          "title": "لوحة المعلومات",
+          "body": "تعرض استخدام المعالج والذاكرة والقرص وسرعة الشبكة وإجمالي حركة الخادم، وحالة Xray وإصداره، والعملاء المتصلين. يمكنك من هنا إعادة تشغيل Xray أو إيقافه، وتغيير إصداره، وتحديث ملفات geo، وعرض السجلات."
+        },
+        "inbounds": {
+          "title": "الاتصالات الواردة",
+          "body": "الاتصال الوارد هو منفذ استماع مع بروتوكول (VLESS وVMess وTrojan وShadowsocks وHysteria وTUIC وWireGuard وAmneziaWG وMTProto وغيرها) ونقل (TCP وWebSocket وgRPC وXHTTP…) مع TLS أو REALITY. أضفها وعدّلها وفعّلها أو عطّلها وشاهد حركتها وصدّر روابطها. تُطبَّق التغييرات على Xray دون قطع المستخدمين الآخرين."
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "يشغّل خادم OpenVPN بجانب Xray. فعّله واضبط المنفذ والبروتوكول ثم امنح العملاء الوصول. لكل عميل اسم مستخدم وكلمة مرور وملف .ovpn يظهر في صفحة اشتراكه. في جدول المستخدمين يمكنك تغيير بيانات الدخول أو التعديل أو الحذف واختيار المخرج أو اتصال V2Ray الذي تمر عبره حركته."
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "يشغّل خادم L2TP/IPsec للأجهزة التي تملك عميل L2TP مدمجًا (الهواتف وWindows وmacOS). اضبط المفتاح المشترك (PSK) ثم امنح العملاء الوصول؛ يستخدمون نفس اسم المستخدم وكلمة مرور OpenVPN. تنطبق هنا أيضًا حصة العميل وتاريخ انتهائه وحد عناوين IP."
+        },
+        "clients": {
+          "title": "العملاء",
+          "body": "كل المستخدمين في قائمة واحدة. يمكن أن يكون العميل على عدة اتصالات واردة ومعه OpenVPN وL2TP بحصة واحدة وتاريخ انتهاء وحد IP وحد أجهزة. استخدم البحث والفلاتر والإجراءات الجماعية وتصفير الحركة والتجديد وافتح رابط الاشتراك أو QR. حذف العميل يقطع كل اتصالاته."
+        },
+        "groups": {
+          "title": "المجموعات",
+          "body": "ضع العملاء في مجموعات لتغيير كثير منهم مرة واحدة: تمديد الصلاحية أو إضافة حركة أو تفعيل أو تعطيل أو حذف مجموعة كاملة."
+        },
+        "nodes": {
+          "title": "العُقد",
+          "body": "اربط خوادم أخرى تعمل بهذه اللوحة كعُقد. يرسل الخادم الرئيسي الاتصالات والعملاء إلى كل عقدة ويجمع حركتها، فتدير لوحة واحدة عدة خوادم."
+        },
+        "hosts": {
+          "title": "المضيفون",
+          "body": "يغيّر المضيفون العنوان أو المنفذ أو SNI أو تفاصيل أخرى تظهر في روابط الاشتراك لاتصال وارد، مثل تمرير المستخدمين عبر CDN أو نطاق، دون تغيير الاتصال نفسه."
+        },
+        "shop": {
+          "title": "المتجر",
+          "body": "بِع الخطط عبر بوت تيليجرام. أدخل رقم بطاقتك و/أو عنوان USDT (تيثر)، ثم أضف خططًا: البروتوكول (V2Ray أو OpenVPN أو L2TP أو الكل) والحركة والأيام وحد IP والسعر. يختار العميل خطة في البوت بالأمر /buy ويدفع ويرسل الإيصال؛ يوافق المسؤول في البوت فيُنشأ الحساب ويُرسل للعميل تلقائيًا. تظهر كل الطلبات هنا."
+        },
+        "outbounds": {
+          "title": "الاتصالات الصادرة",
+          "body": "المخارج هي الطريق الذي تغادر منه الحركة الخادم: مباشر أو محظور أو عبر بروكسي آخر أو WARP أو WireGuard وما شابه. اختبر المخرج قبل استخدامه في التوجيه."
+        },
+        "routing": {
+          "title": "التوجيه",
+          "body": "تحدد قواعد التوجيه أي مخرج يستخدمه كل اتصال حسب النطاق أو IP أو قوائم geosite/geoip أو المنفذ أو الاتصال الوارد أو المستخدم. استخدمها لحظر الإعلانات أو تمرير مواقع عبر مخرج آخر أو إبقاء الحركة المحلية مباشرة."
+        },
+        "xray": {
+          "title": "إعدادات Xray",
+          "body": "إعدادات Xray المتقدمة: الخيارات الأساسية والموازنات وDNS وقالب JSON الكامل. غيّرها فقط إن كنت تعرف ما تفعله؛ فالقالب الخاطئ قد يوقف Xray."
+        },
+        "settings": {
+          "title": "إعدادات اللوحة",
+          "body": "منفذ اللوحة ومسارها ونطاقها وشهادة SSL، ودخول المسؤول والمصادقة الثنائية، والمنطقة الزمنية واللغة وخيارات أخرى. احفظ وأعد تشغيل اللوحة بعد تغيير المنفذ أو المسار."
+        },
+        "subscription": {
+          "title": "الاشتراك",
+          "body": "يعطي خادم الاشتراك كل عميل رابطًا واحدًا يحمل دائمًا إعداداته الحالية، مع صيغ JSON وClash. اضبط منفذه ومساره ونطاقه وشهادته وقالب الاسم وإضافة علم الدولة إلى أسماء الإعدادات."
+        },
+        "telegram": {
+          "title": "بوت تيليجرام",
+          "body": "اربط بوتًا برمزه ومعرّفات دردشة المسؤولين لتلقي التقارير والنسخ الاحتياطية والتنبيهات وإدارة العملاء من تيليجرام. يرى العملاء استخدامهم وروابطهم ويغيّرون لغة البوت ويشترون الخطط عند تفعيل المتجر. يمكنك تغيير اسم البوت ووصفه وصورته من الإعدادات ← تيليجرام."
+        },
+        "backup": {
+          "title": "النسخ الاحتياطي والاستعادة",
+          "body": "من لوحة المعلومات يمكنك تنزيل قاعدة البيانات واستيرادها على خادم آخر؛ وهي تشمل الاتصالات الواردة والعملاء وبيانات دخول OpenVPN/L2TP وخطط المتجر وطلباته وكل الإعدادات. يمكن أيضًا إرسال النسخ إلى تيليجرام تلقائيًا. احفظ النسخ بشكل خاص لأنها تحتوي كلمات مرور ومفاتيح."
+        },
+        "security": {
+          "title": "نصائح أمنية",
+          "body": "استخدم كلمة مرور قوية ومصادقة ثنائية، وغيّر مسار اللوحة الافتراضي، وأبقِ اللوحة خلف HTTPS، وقيّد الوصول بـ Fail2ban وحدود IP، وحدّث اللوحة وXray باستمرار، ولا تشارك رموز API أو النسخ الاحتياطية."
+        },
+        "apiDocs": {
+          "title": "توثيق API",
+          "body": "كل إجراءات اللوحة متاحة عبر REST API. أنشئ رمز API من الإعدادات ثم استخدم النقاط والأمثلة الموثقة لأتمتة اللوحة من أدواتك."
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "العملاء",
     "offline": "🔴 غير متصل",
     "online": "🟢 متصل",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ أمر مش معروف.",
       "pleaseChoose": "👇 من فضلك اختار:\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ حصل خطأ في العملية.\r\n\r\n<code>Error: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core مش شغال.",
       "startDesc": "عرض القائمة الرئيسية",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ البوت يعمل!"
     },
     "messages": {

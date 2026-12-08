@@ -1414,6 +1414,49 @@ export const SettingSchema = z.object({
 });
 export type Setting = z.infer<typeof SettingSchema>;
 
+export const ShopConfigSchema = z.object({
+  cardHolder: z.string(),
+  cardNumber: z.string(),
+  enabled: z.boolean(),
+  usdtAddress: z.string(),
+  usdtNetwork: z.string(),
+});
+export type ShopConfig = z.infer<typeof ShopConfigSchema>;
+
+export const ShopOrderSchema = z.object({
+  amount: z.string(),
+  clientEmail: z.string(),
+  createdAt: z.number().int(),
+  decidedAt: z.number().int(),
+  id: z.number().int(),
+  kind: z.string(),
+  method: z.string(),
+  planId: z.number().int(),
+  planName: z.string(),
+  receipt: z.string(),
+  receiptKind: z.string(),
+  status: z.string(),
+  tgName: z.string(),
+  tgUserId: z.number().int(),
+});
+export type ShopOrder = z.infer<typeof ShopOrderSchema>;
+
+export const ShopPlanSchema = z.object({
+  createdAt: z.number().int(),
+  days: z.number().int().min(0),
+  enabled: z.boolean(),
+  id: z.number().int(),
+  inboundIds: z.array(z.number().int()),
+  kind: z.enum(['v2ray', 'openvpn', 'l2tp', 'all']),
+  limitIp: z.number().int().min(0),
+  name: z.string().max(64),
+  priceToman: z.number().int().min(0),
+  priceUsdt: z.number().min(0),
+  sortOrder: z.number().int(),
+  totalGB: z.number().int().min(0),
+});
+export type ShopPlan = z.infer<typeof ShopPlanSchema>;
+
 export const SponsorSchema = z.object({
   enable: z.boolean().nullable().optional(),
   from: z.string().nullable().optional(),

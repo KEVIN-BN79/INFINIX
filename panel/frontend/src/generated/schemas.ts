@@ -5911,6 +5911,207 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "ShopConfig": {
+    "description": "ShopConfig is where customers send money; the admin edits it in the panel.",
+    "properties": {
+      "cardHolder": {
+        "example": "Ali Rezaei",
+        "type": "string"
+      },
+      "cardNumber": {
+        "example": "6037-9911-2233-4455",
+        "type": "string"
+      },
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "usdtAddress": {
+        "example": "TQ7x9wJ3ExampleAddressTRC20xxxxxx",
+        "type": "string"
+      },
+      "usdtNetwork": {
+        "example": "TRC20",
+        "type": "string"
+      }
+    },
+    "required": [
+      "cardHolder",
+      "cardNumber",
+      "enabled",
+      "usdtAddress",
+      "usdtNetwork"
+    ],
+    "type": "object"
+  },
+  "ShopOrder": {
+    "description": "ShopOrder is one purchase awaiting, or past, an admin's decision; plan\nfields are copied so editing the plan later does not rewrite history.",
+    "properties": {
+      "amount": {
+        "example": "150000 Toman",
+        "type": "string"
+      },
+      "clientEmail": {
+        "example": "tg123456789-1",
+        "type": "string"
+      },
+      "createdAt": {
+        "example": 1710000000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "decidedAt": {
+        "example": 1710000300000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "kind": {
+        "example": "all",
+        "type": "string"
+      },
+      "method": {
+        "example": "card",
+        "type": "string"
+      },
+      "planId": {
+        "example": 1,
+        "type": "integer"
+      },
+      "planName": {
+        "example": "30 days / 50 GB",
+        "type": "string"
+      },
+      "receipt": {
+        "example": "AgACAgQAAxkBAAI...",
+        "type": "string"
+      },
+      "receiptKind": {
+        "example": "photo",
+        "type": "string"
+      },
+      "status": {
+        "example": "pending",
+        "type": "string"
+      },
+      "tgName": {
+        "example": "@ali",
+        "type": "string"
+      },
+      "tgUserId": {
+        "example": 123456789,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "amount",
+      "clientEmail",
+      "createdAt",
+      "decidedAt",
+      "id",
+      "kind",
+      "method",
+      "planId",
+      "planName",
+      "receipt",
+      "receiptKind",
+      "status",
+      "tgName",
+      "tgUserId"
+    ],
+    "type": "object"
+  },
+  "ShopPlan": {
+    "description": "ShopPlan is a package the Telegram bot sells; Kind picks which protocols the\nbought client gets, and InboundIds the V2Ray inbounds for v2ray and all.",
+    "properties": {
+      "createdAt": {
+        "example": 1710000000000,
+        "format": "int64",
+        "type": "integer"
+      },
+      "days": {
+        "example": 30,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "id": {
+        "example": 1,
+        "type": "integer"
+      },
+      "inboundIds": {
+        "example": [
+          1
+        ],
+        "items": {
+          "type": "integer"
+        },
+        "type": "array"
+      },
+      "kind": {
+        "enum": [
+          "v2ray",
+          "openvpn",
+          "l2tp",
+          "all"
+        ],
+        "example": "all",
+        "type": "string"
+      },
+      "limitIp": {
+        "example": 2,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "name": {
+        "example": "30 days / 50 GB",
+        "maxLength": 64,
+        "type": "string"
+      },
+      "priceToman": {
+        "example": 150000,
+        "format": "int64",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "priceUsdt": {
+        "example": 2.5,
+        "minimum": 0,
+        "type": "number"
+      },
+      "sortOrder": {
+        "example": 1,
+        "type": "integer"
+      },
+      "totalGB": {
+        "example": 50,
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "createdAt",
+      "days",
+      "enabled",
+      "id",
+      "inboundIds",
+      "kind",
+      "limitIp",
+      "name",
+      "priceToman",
+      "priceUsdt",
+      "sortOrder",
+      "totalGB"
+    ],
+    "type": "object"
+  },
   "Sponsor": {
     "description": "Sponsor is one paid placement published in the repo's sponsors.json.",
     "properties": {

@@ -128,6 +128,8 @@
     "routing": "Маршрутизация",
     "outbounds": "Исходящие",
     "apiDocs": "Документация API",
+    "shop": "Магазин",
+    "help": "Справка",
     "hosts": "Хосты",
     "openMenu": "Открыть меню",
     "pinSidebar": "Закрепить боковую панель",
@@ -2738,6 +2740,133 @@
       "yourBrand": "Здесь может быть ваш бренд",
       "yourBrandText": "Покажите свою компанию тысячам администраторов серверов, которые каждый день открывают Infinix."
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "Руководство по панели",
+      "intro": "Что делает каждый раздел панели и как им пользоваться. Откройте раздел или найдите слово.",
+      "search": "Поиск по руководству",
+      "sections": {
+        "start": {
+          "title": "Начало работы",
+          "body": "После установки войдите по адресу, порту и пути, которые показал установщик. Сначала смените логин и пароль администратора в Настройки → Безопасность, затем создайте инбаунд (Инбаунды → Добавить), добавьте клиентов и отправьте каждому ссылку подписки или QR-код."
+        },
+        "dashboard": {
+          "title": "Панель мониторинга",
+          "body": "Показывает загрузку CPU, памяти, диска, скорость сети и общий трафик сервера, состояние и версию Xray и клиентов онлайн. Отсюда можно перезапустить или остановить Xray, сменить его версию, обновить geo-файлы и посмотреть логи."
+        },
+        "inbounds": {
+          "title": "Инбаунды",
+          "body": "Инбаунд — это слушающий порт с протоколом (VLESS, VMess, Trojan, Shadowsocks, Hysteria, TUIC, WireGuard, AmneziaWG, MTProto и др.) и транспортом (TCP, WebSocket, gRPC, XHTTP…) с TLS или REALITY. Добавляйте, изменяйте, включайте и отключайте инбаунды, смотрите их трафик и экспортируйте ссылки. Изменения применяются к Xray без отключения других пользователей."
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "Запускает сервер OpenVPN рядом с Xray. Включите его, задайте порт и протокол и выдайте доступ клиентам. У каждого клиента свой логин, пароль и профиль .ovpn, показанные на странице подписки. В таблице пользователей можно сменить логин, изменить или удалить пользователя и выбрать аутбаунд или V2Ray-инбаунд, через который идёт его трафик."
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "Запускает сервер L2TP/IPsec для устройств со встроенным клиентом L2TP (телефоны, Windows, macOS). Задайте общий ключ (PSK) и выдайте доступ клиентам; они используют те же логин и пароль, что и в OpenVPN. Квота, срок действия и лимит IP клиента действуют и здесь."
+        },
+        "clients": {
+          "title": "Клиенты",
+          "body": "Все пользователи в одном списке. Клиент может быть в нескольких инбаундах и иметь OpenVPN и L2TP с одной квотой, сроком, лимитом IP и устройств. Используйте поиск, фильтры, массовые действия, сброс трафика, продление, ссылку подписки и QR-код. Удаление клиента обрывает все его подключения."
+        },
+        "groups": {
+          "title": "Группы",
+          "body": "Объединяйте клиентов в группы, чтобы менять многих сразу: продлить срок, добавить трафик, включить, отключить или удалить всю группу."
+        },
+        "nodes": {
+          "title": "Ноды",
+          "body": "Подключите другие серверы с этой панелью как ноды. Мастер передаёт инбаунды и клиентов на каждую ноду и собирает их трафик, так одна панель управляет многими серверами."
+        },
+        "hosts": {
+          "title": "Хосты",
+          "body": "Хосты меняют адрес, порт, SNI и другие данные, которые ссылки подписки показывают для инбаунда, например чтобы пускать пользователей через CDN или домен, не меняя сам инбаунд."
+        },
+        "shop": {
+          "title": "Магазин",
+          "body": "Продавайте тарифы через Telegram-бота. Укажите номер карты и/или адрес USDT (Tether), затем добавьте тарифы: протокол (V2Ray, OpenVPN, L2TP или все), трафик, дни, лимит IP и цену. Покупатель выбирает тариф в боте командой /buy, оплачивает и отправляет чек; администратор подтверждает его в боте, и аккаунт создаётся и отправляется автоматически. Все заказы видны здесь."
+        },
+        "outbounds": {
+          "title": "Аутбаунды",
+          "body": "Аутбаунды — это пути выхода трафика с сервера: напрямую, блокировка или через другой прокси, WARP, WireGuard и т. п. Проверьте аутбаунд перед использованием в маршрутизации."
+        },
+        "routing": {
+          "title": "Маршрутизация",
+          "body": "Правила маршрутизации решают, какой аутбаунд использует каждое соединение — по домену, IP, спискам geosite/geoip, порту, инбаунду или пользователю. Используйте их для блокировки рекламы, отправки некоторых сайтов через другой выход или прямого локального трафика."
+        },
+        "xray": {
+          "title": "Настройки Xray",
+          "body": "Расширенная настройка Xray: основные параметры, балансировщики, DNS и полный JSON-шаблон. Меняйте их, только если понимаете, что делаете: неверный шаблон может остановить Xray."
+        },
+        "settings": {
+          "title": "Настройки панели",
+          "body": "Порт, путь, домен и SSL-сертификат панели, вход администратора и двухфакторная аутентификация, часовой пояс, язык и другие параметры. После смены порта или пути сохраните и перезапустите панель."
+        },
+        "subscription": {
+          "title": "Подписка",
+          "body": "Сервер подписок даёт каждому клиенту одну ссылку, всегда содержащую его актуальные конфиги, а также форматы JSON и Clash. Настройте порт, путь, домен и сертификат, шаблон имени и добавление флагов стран в имена конфигов."
+        },
+        "telegram": {
+          "title": "Telegram-бот",
+          "body": "Подключите бота по токену и ID чатов администраторов, чтобы получать отчёты, бэкапы и оповещения и управлять клиентами из Telegram. Клиенты видят расход и ссылки, меняют язык бота и покупают тарифы, когда магазин включён. Имя, описание и фото бота меняются в Настройки → Telegram."
+        },
+        "backup": {
+          "title": "Резервное копирование",
+          "body": "На панели мониторинга можно скачать базу данных и импортировать её на другой сервер; в ней инбаунды, клиенты, логины OpenVPN/L2TP, тарифы и заказы магазина и все настройки. Бэкапы можно автоматически отправлять в Telegram. Храните их в тайне: в них пароли и ключи."
+        },
+        "security": {
+          "title": "Советы по безопасности",
+          "body": "Используйте сложный пароль и двухфакторную аутентификацию, смените путь панели по умолчанию, держите панель за HTTPS, ограничьте доступ через Fail2ban и лимиты IP, обновляйте панель и Xray и никому не передавайте API-токены и бэкапы."
+        },
+        "apiDocs": {
+          "title": "Документация API",
+          "body": "Все действия панели доступны через REST API. Создайте API-токен в настройках и используйте описанные эндпоинты и примеры, чтобы автоматизировать панель своими инструментами."
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "Клиенты",
     "offline": "🔴 Не в сети",
     "online": "🟢 В сети",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ Неизвестная команда",
       "pleaseChoose": "👇 Пожалуйста, выберите:\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ Ошибка при перезапуске Xray-core.\r\n\r\n<code>Ошибка: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core не запущен.",
       "startDesc": "Показать главное меню",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ Бот в порядке!"
     },
     "messages": {

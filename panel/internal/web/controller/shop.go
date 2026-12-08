@@ -1,0 +1,73 @@
+package controller
+
+import (
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/service"
+)
+
+// ShopController edits the plans and payment details the Telegram bot sells with.
+type ShopController struct {
+	shop service.ShopService
+}
+
+func NewShopController(g *gin.RouterGroup) *ShopController {
+	a := &ShopController{}
+	g = g.Group("/shop")
+	g.GET("/plans", a.plans)
+	g.POST("/plans/save", a.savePlan)
+	g.POST("/plans/:id/del", a.delPlan)
+	g.GET("/orders", a.orders)
+	g.GET("/config", a.config)
+	g.POST("/config", a.setConfig)
+	return a
+}
+
+func (a *ShopController) plans(c *gin.Context) {
+	plans, err := a.shop.ListPlans(false)
+	jsonObj(c, plans, err)
+}
+
+func (a *ShopController) savePlan(c *gin.Context) {
+	var plan model.ShopPlan
+	if err := c.ShouldBindJSON(&plan); err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.shop.saveFailed"), err)
+		return
+	}
+	saved, err := a.shop.SavePlan(&plan)
+	if err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.shop.saveFailed"), err)
+		return
+	}
+	jsonObj(c, saved, nil)
+}
+
+func (a *ShopController) delPlan(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	if err == nil {
+		err = a.shop.DeletePlan(id)
+	}
+	jsonMsg(c, I18nWeb(c, "pages.shop.deleted"), err)
+}
+
+func (a *ShopController) orders(c *gin.Context) {
+	orders, err := a.shop.ListOrders(500)
+	jsonObj(c, orders, err)
+}
+
+func (a *ShopController) config(c *gin.Context) {
+	cfg, err := a.shop.GetConfig()
+	jsonObj(c, cfg, err)
+}
+
+func (a *ShopController) setConfig(c *gin.Context) {
+	var cfg service.ShopConfig
+	if err := c.ShouldBindJSON(&cfg); err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.shop.saveFailed"), err)
+		return
+	}
+	jsonMsg(c, I18nWeb(c, "pages.shop.saved"), a.shop.SetConfig(cfg))
+}

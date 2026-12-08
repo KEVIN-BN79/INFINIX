@@ -128,6 +128,8 @@
     "routing": "Pengalihan",
     "outbounds": "Outbound",
     "apiDocs": "Dokumentasi API",
+    "shop": "Toko",
+    "help": "Bantuan",
     "hosts": "Host",
     "openMenu": "Buka menu",
     "pinSidebar": "Sematkan bilah sisi",
@@ -2738,6 +2740,133 @@
       "yourBrand": "Merek Anda di sini",
       "yourBrandText": "Tampilkan perusahaan Anda kepada ribuan admin server yang membuka Infinix setiap hari."
     },
+    "shop": {
+      "payment": "Payment details",
+      "enabled": "Shop on",
+      "cardNumber": "Card number",
+      "cardHolder": "Card holder name",
+      "usdtAddress": "USDT (Tether) address",
+      "usdtNetwork": "USDT network",
+      "paymentHint": "Customers see these in the Telegram bot. Leave a field empty to hide that payment method.",
+      "plans": "Plans",
+      "addPlan": "Add plan",
+      "editPlan": "Edit plan",
+      "name": "Name",
+      "kind": "Protocol",
+      "traffic": "Traffic",
+      "days": "Days",
+      "priceToman": "Price (Toman)",
+      "priceUsdt": "Price (USDT)",
+      "inbounds": "V2Ray inbounds",
+      "deleteConfirm": "Delete this plan?",
+      "orders": "Orders",
+      "customer": "Customer",
+      "amount": "Amount",
+      "status": "Status",
+      "client": "Client",
+      "date": "Date",
+      "trafficHint": "Traffic in GB (0 = unlimited)",
+      "daysHint": "Days (0 = unlimited)",
+      "limitIp": "IP limit (0 = none)",
+      "sortOrder": "Order in the bot",
+      "saveFailed": "Could not save",
+      "deleted": "Deleted",
+      "saved": "Saved",
+      "kinds": {
+        "v2ray": "V2Ray",
+        "openvpn": "OpenVPN",
+        "l2tp": "L2TP",
+        "all": "All (V2Ray + OpenVPN + L2TP)"
+      },
+      "statuses": {
+        "pending": "Waiting",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      }
+    },
+    "help": {
+      "title": "Panduan panel",
+      "intro": "Fungsi setiap bagian panel dan cara memakainya. Buka sebuah bagian atau cari kata.",
+      "search": "Cari di panduan",
+      "sections": {
+        "start": {
+          "title": "Memulai",
+          "body": "Setelah instalasi, masuk dengan alamat, port, dan path yang ditampilkan installer. Ganti dulu nama pengguna dan kata sandi admin di Pengaturan → Keamanan, lalu buat inbound (Inbounds → Tambah), tambahkan klien, dan bagikan tautan langganan atau kode QR setiap klien."
+        },
+        "dashboard": {
+          "title": "Dasbor",
+          "body": "Menampilkan CPU, memori, disk, kecepatan jaringan, dan total trafik server, status dan versi Xray, serta klien yang online. Dari sini Anda bisa me-restart atau menghentikan Xray, mengganti versinya, memperbarui file geo, dan melihat log."
+        },
+        "inbounds": {
+          "title": "Inbound",
+          "body": "Inbound adalah port yang mendengarkan dengan protokol (VLESS, VMess, Trojan, Shadowsocks, Hysteria, TUIC, WireGuard, AmneziaWG, MTProto, dan lainnya) dan transport (TCP, WebSocket, gRPC, XHTTP…) dengan TLS atau REALITY. Tambah, ubah, aktifkan atau nonaktifkan inbound, lihat trafiknya, dan ekspor tautannya. Perubahan diterapkan ke Xray tanpa memutus pengguna lain."
+        },
+        "openvpn": {
+          "title": "OpenVPN",
+          "body": "Menjalankan server OpenVPN di samping Xray. Aktifkan, atur port dan protokol, lalu beri akses ke klien. Setiap klien punya nama pengguna, kata sandi, dan profil .ovpn sendiri yang tampil di halaman langganannya. Di tabel Pengguna Anda bisa mengganti login, mengubah atau menghapus pengguna, dan memilih outbound atau inbound V2Ray yang dilalui trafiknya."
+        },
+        "l2tp": {
+          "title": "L2TP",
+          "body": "Menjalankan server L2TP/IPsec untuk perangkat dengan klien L2TP bawaan (ponsel, Windows, macOS). Atur pre-shared key (PSK), lalu beri akses ke klien; mereka memakai nama pengguna dan kata sandi yang sama dengan OpenVPN. Kuota, masa berlaku, dan batas IP klien juga berlaku di sini."
+        },
+        "clients": {
+          "title": "Klien",
+          "body": "Semua pengguna dalam satu daftar. Klien bisa berada di beberapa inbound dan juga punya OpenVPN dan L2TP, dengan satu kuota, tanggal kedaluwarsa, batas IP, dan batas perangkat. Gunakan pencarian, filter, aksi massal, reset trafik, perpanjang, dan buka tautan langganan atau QR. Menghapus klien memutus semua koneksinya."
+        },
+        "groups": {
+          "title": "Grup",
+          "body": "Masukkan klien ke grup untuk mengubah banyak klien sekaligus: memperpanjang masa berlaku, menambah trafik, mengaktifkan, menonaktifkan, atau menghapus seluruh grup."
+        },
+        "nodes": {
+          "title": "Node",
+          "body": "Hubungkan server lain yang menjalankan panel ini sebagai node. Master mengirim inbound dan klien ke setiap node dan mengumpulkan trafiknya, sehingga satu panel mengelola banyak server."
+        },
+        "hosts": {
+          "title": "Host",
+          "body": "Host mengubah alamat, port, SNI, atau detail lain yang ditampilkan tautan langganan untuk sebuah inbound, misalnya untuk melewatkan pengguna melalui CDN atau domain, tanpa mengubah inbound itu sendiri."
+        },
+        "shop": {
+          "title": "Toko",
+          "body": "Jual paket lewat bot Telegram. Masukkan nomor kartu dan/atau alamat USDT (Tether), lalu tambahkan paket: protokol (V2Ray, OpenVPN, L2TP, atau semua), trafik, hari, batas IP, dan harga. Pelanggan memilih paket di bot dengan /buy, membayar, dan mengirim bukti; admin menyetujuinya di bot lalu akun dibuat dan dikirim otomatis. Semua pesanan tercantum di sini."
+        },
+        "outbounds": {
+          "title": "Outbound",
+          "body": "Outbound adalah jalur keluar trafik dari server: langsung, diblokir, atau melalui proxy lain, WARP, WireGuard, dan sejenisnya. Uji outbound sebelum dipakai di routing."
+        },
+        "routing": {
+          "title": "Routing",
+          "body": "Aturan routing menentukan outbound yang dipakai setiap koneksi berdasarkan domain, IP, daftar geosite/geoip, port, inbound, atau pengguna. Gunakan untuk memblokir iklan, mengirim situs tertentu lewat jalur lain, atau menjaga trafik lokal tetap langsung."
+        },
+        "xray": {
+          "title": "Pengaturan Xray",
+          "body": "Konfigurasi Xray tingkat lanjut: opsi dasar, balancer, DNS, dan template JSON lengkap. Ubah hanya jika Anda paham fungsinya; template yang salah dapat menghentikan Xray."
+        },
+        "settings": {
+          "title": "Pengaturan panel",
+          "body": "Port, path, domain, dan sertifikat SSL panel, login admin dan autentikasi dua faktor, zona waktu, bahasa, dan opsi lainnya. Simpan dan restart panel setelah mengganti port atau path."
+        },
+        "subscription": {
+          "title": "Langganan",
+          "body": "Server langganan memberi setiap klien satu tautan yang selalu berisi konfigurasi terbarunya, ditambah format JSON dan Clash. Atur port, path, domain, dan sertifikatnya, template nama, dan apakah bendera negara ditambahkan ke nama konfigurasi."
+        },
+        "telegram": {
+          "title": "Bot Telegram",
+          "body": "Hubungkan bot dengan token dan ID chat admin untuk menerima laporan, cadangan, dan peringatan serta mengelola klien dari Telegram. Klien dapat melihat pemakaian dan tautannya, mengganti bahasa bot, dan membeli paket saat toko aktif. Nama, deskripsi, dan foto bot dapat diubah di Pengaturan → Telegram."
+        },
+        "backup": {
+          "title": "Cadangan dan pemulihan",
+          "body": "Dari dasbor Anda dapat mengunduh database dan mengimpornya ke server lain; isinya inbound, klien, login OpenVPN/L2TP, paket dan pesanan toko, serta semua pengaturan. Cadangan juga dapat dikirim ke Telegram secara otomatis. Simpan cadangan secara pribadi: berisi kata sandi dan kunci."
+        },
+        "security": {
+          "title": "Tips keamanan",
+          "body": "Gunakan kata sandi kuat dan autentikasi dua faktor, ganti path bawaan panel, letakkan panel di balik HTTPS, batasi akses dengan Fail2ban dan batas IP, perbarui panel dan Xray, dan jangan membagikan token API atau cadangan."
+        },
+        "apiDocs": {
+          "title": "Dokumentasi API",
+          "body": "Setiap aksi panel tersedia melalui REST API. Buat token API di Pengaturan, lalu gunakan endpoint dan contoh yang terdokumentasi untuk mengotomatiskan panel dari alat Anda sendiri."
+        }
+      }
+    },
     "openvpn": {
       "stopped": "Stopped",
       "running": "Running",
@@ -2781,6 +2910,37 @@
     "clients": "Klien",
     "offline": "🔴 Offline",
     "online": "🟢 Online",
+    "shop": {
+      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "closed": "The shop is closed right now.",
+      "noPlans": "No plans are on sale right now.",
+      "unavailable": "This plan or payment method is not available. Send /buy to start again.",
+      "plan": "📦 <b>{{ .Name }}</b>\n🧩 Protocols: {{ .Kind }}\n📊 Traffic: {{ .Traffic }}\n⏳ Duration: {{ .Days }}\n💳 Card: {{ .Card }}\n💵 USDT: {{ .Usdt }}",
+      "days": "{{ .Days }} days",
+      "unlimited": "Unlimited",
+      "choosePayment": "Choose how you want to pay:",
+      "payByCard": "💳 Card to card",
+      "payByUsdt": "💵 USDT (Tether)",
+      "back": "⬅️ Back",
+      "payCard": "Send <b>{{ .Amount }}</b> to this card:\n<code>{{ .Card }}</code>\n{{ .Holder }}\n\nThen send a photo of the receipt here.",
+      "payUsdt": "Send <b>{{ .Amount }}</b> on the <b>{{ .Network }}</b> network to:\n<code>{{ .Address }}</code>\n\nThen send the transaction hash or a screenshot here.",
+      "orderSent": "✅ Order #{{ .Id }} received. You will get your config here once an admin confirms the payment.",
+      "tooMany": "You already have orders waiting for approval. Please wait for them first.",
+      "adminOrder": "🧾 <b>New order #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n📦 {{ .Plan }} · {{ .Kind }}\n💰 {{ .Amount }} · {{ .Method }}\n{{ .Receipt }}",
+      "approve": "✅ Approve",
+      "reject": "❌ Reject",
+      "decided": "This order was already handled.",
+      "approveFailed": "Could not create the account: {{ .Error }}",
+      "adminApproved": "✅ Order #{{ .Id }} approved: <code>{{ .Email }}</code>",
+      "adminRejected": "❌ Order #{{ .Id }} rejected.",
+      "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
+      "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
+      "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
+      "kindV2ray": "V2Ray",
+      "kindOpenvpn": "OpenVPN",
+      "kindL2tp": "L2TP",
+      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+    },
     "commands": {
       "unknown": "❗ Perintah tidak dikenal.",
       "pleaseChoose": "👇 Harap pilih:\r\n",
@@ -2793,6 +2953,7 @@
       "restartFailed": "❗ Kesalahan dalam operasi.\r\n\r\n<code>Error: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core tidak berjalan.",
       "startDesc": "Tampilkan menu utama",
+      "buyDesc": "Buy a plan",
       "statusOk": "✅ Bot berfungsi!"
     },
     "messages": {
