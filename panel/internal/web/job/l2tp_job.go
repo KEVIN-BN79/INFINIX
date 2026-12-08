@@ -22,6 +22,9 @@ func (j *L2TPJob) Run() {
 	if len(deltas) > 0 {
 		traffics := make([]*xray.ClientTraffic, 0, len(deltas))
 		for _, d := range deltas {
+			if (&service.OpenVPNService{}).MeteredByXray(d.Email) {
+				continue
+			}
 			traffics = append(traffics, &xray.ClientTraffic{Email: d.Email, Up: d.Up, Down: d.Down})
 		}
 		if _, _, err := j.inboundService.AddTraffic(nil, traffics); err != nil {

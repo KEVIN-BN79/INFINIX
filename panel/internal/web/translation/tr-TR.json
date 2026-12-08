@@ -1172,7 +1172,8 @@
       "fieldGroup": "Grup",
       "changes": "Değişiklikler",
       "tunnelOutbound": "OpenVPN/L2TP giden bağlantısı",
-      "tunnelOutboundDefault": "Sunucunun giden bağlantısı"
+      "tunnelOutboundDefault": "Sunucunun giden bağlantısı",
+      "tunnelViaInbound": "Through an inbound"
     },
     "groups": {
       "name": "İsim",

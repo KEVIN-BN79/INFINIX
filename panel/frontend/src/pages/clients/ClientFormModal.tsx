@@ -59,14 +59,25 @@ import './ClientFormModal.css';
 function TunnelOutboundSelect({
   id,
   value,
+  inbounds,
   onChange,
 }: {
   id: string;
   value: string;
+  inbounds: { label: string; value: number }[];
   onChange: (outbound: string) => void;
 }) {
   const { t } = useTranslation();
-  const options = useOutboundOptions();
+  const outbounds = useOutboundOptions();
+  const options = inbounds.length
+    ? [
+        ...outbounds,
+        {
+          label: t('pages.clients.tunnelViaInbound'),
+          options: inbounds.map((ib) => ({ label: ib.label, value: `inbound:${ib.value}` })),
+        },
+      ]
+    : outbounds;
   return (
     <Form.Item label={t('pages.clients.tunnelOutbound')} htmlFor={id}>
       <Select
@@ -1087,6 +1098,9 @@ export default function ClientFormModal({
                               <TunnelOutboundSelect
                                 id={`${uid}-tunnel-outbound`}
                                 value={tunnel.outbound}
+                                inbounds={inboundOptions.filter((o) =>
+                                  (inboundIds || []).includes(o.value),
+                                )}
                                 onChange={(outbound) =>
                                   setTunnel((prev) => ({ ...prev, outbound }))
                                 }

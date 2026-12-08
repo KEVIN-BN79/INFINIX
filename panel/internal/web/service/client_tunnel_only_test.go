@@ -223,3 +223,64 @@ func TestSetTunnelLogin(t *testing.T) {
 		t.Errorf("SetLogin for a client without access = %v, want ErrTunnelLogin", err)
 	}
 }
+
+// Routing through an inbound dials it as each user, so two users on one inbound
+// need their own route and outbound; an unusable inbound is refused up front.
+func TestTunnelUsersRoutedThroughAnInbound(t *testing.T) {
+	setupBulkDB(t)
+	settings := SettingService{}
+	if err := settings.setString("openvpnEnable", "true"); err != nil {
+		t.Fatal(err)
+	}
+	built := map[string]bool{}
+	prev := TunnelInboundOutbound
+	TunnelInboundOutbound = func(id int, email, tag string) (map[string]any, error) {
+		if id != 7 {
+			return nil, errors.New("not on inbound")
+		}
+		built[email] = true
+		return map[string]any{"tag": tag, "protocol": "vless", "settings": map[string]any{"id": email}}, nil
+	}
+	t.Cleanup(func() { TunnelInboundOutbound = prev })
+	svc := &OpenVPNService{}
+	for _, email := range []string{"ali", "sara"} {
+		if _, err := (&ClientService{}).Create(&InboundService{}, &ClientCreatePayload{
+			Client: model.Client{Email: email, Enable: true}, Openvpn: true,
+		}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := svc.SetTunnelOutbound(email, "inbound:7"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := svc.SetTunnelOutbound("ali", "inbound:8"); err == nil {
+		t.Fatal("an inbound the client cannot use was accepted")
+	}
+	ov, err := svc.Desired()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ports := map[int]string{}
+	for _, u := range ov.Users {
+		if u.Port == 0 || ports[u.Port] != "" {
+			t.Fatalf("users %v share or lack a route port", ov.Users)
+		}
+		ports[u.Port] = u.Email
+	}
+
+	cfg := &xray.Config{OutboundConfigs: []byte(`[{"tag":"direct","protocol":"freedom"}]`), RouterConfig: []byte(`{"rules":[]}`)}
+	injectTunnelRoutes(cfg, tunnelRoutes())
+	for port, email := range ports {
+		var inTag string
+		for _, in := range cfg.InboundConfigs {
+			if in.Port == port {
+				inTag = in.Tag
+			}
+		}
+		rule := `{"inboundTag":["` + inTag + `"],"outboundTag":"` + inTag + `-via","type":"field"}`
+		if inTag == "" || !strings.Contains(string(cfg.RouterConfig), rule) ||
+			!strings.Contains(string(cfg.OutboundConfigs), `"id":"`+email+`"},"tag":"`+inTag+`-via"`) {
+			t.Fatalf("%s is not routed through its own outbound:\n%s\n%s", email, cfg.RouterConfig, cfg.OutboundConfigs)
+		}
+	}
+}

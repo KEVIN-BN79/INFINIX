@@ -1172,7 +1172,8 @@
       "fieldGroup": "Група",
       "changes": "Зміни",
       "tunnelOutbound": "Вихідний OpenVPN/L2TP",
-      "tunnelOutboundDefault": "Вихідний сервера"
+      "tunnelOutboundDefault": "Вихідний сервера",
+      "tunnelViaInbound": "Through an inbound"
     },
     "groups": {
       "name": "Назва",

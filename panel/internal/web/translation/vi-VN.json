@@ -1172,7 +1172,8 @@
       "fieldGroup": "Nhóm",
       "changes": "Thay đổi",
       "tunnelOutbound": "Outbound OpenVPN/L2TP",
-      "tunnelOutboundDefault": "Outbound của máy chủ"
+      "tunnelOutboundDefault": "Outbound của máy chủ",
+      "tunnelViaInbound": "Through an inbound"
     },
     "groups": {
       "name": "Tên",

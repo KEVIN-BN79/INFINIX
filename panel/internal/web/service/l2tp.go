@@ -45,7 +45,7 @@ func (s *L2TPService) Desired() (l2tp.Desired, error) {
 	routes := tunnelRoutes()
 	for key, r := range active {
 		c := creds[key]
-		d.Users[c.User] = l2tp.User{Email: r.Email, Password: c.Password, LimitIP: r.LimitIP, Port: routes[c.Outbound].Port}
+		d.Users[c.User] = l2tp.User{Email: r.Email, Password: c.Password, LimitIP: r.LimitIP, Port: routes[c.routeKey(key)].Port}
 	}
 	return d, nil
 }

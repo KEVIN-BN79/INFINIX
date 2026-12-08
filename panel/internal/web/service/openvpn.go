@@ -7,6 +7,7 @@ import (
 	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"sync"
 	"time"
@@ -41,14 +42,43 @@ type openvpnCred struct {
 	Outbound string `json:"o,omitempty"`
 }
 
+// TunnelInboundOutbound builds the outbound into an inbound for one client; the
+// sub package sets it, since it imports this one.
+var TunnelInboundOutbound func(inboundID int, email, tag string) (map[string]any, error)
+
 // tunnelRoutes maps every per-user outbound in use to its Xray inbound.
 func tunnelRoutes() map[string]tproxy.Route {
 	creds := (&OpenVPNService{}).loadCreds()
 	tags := make([]string, 0, len(creds))
-	for _, c := range creds {
-		tags = append(tags, c.Outbound)
+	for email, c := range creds {
+		tags = append(tags, c.routeKey(email))
 	}
 	return tproxy.UserRoutes(tags)
+}
+
+// tunnelInboundPrefix marks an outbound value that routes through an inbound.
+const tunnelInboundPrefix = "inbound:"
+
+// routeKey is the user's route: an inbound is dialled with the user's own
+// credentials, so each user routed through one needs a route of their own.
+func (c openvpnCred) routeKey(email string) string {
+	if strings.HasPrefix(c.Outbound, tunnelInboundPrefix) {
+		return c.Outbound + ":" + strings.ToLower(email)
+	}
+	return c.Outbound
+}
+
+// parseInboundRouteKey splits a routeKey made for an inbound.
+func parseInboundRouteKey(key string) (inboundID int, email string, ok bool) {
+	rest, found := strings.CutPrefix(key, tunnelInboundPrefix)
+	idText, email, found2 := strings.Cut(rest, ":")
+	id, err := strconv.Atoi(idText)
+	return id, email, found && found2 && err == nil
+}
+
+// MeteredByXray reports a user whose OpenVPN/L2TP traffic its inbound already counts.
+func (s *OpenVPNService) MeteredByXray(email string) bool {
+	return strings.HasPrefix(s.TunnelOutbound(email), tunnelInboundPrefix)
 }
 
 func tunnelServerEnabled(settings *SettingService) bool {
@@ -67,6 +97,15 @@ func (s *OpenVPNService) TunnelOutbound(email string) string {
 func (s *OpenVPNService) SetTunnelOutbound(email, outboundTag string) (bool, error) {
 	if _, err := s.credsFor([]string{email}); err != nil {
 		return false, err
+	}
+	if rest, ok := strings.CutPrefix(outboundTag, tunnelInboundPrefix); ok {
+		id, err := strconv.Atoi(rest)
+		if err == nil {
+			_, err = TunnelInboundOutbound(id, email, "check")
+		}
+		if err != nil {
+			return false, fmt.Errorf("%s cannot be routed through inbound %s: %w", email, rest, err)
+		}
 	}
 	openvpnCredMu.Lock()
 	defer openvpnCredMu.Unlock()
@@ -262,7 +301,7 @@ func (s *OpenVPNService) Desired() (openvpn.Desired, error) {
 	for key, r := range active {
 		c := creds[key]
 		d.Users[c.User] = openvpn.User{
-			Port:         routes[c.Outbound].Port,
+			Port:         routes[c.routeKey(key)].Port,
 			Email:        r.Email,
 			Password:     c.Password,
 			LimitIP:      r.LimitIP,

@@ -20,6 +20,7 @@ import (
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/l2tp"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tuic"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/json_util"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/maskcompat"
@@ -508,9 +509,7 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 		injectTproxyInbound(xrayConfig, l2tp.InboundTag, l2tp.TproxyPort, l2.Outbound)
 	}
 	if openvpn.Supported() && tunnelServerEnabled(&s.settingService) {
-		for outboundTag, r := range tunnelRoutes() {
-			injectTproxyInbound(xrayConfig, r.Tag, r.Port, outboundTag)
-		}
+		injectTunnelRoutes(xrayConfig, tunnelRoutes())
 	}
 
 	nodes, err := s.nodeService.ListOperational()
@@ -652,6 +651,41 @@ func injectTproxyInbound(cfg *xray.Config, tag string, port int, outboundTag str
 		Sniffing:       json_util.RawMessage(`{"enabled":true,"destOverride":["http","tls","quic"],"routeOnly":true}`),
 		Tag:            tag,
 	})
+}
+
+// injectTunnelRoutes adds each per-user tunnel inbound; a route through an
+// inbound also gets the outbound that dials it as that user.
+func injectTunnelRoutes(cfg *xray.Config, routes map[string]tproxy.Route) {
+	for key, r := range routes {
+		outboundTag := key
+		if id, email, ok := parseInboundRouteKey(key); ok {
+			outboundTag = r.Tag + "-via"
+			if err := appendTunnelInboundOutbound(cfg, id, email, outboundTag); err != nil {
+				logger.Warning(r.Tag+": routing through inbound failed, using the default outbound:", err)
+				outboundTag = ""
+			}
+		}
+		injectTproxyInbound(cfg, r.Tag, r.Port, outboundTag)
+	}
+}
+
+func appendTunnelInboundOutbound(cfg *xray.Config, inboundID int, email, tag string) error {
+	outbound, err := TunnelInboundOutbound(inboundID, email, tag)
+	if err != nil {
+		return err
+	}
+	var outbounds []any
+	if len(cfg.OutboundConfigs) > 0 {
+		if err := json.Unmarshal(cfg.OutboundConfigs, &outbounds); err != nil {
+			return err
+		}
+	}
+	raw, err := json.Marshal(append(outbounds, outbound))
+	if err != nil {
+		return err
+	}
+	cfg.OutboundConfigs = json_util.RawMessage(raw)
+	return nil
 }
 
 func outboundTagExists(outbounds json_util.RawMessage, tag string) bool {
