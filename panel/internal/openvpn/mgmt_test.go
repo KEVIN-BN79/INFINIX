@@ -119,8 +119,15 @@ func TestUserMatchesFollowSessionAddresses(t *testing.T) {
 		">CLIENT:ENV,username=u2",
 		">CLIENT:ENV,password=pw",
 		">CLIENT:ENV,END",
-		">CLIENT:ADDRESS,1,10.66.0.7,1",
-		">CLIENT:ADDRESS,2,10.66.0.8,1",
+		// OpenVPN learns the pool address before ESTABLISHED, so no ADDRESS line follows.
+		">CLIENT:ESTABLISHED,1",
+		">CLIENT:ENV,username=u1",
+		">CLIENT:ENV,ifconfig_pool_remote_ip=10.66.0.7",
+		">CLIENT:ENV,END",
+		">CLIENT:ESTABLISHED,2",
+		">CLIENT:ENV,username=u2",
+		">CLIENT:ENV,ifconfig_pool_remote_ip=10.66.0.8",
+		">CLIENT:ENV,END",
 	}, "\n") + "\n"))
 	if got, want := a.matches(), []tproxy.Match{{Src: "10.66.0.7", Port: 62201}}; !slices.Equal(got, want) {
 		t.Fatalf("matches = %v, want %v (u2 has no own outbound)", got, want)

@@ -267,6 +267,11 @@ func (a *authServer) handle(event string, args []string, env map[string]string) 
 			return
 		}
 		a.sendLocked(fmt.Sprintf("client-auth-nt %s %s\n", cid, kid))
+	case "ESTABLISHED":
+		// The pool address is learned before this event, so ADDRESS never reports it.
+		if len(args) >= 1 {
+			a.setAddressLocked(args[0], env["ifconfig_pool_remote_ip"])
+		}
 	case "DISCONNECT":
 		if len(args) >= 1 {
 			if in, err := strconv.ParseInt(env["bytes_received"], 10, 64); err == nil {
