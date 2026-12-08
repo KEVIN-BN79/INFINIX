@@ -283,4 +283,14 @@ func TestTunnelUsersRoutedThroughAnInbound(t *testing.T) {
 			t.Fatalf("%s is not routed through its own outbound:\n%s\n%s", email, cfg.RouterConfig, cfg.OutboundConfigs)
 		}
 	}
+
+	if _, err := (&ClientService{}).Create(&InboundService{}, &ClientCreatePayload{
+		Client: model.Client{Email: "reza", Enable: true}, Openvpn: true,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// The traffic jobs skip exactly these users, or their bytes count twice.
+	if got := svc.XrayMetered(); len(got) != 2 || !got["ali"] || !got["sara"] {
+		t.Fatalf("XrayMetered = %v, want ali and sara only", got)
+	}
 }

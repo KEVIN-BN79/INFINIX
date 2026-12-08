@@ -76,9 +76,16 @@ func parseInboundRouteKey(key string) (inboundID int, email string, ok bool) {
 	return id, email, found && found2 && err == nil
 }
 
-// MeteredByXray reports a user whose OpenVPN/L2TP traffic its inbound already counts.
-func (s *OpenVPNService) MeteredByXray(email string) bool {
-	return strings.HasPrefix(s.TunnelOutbound(email), tunnelInboundPrefix)
+// XrayMetered lists (lower-cased) the users whose OpenVPN/L2TP traffic their inbound
+// already counts; one read per traffic tick, not one per user.
+func (s *OpenVPNService) XrayMetered() map[string]bool {
+	metered := map[string]bool{}
+	for email, c := range s.loadCreds() {
+		if strings.HasPrefix(c.Outbound, tunnelInboundPrefix) {
+			metered[strings.ToLower(email)] = true
+		}
+	}
+	return metered
 }
 
 func tunnelServerEnabled(settings *SettingService) bool {

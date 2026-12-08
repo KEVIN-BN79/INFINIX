@@ -1,7 +1,7 @@
 import { lazy, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Modal, Space, Table, Tag, Tooltip } from 'antd';
+import { Button, Card, Input, Modal, Space, Table, Tag, Tooltip } from 'antd';
 import { useNavigate } from 'react-router';
 import type { ColumnsType } from 'antd/es/table';
 import {
@@ -53,6 +53,7 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
   );
   const [qrClient, setQrClient] = useState<ClientRecord | null>(null);
   const [loginEmail, setLoginEmail] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const [modal, modalContextHolder] = Modal.useModal();
 
@@ -123,8 +124,12 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
 
   const rows = useMemo(() => {
     const allowed = new Set(emails.map((e) => e.toLowerCase()));
-    return records.filter((r) => allowed.has(r.email.toLowerCase()));
-  }, [records, emails]);
+    const needle = query.trim().toLowerCase();
+    return records.filter((r) => {
+      const email = r.email.toLowerCase();
+      return allowed.has(email) && (!needle || email.includes(needle));
+    });
+  }, [records, emails, query]);
 
   const columns: ColumnsType<ClientRecord> = [
     { title: t('pages.clients.email'), dataIndex: 'email', key: 'email' },
@@ -215,13 +220,22 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
     <Card
       title={t('pages.openvpn.users')}
       extra={
-        <Button
-          type="primary"
-          icon={<UserAddOutlined aria-hidden />}
-          onClick={() => setFormOpen(true)}
-        >
-          {t('pages.openvpn.addUser')}
-        </Button>
+        <Space wrap>
+          <Input.Search
+            allowClear
+            aria-label={t('search')}
+            placeholder={t('search')}
+            style={{ width: 200 }}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <Button
+            type="primary"
+            icon={<UserAddOutlined aria-hidden />}
+            onClick={() => setFormOpen(true)}
+          >
+            {t('pages.openvpn.addUser')}
+          </Button>
+        </Space>
       }
     >
       <Table
@@ -230,7 +244,13 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
         loading={isFetching}
         columns={columns}
         dataSource={rows}
-        pagination={{ pageSize: 20, hideOnSinglePage: true }}
+        pagination={{
+          defaultPageSize: 20,
+          pageSizeOptions: [20, 50, 100],
+          showSizeChanger: true,
+          showTotal: (n) => `${n}`,
+          hideOnSinglePage: true,
+        }}
         scroll={{ x: 'max-content' }}
       />
       <LazyMount when={formOpen}>

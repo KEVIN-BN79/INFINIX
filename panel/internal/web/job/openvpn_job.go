@@ -1,6 +1,8 @@
 package job
 
 import (
+	"strings"
+
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/service"
@@ -24,8 +26,9 @@ func (j *OpenVPNJob) Run() {
 	deltas, online := openvpn.GetManager().CollectTraffic()
 	if len(deltas) > 0 {
 		traffics := make([]*xray.ClientTraffic, 0, len(deltas))
+		metered := (&service.OpenVPNService{}).XrayMetered()
 		for _, d := range deltas {
-			if j.openvpnService.MeteredByXray(d.Email) {
+			if metered[strings.ToLower(d.Email)] {
 				continue
 			}
 			traffics = append(traffics, &xray.ClientTraffic{Email: d.Email, Up: d.Up, Down: d.Down})

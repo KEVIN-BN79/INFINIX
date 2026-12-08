@@ -1,6 +1,8 @@
 package job
 
 import (
+	"strings"
+
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/l2tp"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/service"
@@ -21,8 +23,9 @@ func (j *L2TPJob) Run() {
 	deltas, online := l2tp.GetManager().CollectTraffic()
 	if len(deltas) > 0 {
 		traffics := make([]*xray.ClientTraffic, 0, len(deltas))
+		metered := (&service.OpenVPNService{}).XrayMetered()
 		for _, d := range deltas {
-			if (&service.OpenVPNService{}).MeteredByXray(d.Email) {
+			if metered[strings.ToLower(d.Email)] {
 				continue
 			}
 			traffics = append(traffics, &xray.ClientTraffic{Email: d.Email, Up: d.Up, Down: d.Down})
