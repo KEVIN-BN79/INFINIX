@@ -66,6 +66,10 @@ Full install guide, automatic install options and all commands: [`panel/README.m
   <img src="screenshots/panel/panel-dark-clients.png" width="49%" alt="Clients">
   <img src="screenshots/panel/panel-light-routing.png" width="49%" alt="Routing">
   <img src="screenshots/panel/panel-light-settings.png" width="49%" alt="Settings">
+  <img src="screenshots/panel/panel-dark-shop.png" width="49%" alt="Telegram shop">
+  <img src="screenshots/panel/panel-light-openvpn.png" width="49%" alt="OpenVPN server">
+  <img src="screenshots/panel/panel-light-help.png" width="49%" alt="Help guide">
+  <img src="screenshots/panel/panel-dark-inbounds.png" width="49%" alt="Inbounds (dark)">
 </p>
 
 ### INFINIX Client
@@ -165,6 +169,8 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 <p align="center">
   <img src="screenshots/panel/panel-dark-nodes.png" width="49%" alt="نودها">
   <img src="screenshots/panel/panel-light-dashboard.png" width="49%" alt="داشبورد">
+  <img src="screenshots/panel/panel-light-shop.png" width="49%" alt="فروشگاه تلگرام">
+  <img src="screenshots/panel/panel-dark-openvpn.png" width="49%" alt="سرور OpenVPN">
 </p>
 
 ### کلاینت اینفینیکس
