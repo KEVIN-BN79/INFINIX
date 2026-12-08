@@ -35,7 +35,12 @@ This repository holds the two parts of INFINIX:
 - Inbounds for VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / TUIC / WireGuard / AmneziaWG / MTProto and more, with REALITY and TLS
 - Clients with traffic quota, expiry date, IP limit and per-client subscription links (raw, JSON, Clash)
 - Multi-node: one master panel manages many servers
-- Routing, outbounds, backups, Telegram bot, REST API and 14 interface languages
+- Built-in OpenVPN and L2TP/IPsec servers: per-user logins, quotas and expiry, a paginated user list, and per-user exits (any outbound, or through one of your V2Ray inbounds)
+- Telegram shop: you define plans (V2Ray, OpenVPN, L2TP or all together) and payment details (card-to-card, USDT); users buy in the bot, send a receipt, and after an admin approves (in Telegram or Discord) the config is created and delivered automatically
+- Telegram bot in 14 languages that each user picks for themself (`/lang`); the bot's name, bio and photo can be changed from the panel
+- Discord bot can list and approve shop orders; Discord and WeChat announce new orders
+- Built-in Help page explaining every panel section, in all 14 languages
+- Routing, outbounds, backups (shop and tunnel data included), REST API and 14 interface languages
 
 **Install (Linux server, as root):**
 
@@ -127,7 +132,12 @@ The client bundles third-party cores (Xray-core, sing-box, OpenVPN, WireGuard) u
 - اینباند برای VLESS / VMess / Trojan / Shadowsocks / Hysteria2 / TUIC / WireGuard / AmneziaWG / MTProto و بیشتر، همراه REALITY و TLS
 - کاربران با محدودیت حجم، تاریخ انقضا، محدودیت IP و لینک سابسکریپشن اختصاصی (Raw، JSON، Clash)
 - چند سروره: یک پنل اصلی، چندین نود را مدیریت می‌کند
-- مسیریابی، اوت‌باند، بکاپ، ربات تلگرام، REST API و ۱۴ زبان
+- سرور OpenVPN و L2TP/IPsec داخلی: نام کاربری اختصاصی، محدودیت حجم و تاریخ انقضا، لیست کاربران صفحه‌بندی‌شده و خروجی جدا برای هر کاربر (هر اوت‌باند یا از طریق یکی از اینباندهای V2Ray)
+- فروشگاه تلگرام: پلن‌ها (V2Ray، OpenVPN، L2TP یا همه با هم) و اطلاعات پرداخت (کارت به کارت و تتر) را در پنل تعریف می‌کنید؛ کاربر در ربات خرید می‌کند و رسید می‌فرستد و بعد از تأیید ادمین (در تلگرام یا دیسکورد) کانفیگ خودکار ساخته و ارسال می‌شود
+- ربات تلگرام با ۱۴ زبان که هر کاربر خودش انتخاب می‌کند (`/lang`)؛ نام، بیو و عکس ربات از داخل پنل قابل تغییر است
+- ربات دیسکورد سفارش‌های فروشگاه را نمایش و تأیید می‌کند؛ دیسکورد و ویچت سفارش‌های جدید را اطلاع می‌دهند
+- بخش «راهنما» داخل پنل با توضیح همه بخش‌ها به هر ۱۴ زبان
+- مسیریابی، اوت‌باند، بکاپ (همراه اطلاعات فروشگاه و OpenVPN/L2TP)، REST API و ۱۴ زبان
 
 **نصب (سرور لینوکس، با کاربر root):**
 
