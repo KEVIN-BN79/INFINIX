@@ -9,6 +9,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/l2tp"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	piaprotocol "github.com/KEVIN-BN79/INFINIX/panel/v3/internal/pia"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/common"
@@ -106,11 +107,23 @@ func (a *XraySettingController) getXraySetting(c *gin.Context) {
 		jsonMsg(c, I18nWeb(c, "pages.settings.toasts.getSettings"), err)
 		return
 	}
-	// The OpenVPN server's traffic enters Xray on the "openvpn" inbound tag.
+	// OpenVPN and L2TP traffic enters Xray on the "openvpn" and "l2tp" inbound tags.
+	var extraTags []string
 	if ovpn, ovpnErr := a.SettingService.GetOpenVPNSettings(); ovpnErr == nil && ovpn.Enable {
+		extraTags = append(extraTags, openvpn.InboundTag)
+	}
+	if l2, l2Err := a.SettingService.GetL2TPSettings(); l2Err == nil && l2.Enable {
+		extraTags = append(extraTags, l2tp.InboundTag)
+	}
+	if len(extraTags) > 0 {
 		var tags []string
-		if json.Unmarshal([]byte(inboundTags), &tags) == nil && !slices.Contains(tags, openvpn.InboundTag) {
-			if raw, mErr := json.Marshal(append(tags, openvpn.InboundTag)); mErr == nil {
+		if json.Unmarshal([]byte(inboundTags), &tags) == nil {
+			for _, tag := range extraTags {
+				if !slices.Contains(tags, tag) {
+					tags = append(tags, tag)
+				}
+			}
+			if raw, mErr := json.Marshal(tags); mErr == nil {
 				inboundTags = string(raw)
 			}
 		}

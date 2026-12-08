@@ -110,7 +110,11 @@
     "saveQr": "Uložiť QR kód",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "Server",
+    "l2tpPsk": "Zdieľaný kľúč (PSK)",
+    "l2tpHint": "V telefóne, notebooku alebo smerovači pridajte pripojenie „L2TP/IPsec PSK“ s týmito hodnotami.",
+    "l2tpPlainAllowed": "Smerovače a modemy bez IPsec sa môžu pripojiť aj cez čisté L2TP (nešifrované)."
   },
   "menu": {
     "theme": "Vzhľad",
@@ -2173,7 +2177,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Iba Linux. Vyžaduje strongSwan, xl2tpd a ppp (nainštaluje install/update). Telefóny a notebooky sa pripájajú cez L2TP/IPsec so zdieľaným kľúčom; smerovače a modemy môžu pri povolení použiť aj čisté L2TP. Prevádzka vstupuje do Xray so značkou \"l2tp\", takže platia smerovacie pravidlá a výstupy. Panel otvorí UDP 500, 4500 a port L2TP.",
+      "l2tpEnable": "Zapnúť L2TP",
+      "l2tpEnableDesc": "Spustiť server L2TP/IPsec na tomto paneli.",
+      "l2tpPsk": "Zdieľaný kľúč IPsec",
+      "l2tpPskDesc": "Jeden kľúč pre všetkých klientov: 8 až 64 znakov, bez úvodzoviek a spätných lomiek. Zmena odpojí všetkých.",
+      "l2tpPskGenerate": "Vygenerovať nový kľúč",
+      "l2tpAllowPlain": "Povoliť čisté L2TP",
+      "l2tpAllowPlainDesc": "Prijímať aj L2TP bez IPsec pre smerovače a modemy, ktoré IPsec nepodporujú. Čisté L2TP nie je šifrované.",
+      "l2tpPortDesc": "UDP port L2TP. Ponechajte 1701: väčšina vstavaných klientov ho nevie zmeniť.",
+      "l2tpHostDesc": "Doména alebo IP zobrazená klientom. Nechajte prázdne pre adresu, cez ktorú bolo otvorené predplatné (nesmie byť za CDN).",
+      "l2tpOutboundDesc": "Posielať prevádzku L2TP cez tento výstup alebo vyvažovač. Nechajte prázdne pre smerovacie pravidlá (značka \"l2tp\").",
+      "l2tpClientsDesc": "Klienti, ktorí môžu používať L2TP. Meno a heslo sú rovnaké ako pre OpenVPN. Limit IP klienta obmedzuje jeho relácie; vypnutí, expirovaní alebo vyčerpaní klienti sa odpoja."
     },
     "xray": {
       "save": "Uložiť",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "Používatelia",
+      "addUser": "Pridať používateľa"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan, xl2tpd alebo pppd nie je nainštalovaný",
+      "log": "Záznam L2TP",
+      "inactive": "Tento klient je vypnutý, vypršal alebo minul dáta; L2TP ho odmietne."
     }
   },
   "tgbot": {

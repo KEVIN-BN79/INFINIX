@@ -110,7 +110,11 @@
     "saveQr": "QR を保存",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "サーバー",
+    "l2tpPsk": "事前共有鍵 (PSK)",
+    "l2tpHint": "スマートフォン、PC、ルーターで「L2TP/IPsec PSK」接続を作成し、次の値を入力してください。",
+    "l2tpPlainAllowed": "IPsec 非対応のルーターやモデムはプレーン L2TP（暗号化なし）でも接続できます。"
   },
   "menu": {
     "theme": "テーマ",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Linux のみ。strongSwan、xl2tpd、ppp が必要です（install/update で導入）。スマートフォンや PC は事前共有鍵による L2TP/IPsec で接続し、許可すればルーターやモデムはプレーン L2TP も使えます。通信はインバウンドタグ \"l2tp\" で Xray に入るため、ルーティングルールとアウトバウンドが適用されます。パネルは UDP 500、4500 と L2TP ポートを開放します。",
+      "l2tpEnable": "L2TP を有効化",
+      "l2tpEnableDesc": "このパネルで L2TP/IPsec サーバーを実行します。",
+      "l2tpPsk": "IPsec 事前共有鍵",
+      "l2tpPskDesc": "全クライアント共通の鍵：8〜64 文字、引用符とバックスラッシュは不可。変更すると全員が切断されます。",
+      "l2tpPskGenerate": "新しい鍵を生成",
+      "l2tpAllowPlain": "プレーン L2TP を許可",
+      "l2tpAllowPlainDesc": "IPsec に対応しないルーターやモデム向けに、IPsec なしの L2TP も受け付けます。プレーン L2TP は暗号化されません。",
+      "l2tpPortDesc": "L2TP の UDP ポート。多くの標準クライアントは変更できないため 1701 のままにしてください。",
+      "l2tpHostDesc": "クライアントに表示するドメインまたは IP。空欄ならサブスクリプションを開いたアドレスを使います（CDN の背後は不可）。",
+      "l2tpOutboundDesc": "L2TP の通信をこのアウトバウンドまたはバランサー経由で送ります。空欄ならルーティングルール（インバウンドタグ \"l2tp\"）に従います。",
+      "l2tpClientsDesc": "L2TP を使えるクライアント。ユーザー名とパスワードは OpenVPN と同じです。IP 制限が同時セッション数の上限になり、無効・期限切れ・通信量切れのクライアントは切断されます。"
     },
     "xray": {
       "importRules": "ルールをインポート",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "ユーザー",
+      "addUser": "ユーザーを追加"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan、xl2tpd または pppd がインストールされていません",
+      "log": "L2TP ログ",
+      "inactive": "このクライアントは無効、期限切れ、または通信量切れのため L2TP で拒否されます。"
     }
   },
   "tgbot": {

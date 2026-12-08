@@ -1030,6 +1030,7 @@ func (s *ClientService) BulkDelete(inboundSvc *InboundService, emails []string, 
 		}
 	}
 
+	dropTunnelAccessAll(successEmails)
 	result.Deleted = len(successEmails)
 	for email, reason := range skippedReasons {
 		result.Skipped = append(result.Skipped, BulkDeleteReport{Email: email, Reason: reason})

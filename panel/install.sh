@@ -175,6 +175,35 @@ install_openvpn() {
     return 0
 }
 
+# L2TP server support (optional): strongSwan (IKEv1 PSK), xl2tpd and pppd, run
+# by the panel itself, so the distro services must not hold UDP 500/1701.
+# The unit's ProtectKernelModules=yes blocks module autoload: load and persist
+# the PPP, L2TP and IPsec modules here.
+install_l2tp() {
+    if ! command -v xl2tpd > /dev/null 2>&1 || ! command -v swanctl > /dev/null 2>&1 || ! command -v pppd > /dev/null 2>&1; then
+        case "${release}" in
+            ubuntu | debian | armbian) apt-get install -y -q strongswan-charon strongswan-swanctl libcharon-extra-plugins xl2tpd ppp > /dev/null 2>&1 ;;
+            fedora | amzn | virtuozzo | rhel | almalinux | rocky | ol | centos) (dnf install -y -q strongswan xl2tpd ppp || yum install -y -q strongswan xl2tpd ppp) > /dev/null 2>&1 ;;
+            arch | manjaro | parch) pacman -S --noconfirm --needed strongswan xl2tpd ppp > /dev/null 2>&1 ;;
+            opensuse-tumbleweed | opensuse-leap) zypper -q install -y strongswan xl2tpd ppp > /dev/null 2>&1 ;;
+            alpine) apk add strongswan xl2tpd ppp > /dev/null 2>&1 ;;
+            *) apt-get install -y -q strongswan-charon strongswan-swanctl libcharon-extra-plugins xl2tpd ppp > /dev/null 2>&1 ;;
+        esac
+    fi
+    if command -v systemctl > /dev/null 2>&1; then
+        systemctl disable --now strongswan.service strongswan-starter.service ipsec.service xl2tpd.service > /dev/null 2>&1
+    fi
+    local modules="ppp_generic ppp_async l2tp_core l2tp_netlink l2tp_ppp af_key xfrm_user esp4 xfrm4_tunnel xt_policy"
+    if command -v modprobe > /dev/null 2>&1; then
+        for m in $modules; do modprobe "$m" > /dev/null 2>&1; done
+    fi
+    if [[ -d /etc/modules-load.d ]]; then
+        printf '%s
+' $modules > /etc/modules-load.d/infinix-l2tp.conf
+    fi
+    return 0
+}
+
 install_base() {
     case "${release}" in
         ubuntu | debian | armbian)
@@ -2134,5 +2163,6 @@ case "${1:-}" in update | self-update | --force) set -- ;; esac
 echo -e "${green}Running...${plain}"
 install_base
 install_openvpn
+install_l2tp
 migrate_legacy_docker_panel
 install_x-ui $1

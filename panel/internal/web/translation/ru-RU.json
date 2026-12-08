@@ -110,7 +110,11 @@
     "saveQr": "Сохранить QR",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "Сервер",
+    "l2tpPsk": "Общий ключ (PSK)",
+    "l2tpHint": "На телефоне, ноутбуке или роутере создайте подключение «L2TP/IPsec PSK» с этими данными.",
+    "l2tpPlainAllowed": "Роутеры и модемы без IPsec могут подключаться и по простому L2TP (без шифрования)."
   },
   "menu": {
     "theme": "Тема",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Только Linux. Нужны strongSwan, xl2tpd и ppp (ставятся install/update). Телефоны и ноутбуки подключаются по L2TP/IPsec с общим ключом; роутеры и модемы могут использовать и простой L2TP, если он разрешён. Трафик попадает в Xray с тегом входящего \"l2tp\", поэтому к нему применяются правила маршрутизации и исходящие. Панель открывает UDP 500, 4500 и порт L2TP.",
+      "l2tpEnable": "Включить L2TP",
+      "l2tpEnableDesc": "Запустить сервер L2TP/IPsec на этой панели.",
+      "l2tpPsk": "Общий ключ IPsec",
+      "l2tpPskDesc": "Один ключ для всех клиентов: 8–64 символа, без кавычек и обратной косой черты. Смена ключа отключает всех.",
+      "l2tpPskGenerate": "Создать новый ключ",
+      "l2tpAllowPlain": "Разрешить простой L2TP",
+      "l2tpAllowPlainDesc": "Принимать L2TP без IPsec для роутеров и модемов, которые не умеют IPsec. Простой L2TP не шифруется.",
+      "l2tpPortDesc": "UDP-порт L2TP. Оставьте 1701: большинство встроенных клиентов не умеют его менять.",
+      "l2tpHostDesc": "Домен или IP, который видят клиенты. Оставьте пустым, чтобы использовать адрес, с которого открыта подписка (не за CDN).",
+      "l2tpOutboundDesc": "Направлять трафик L2TP через этот исходящий или балансировщик. Оставьте пустым, чтобы следовать правилам маршрутизации (тег входящего \"l2tp\").",
+      "l2tpClientsDesc": "Клиенты, которым разрешён L2TP. Логин и пароль те же, что и для OpenVPN. Лимит IP клиента ограничивает число сессий; отключённые, истёкшие и исчерпавшие трафик клиенты отключаются."
     },
     "xray": {
       "importRules": "Импорт правил",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "Пользователи",
+      "addUser": "Добавить пользователя"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan, xl2tpd или pppd не установлен",
+      "log": "Журнал L2TP",
+      "inactive": "Клиент отключён, истёк или исчерпал трафик; L2TP его не пускает."
     }
   },
   "tgbot": {

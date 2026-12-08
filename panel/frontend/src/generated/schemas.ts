@@ -62,6 +62,34 @@ export const SCHEMAS: Record<string, unknown> = {
       "ipLimitAllowlist": {
         "type": "string"
       },
+      "l2tpAllowPlain": {
+        "type": "boolean"
+      },
+      "l2tpClients": {
+        "description": "L2tpClients is a JSON array of the client emails allowed to use L2TP.",
+        "example": "[\"user1\"]",
+        "type": "string"
+      },
+      "l2tpEnable": {
+        "description": "L2TP server (Linux): L2TP/IPsec PSK and plain L2TP, entering Xray on the \"l2tp\" inbound tag.",
+        "type": "boolean"
+      },
+      "l2tpHost": {
+        "type": "string"
+      },
+      "l2tpOutbound": {
+        "type": "string"
+      },
+      "l2tpPort": {
+        "example": 1701,
+        "maximum": 65535,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "l2tpPsk": {
+        "example": "k9Xq2mPz7Rt4",
+        "type": "string"
+      },
       "ldapAutoCreate": {
         "type": "boolean"
       },
@@ -719,6 +747,13 @@ export const SCHEMAS: Record<string, unknown> = {
       "externalTrafficInformURI",
       "happLinkEnable",
       "ipLimitAllowlist",
+      "l2tpAllowPlain",
+      "l2tpClients",
+      "l2tpEnable",
+      "l2tpHost",
+      "l2tpOutbound",
+      "l2tpPort",
+      "l2tpPsk",
       "ldapAutoCreate",
       "ldapAutoDelete",
       "ldapBaseDN",
@@ -1002,6 +1037,34 @@ export const SCHEMAS: Record<string, unknown> = {
         "type": "boolean"
       },
       "ipLimitAllowlist": {
+        "type": "string"
+      },
+      "l2tpAllowPlain": {
+        "type": "boolean"
+      },
+      "l2tpClients": {
+        "description": "L2tpClients is a JSON array of the client emails allowed to use L2TP.",
+        "example": "[\"user1\"]",
+        "type": "string"
+      },
+      "l2tpEnable": {
+        "description": "L2TP server (Linux): L2TP/IPsec PSK and plain L2TP, entering Xray on the \"l2tp\" inbound tag.",
+        "type": "boolean"
+      },
+      "l2tpHost": {
+        "type": "string"
+      },
+      "l2tpOutbound": {
+        "type": "string"
+      },
+      "l2tpPort": {
+        "example": 1701,
+        "maximum": 65535,
+        "minimum": 0,
+        "type": "integer"
+      },
+      "l2tpPsk": {
+        "example": "k9Xq2mPz7Rt4",
         "type": "string"
       },
       "ldapAutoCreate": {
@@ -1671,6 +1734,13 @@ export const SCHEMAS: Record<string, unknown> = {
       "hasWechatToken",
       "hasWechatWebhookURL",
       "ipLimitAllowlist",
+      "l2tpAllowPlain",
+      "l2tpClients",
+      "l2tpEnable",
+      "l2tpHost",
+      "l2tpOutbound",
+      "l2tpPort",
+      "l2tpPsk",
       "ldapAutoCreate",
       "ldapAutoDelete",
       "ldapBaseDN",

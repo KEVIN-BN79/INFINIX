@@ -331,5 +331,6 @@ func (s *ClientService) DeleteOrphans() (int, error) {
 	}); err != nil {
 		return 0, err
 	}
+	dropTunnelAccessAll(emails)
 	return len(ids), nil
 }

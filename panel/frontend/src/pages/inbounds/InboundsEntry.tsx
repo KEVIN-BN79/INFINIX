@@ -1,9 +1,13 @@
 import { useLocation } from 'react-router';
 import InboundsPage from './InboundsPage';
-import OpenVPNPage from '@/pages/openvpn/OpenVPNPage';
+import TunnelPage from '@/pages/openvpn/TunnelPage';
 
-// The Inbounds menu holds the inbound list and the OpenVPN server page.
+// The Inbounds menu holds the inbound list and the OpenVPN and L2TP server pages.
 export default function InboundsEntry() {
   const { hash } = useLocation();
-  return hash === '#openvpn' ? <OpenVPNPage /> : <InboundsPage />;
+  if (hash === '#openvpn' || hash === '#l2tp') {
+    const kind = hash === '#l2tp' ? 'l2tp' : 'openvpn';
+    return <TunnelPage key={kind} kind={kind} />;
+  }
+  return <InboundsPage />;
 }

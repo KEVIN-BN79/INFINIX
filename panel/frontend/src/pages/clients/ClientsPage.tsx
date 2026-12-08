@@ -59,6 +59,8 @@ import { formatInboundLabel } from '@/lib/inbounds/label';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useWebSocket } from '@/hooks/useWebSocket';
 import { useClients } from '@/hooks/useClients';
+import { useAllSettings } from '@/api/queries/useAllSettings';
+import { parseEmails } from '@/pages/openvpn/tunnel';
 import { useNodesQuery } from '@/api/queries/useNodesQuery';
 import { useHostsQuery } from '@/api/queries/useHostsQuery';
 import { useDatepicker } from '@/hooks/useDatepicker';
@@ -322,6 +324,11 @@ function sortValueFor(column: string | null, order: 'ascend' | 'descend' | null)
 export default function ClientsPage() {
   const { t } = useTranslation();
   const { isDark, isUltra, antdThemeConfig } = useTheme();
+  const { allSetting: tunnelSetting } = useAllSettings();
+  const tunnelAccess = useMemo(() => {
+    const lower = (raw: string) => new Set(parseEmails(raw).map((e) => e.toLowerCase()));
+    return { openvpn: lower(tunnelSetting.openvpnClients), l2tp: lower(tunnelSetting.l2tpClients) };
+  }, [tunnelSetting.openvpnClients, tunnelSetting.l2tpClients]);
   const { datepicker } = useDatepicker();
   const { isMobile } = useMediaQuery();
   const [modal, modalContextHolder] = Modal.useModal();
@@ -1178,13 +1185,28 @@ export default function ClientsPage() {
         key: 'inboundIds',
         width: 170,
         render: (_v, record) => {
+          const email = record.email.toLowerCase();
+          const ids = record.inboundIds || EMPTY_INBOUND_IDS;
+          const tunnels = [
+            tunnelAccess.openvpn.has(email) && 'OpenVPN',
+            tunnelAccess.l2tp.has(email) && 'L2TP',
+          ].filter((v): v is string => !!v);
           return (
-            <ClientInboundChips
-              ids={record.inboundIds || EMPTY_INBOUND_IDS}
-              inboundsById={inboundsById}
-              protocolColors={INBOUND_PROTOCOL_COLORS}
-              chipLimit={INBOUND_CHIP_LIMIT}
-            />
+            <>
+              {tunnels.map((name) => (
+                <Tag key={name} color="purple">
+                  {name}
+                </Tag>
+              ))}
+              {(ids.length > 0 || tunnels.length === 0) && (
+                <ClientInboundChips
+                  ids={ids}
+                  inboundsById={inboundsById}
+                  protocolColors={INBOUND_PROTOCOL_COLORS}
+                  chipLimit={INBOUND_CHIP_LIMIT}
+                />
+              )}
+            </>
           );
         },
       },
@@ -1245,6 +1267,7 @@ export default function ClientsPage() {
       clientBucket,
       isOnline,
       inboundsById,
+      tunnelAccess,
       filters,
       allGroups,
       datepicker,

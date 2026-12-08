@@ -54,6 +54,9 @@ ProtectSystem=full
 # alias for older systemd, needed so ProtectSystem=full keeps /etc/infinix writable.
 ReadWritePaths=-/etc/infinix -/usr/local/infinix -/var/log/infinix
 ReadWriteDirectories=-/etc/infinix -/usr/local/infinix -/var/log/infinix
+# L2TP logins: pppd only reads its fixed /etc/ppp/chap-secrets.
+ReadWritePaths=-/etc/ppp
+ReadWriteDirectories=-/etc/ppp
 # A kernel-TUN WireGuard outbound zeroes net.ipv{4,6}.conf.*.rp_filter as Xray starts
 # (#6796). Reopen only /proc/sys/net: kernel.* (core_pattern among them) stays read-only.
 # No ReadWriteDirectories alias needed: ProtectKernelTunables itself requires systemd 232.
@@ -65,6 +68,10 @@ ProtectClock=yes
 # ProtectClock adds DeviceAllow=char-rtc, which turns on the device allowlist;
 # OpenVPN inbounds also need the TUN device (EPERM on /dev/net/tun otherwise).
 DeviceAllow=/dev/net/tun rw
+# L2TP: pppd needs /dev/ppp, and a pty from xl2tpd when kernel L2TP is absent.
+DeviceAllow=/dev/ppp rw
+DeviceAllow=/dev/ptmx rw
+DeviceAllow=char-pts rw
 ProtectHostname=yes
 # read-only rather than yes: installs keep TLS certs under /root/cert, and the
 # panel must still be able to read them.
@@ -74,9 +81,9 @@ RestrictRealtime=yes
 RestrictSUIDSGID=yes
 RestrictNamespaces=yes
 UMask=0077
-# AF_NETLINK for interface/route lookups and the ip(8) child used by the
-# AmneziaWG IPv6-alias feature.
-RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+# AF_NETLINK for interface/route lookups, the ip(8) child used by the
+# AmneziaWG IPv6-alias feature and strongSwan's XFRM; AF_PPPOX for L2TP's pppd.
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK AF_PPPOX
 # NET_ADMIN for ip(8)/tproxy, NET_BIND_SERVICE for ports below 1024, NET_RAW
 # for raw sockets and SO_BINDTODEVICE.
 #

@@ -17,6 +17,7 @@ import (
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/amneziawgnet"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/config"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/l2tp"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tuic"
@@ -499,7 +500,12 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 	if ovpn, err := s.settingService.GetOpenVPNSettings(); err != nil {
 		logger.Warning("read openvpn settings failed:", err)
 	} else if ovpn.Enable && openvpn.Supported() {
-		injectOpenVPN(xrayConfig, ovpn.Outbound)
+		injectTproxyInbound(xrayConfig, openvpn.InboundTag, openvpn.TproxyPort, ovpn.Outbound)
+	}
+	if l2, err := s.settingService.GetL2TPSettings(); err != nil {
+		logger.Warning("read l2tp settings failed:", err)
+	} else if l2.Enable && l2tp.Supported() {
+		injectTproxyInbound(xrayConfig, l2tp.InboundTag, l2tp.TproxyPort, l2.Outbound)
 	}
 
 	nodes, err := s.nodeService.ListOperational()
@@ -594,17 +600,17 @@ func injectPanelEgress(cfg *xray.Config, outboundTag string) {
 	})
 }
 
-// injectOpenVPN adds the loopback TPROXY inbound that OpenVPN traffic is
-// redirected into, tagged "openvpn" so routing rules can match it, and a rule
+// injectTproxyInbound adds the loopback TPROXY inbound a tunnel server's
+// traffic is redirected into, tagged so routing rules can match it, and a rule
 // to outboundTag (an outbound or balancer) when one is selected.
-func injectOpenVPN(cfg *xray.Config, outboundTag string) {
+func injectTproxyInbound(cfg *xray.Config, tag string, port int, outboundTag string) {
 	for i := range cfg.InboundConfigs {
-		if cfg.InboundConfigs[i].Tag == openvpn.InboundTag {
-			logger.Warning("openvpn: inbound tag [", openvpn.InboundTag, "] already exists, skipping injection")
+		if cfg.InboundConfigs[i].Tag == tag {
+			logger.Warning(tag+": inbound tag [", tag, "] already exists, skipping injection")
 			return
 		}
-		if cfg.InboundConfigs[i].Port == openvpn.TproxyPort {
-			logger.Warning("openvpn: port ", openvpn.TproxyPort, " is used by another inbound, skipping injection")
+		if cfg.InboundConfigs[i].Port == port {
+			logger.Warning(tag+": port ", port, " is used by another inbound, skipping injection")
 			return
 		}
 	}
@@ -612,12 +618,12 @@ func injectOpenVPN(cfg *xray.Config, outboundTag string) {
 		routing := map[string]any{}
 		if len(cfg.RouterConfig) > 0 {
 			if err := json.Unmarshal(cfg.RouterConfig, &routing); err != nil {
-				logger.Warning("openvpn: routing section is unparsable, skipping outbound rule:", err)
+				logger.Warning(tag+": routing section is unparsable, skipping outbound rule:", err)
 				routing = nil
 			}
 		}
 		if routing != nil && routingTargetExists(routing, cfg.OutboundConfigs, outboundTag) {
-			rule := map[string]any{"type": "field", "inboundTag": []any{openvpn.InboundTag}}
+			rule := map[string]any{"type": "field", "inboundTag": []any{tag}}
 			if routingTagIsBalancer(routing, outboundTag) {
 				rule["balancerTag"] = outboundTag
 			} else {
@@ -629,17 +635,17 @@ func injectOpenVPN(cfg *xray.Config, outboundTag string) {
 				cfg.RouterConfig = json_util.RawMessage(raw)
 			}
 		} else if routing != nil {
-			logger.Warning("openvpn: outbound [", outboundTag, "] not found, using the routing rules only")
+			logger.Warning(tag+": outbound [", outboundTag, "] not found, using the routing rules only")
 		}
 	}
 	cfg.InboundConfigs = append(cfg.InboundConfigs, xray.InboundConfig{
 		Listen:         json_util.RawMessage(`"127.0.0.1"`),
-		Port:           openvpn.TproxyPort,
+		Port:           port,
 		Protocol:       "tunnel",
 		Settings:       json_util.RawMessage(`{"network":"tcp,udp","allowedNetwork":"tcp,udp","followRedirect":true}`),
 		StreamSettings: json_util.RawMessage(`{"sockopt":{"tproxy":"tproxy"}}`),
 		Sniffing:       json_util.RawMessage(`{"enabled":true,"destOverride":["http","tls","quic"],"routeOnly":true}`),
-		Tag:            openvpn.InboundTag,
+		Tag:            tag,
 	})
 }
 

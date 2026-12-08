@@ -1,6 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Button, Card, Col, ConfigProvider, Layout, Row, Space, Spin, Tag, message } from 'antd';
+import {
+  Alert,
+  Button,
+  Card,
+  Col,
+  ConfigProvider,
+  Layout,
+  Row,
+  Space,
+  Spin,
+  Tag,
+  message,
+} from 'antd';
 import { ReloadOutlined } from '@ant-design/icons';
 
 import { HttpUtil } from '@/utils';
@@ -10,9 +22,12 @@ import { useAllSettings } from '@/api/queries/useAllSettings';
 import { AllSettingSchema } from '@/schemas/setting';
 import AppSidebar from '@/layouts/AppSidebar';
 import OpenVPNTab from '@/pages/settings/OpenVPNTab';
+import L2TPTab from '@/pages/l2tp/L2TPTab';
+import TunnelUsers from '@/pages/openvpn/TunnelUsers';
+import { parseEmails, type TunnelKind } from '@/pages/openvpn/tunnel';
 import '@/pages/settings/SettingsPage.css';
 
-interface OpenVPNStatus {
+interface TunnelStatus {
   supported: boolean;
   installed: boolean;
   running: boolean;
@@ -20,7 +35,13 @@ interface OpenVPNStatus {
   log: string[] | null;
 }
 
-export default function OpenVPNPage() {
+const TEXT = {
+  openvpn: { notInstalled: 'pages.openvpn.notInstalled', log: 'pages.openvpn.log' },
+  l2tp: { notInstalled: 'pages.l2tp.notInstalled', log: 'pages.l2tp.log' },
+} as const;
+
+/** The OpenVPN or L2TP server page: settings, users, status and log. */
+export default function TunnelPage({ kind }: { kind: TunnelKind }) {
   const { t } = useTranslation();
   const { isDark, isUltra, antdThemeConfig } = useTheme();
   const [messageApi, messageContextHolder] = message.useMessage();
@@ -29,14 +50,14 @@ export default function OpenVPNPage() {
   }, [messageApi]);
 
   const { allSetting, updateSetting, fetched, spinning, saveDisabled, saveAll } = useAllSettings();
-  const [status, setStatus] = useState<OpenVPNStatus | null>(null);
+  const [status, setStatus] = useState<TunnelStatus | null>(null);
 
   const loadStatus = useCallback(async () => {
-    const msg = (await HttpUtil.post('/panel/api/setting/openvpnStatus', undefined, {
+    const msg = (await HttpUtil.post(`/panel/api/setting/${kind}Status`, undefined, {
       silent: true,
-    })) as { success?: boolean; obj?: OpenVPNStatus };
+    })) as { success?: boolean; obj?: TunnelStatus };
     if (msg?.success && msg.obj) setStatus(msg.obj);
-  }, []);
+  }, [kind]);
 
   useEffect(() => {
     const first = window.setTimeout(loadStatus, 0);
@@ -58,14 +79,21 @@ export default function OpenVPNPage() {
     window.setTimeout(loadStatus, 12_000);
   }
 
+  const enabled = kind === 'l2tp' ? allSetting.l2tpEnable : allSetting.openvpnEnable;
+  const emails = parseEmails(kind === 'l2tp' ? allSetting.l2tpClients : allSetting.openvpnClients);
+
   const pageClass = ['settings-page', isDark && 'is-dark', isUltra && 'is-ultra']
     .filter(Boolean)
     .join(' ');
 
-  let state: { color: string; text: string } = { color: 'default', text: t('pages.openvpn.stopped') };
-  if (status && !status.supported) state = { color: 'warning', text: t('pages.openvpn.unsupported') };
+  let state: { color: string; text: string } = {
+    color: 'default',
+    text: t('pages.openvpn.stopped'),
+  };
+  if (status && !status.supported)
+    state = { color: 'warning', text: t('pages.openvpn.unsupported') };
   else if (status && !status.installed)
-    state = { color: 'error', text: t('pages.openvpn.notInstalled') };
+    state = { color: 'error', text: t(TEXT[kind].notInstalled) };
   else if (status?.running) state = { color: 'success', text: t('pages.openvpn.running') };
 
   return (
@@ -95,12 +123,21 @@ export default function OpenVPNPage() {
                   </Col>
                   <Col span={24}>
                     <Card>
-                      <OpenVPNTab allSetting={allSetting} updateSetting={updateSetting} />
+                      {kind === 'l2tp' ? (
+                        <L2TPTab allSetting={allSetting} updateSetting={updateSetting} />
+                      ) : (
+                        <OpenVPNTab allSetting={allSetting} updateSetting={updateSetting} />
+                      )}
                     </Card>
                   </Col>
-                  {allSetting.openvpnEnable && status && (
+                  {enabled && (
                     <Col span={24}>
-                      <Card title={t('pages.openvpn.log')}>
+                      <TunnelUsers kind={kind} emails={emails} />
+                    </Col>
+                  )}
+                  {enabled && status && (
+                    <Col span={24}>
+                      <Card title={t(TEXT[kind].log)}>
                         {status.error && (
                           <Alert
                             type="error"

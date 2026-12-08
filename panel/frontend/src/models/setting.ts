@@ -29,6 +29,13 @@ export class AllSetting {
   openvpnHost = '';
   openvpnOutbound = '';
   openvpnClients = '[]';
+  l2tpEnable = false;
+  l2tpPort = 1701;
+  l2tpPsk = '';
+  l2tpAllowPlain = false;
+  l2tpHost = '';
+  l2tpOutbound = '';
+  l2tpClients = '[]';
   networkTrafficMode: NetworkTrafficMode = 'legacy';
   networkTrafficInterface = '';
   pageSize = 25;

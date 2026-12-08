@@ -110,7 +110,11 @@
     "saveQr": "保存二维码",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "服务器",
+    "l2tpPsk": "预共享密钥 (PSK)",
+    "l2tpHint": "在手机、电脑或路由器中添加 \"L2TP/IPsec PSK\" 连接，填入以下信息。",
+    "l2tpPlainAllowed": "不支持 IPsec 的路由器和调制解调器也可以使用纯 L2TP（不加密）连接。"
   },
   "menu": {
     "theme": "主题",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "仅限 Linux。需要 strongSwan、xl2tpd 和 ppp（由 install/update 安装）。手机和电脑使用 L2TP/IPsec 和预共享密钥连接；允许时路由器和调制解调器也可使用纯 L2TP。客户端流量以入站标签 \"l2tp\" 进入 Xray，因此路由规则和出站对其生效。面板会开放 UDP 500、4500 和 L2TP 端口。",
+      "l2tpEnable": "启用 L2TP",
+      "l2tpEnableDesc": "在此面板上运行 L2TP/IPsec 服务器。",
+      "l2tpPsk": "IPsec 预共享密钥",
+      "l2tpPskDesc": "所有客户端共用一个密钥：8 到 64 个字符，不含引号或反斜杠。修改后所有人都会断开。",
+      "l2tpPskGenerate": "生成新密钥",
+      "l2tpAllowPlain": "允许纯 L2TP",
+      "l2tpAllowPlainDesc": "同时接受不带 IPsec 的 L2TP，供不支持 IPsec 的路由器和调制解调器使用。纯 L2TP 不加密。",
+      "l2tpPortDesc": "L2TP 的 UDP 端口。请保持 1701：大多数系统自带客户端无法修改。",
+      "l2tpHostDesc": "向客户端显示的域名或 IP。留空则使用打开订阅时的地址（不能在 CDN 后面）。",
+      "l2tpOutboundDesc": "通过此出站或负载均衡器发送 L2TP 流量。留空则遵循路由规则（入站标签 \"l2tp\"）。",
+      "l2tpClientsDesc": "可以使用 L2TP 的客户端。用户名和密码与 OpenVPN 相同。客户端的 IP 限制即同时会话上限；已禁用、已过期或流量用尽的客户端会被断开。"
     },
     "xray": {
       "importRules": "导入规则",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "用户",
+      "addUser": "添加用户"
+    },
+    "l2tp": {
+      "notInstalled": "未安装 strongSwan、xl2tpd 或 pppd",
+      "log": "L2TP 日志",
+      "inactive": "该客户端已禁用、已过期或流量用尽，L2TP 会拒绝它。"
     }
   },
   "tgbot": {

@@ -103,6 +103,7 @@ func (s *ClientService) ReapSyncOrphans() (int, error) {
 			continue
 		}
 		reaped += len(batch)
+		dropTunnelAccessAll(batch)
 		logger.Infof("reaped %d client(s) confirmed removed on their node", len(batch))
 	}
 	return reaped, nil

@@ -26,6 +26,12 @@ interface SubPageData {
   openvpnUrl?: string;
   openvpnUsername?: string;
   openvpnPassword?: string;
+  l2tpServer?: string;
+  l2tpPort?: number;
+  l2tpPsk?: string;
+  l2tpAllowPlain?: boolean;
+  l2tpUsername?: string;
+  l2tpPassword?: string;
   downloadByte?: string | number;
   uploadByte?: string | number;
   usedByte?: string | number;

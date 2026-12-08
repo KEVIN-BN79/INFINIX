@@ -62,6 +62,36 @@ _openapi:
         gateways. Requires WeChat notifications to be enabled.
       url: '#send-a-text-test-notification-using-the-saved-wechat-destination-supports-wecom-group-robots-and-compatible-personal-wechat-webhook-gateways-requires-wechat-notifications-to-be-enabled'
     - depth: 2
+      title: 'Report the OpenVPN server state: whether the host supports it, whether
+        the openvpn binary is installed, whether it runs, the last error and its
+        recent log lines.'
+      url: '#report-the-openvpn-server-state-whether-the-host-supports-it-whether-the-openvpn-binary-is-installed-whether-it-runs-the-last-error-and-its-recent-log-lines'
+    - depth: 2
+      title: "Return a client's OpenVPN login (generated on first use) and its .ovpn
+        profile. Query: email (empty returns only serverEnabled). enabled is
+        false when OpenVPN is off or the client is not in the OpenVPN client
+        list."
+      url: '#return-a-clients-openvpn-login-generated-on-first-use-and-its-ovpn-profile-query-email-empty-returns-only-serverenabled-enabled-is-false-when-openvpn-is-off-or-the-client-is-not-in-the-openvpn-client-list'
+    - depth: 2
+      title: 'Turn OpenVPN on or off for one client. Form fields: email, enabled (true
+        or false).'
+      url: '#turn-openvpn-on-or-off-for-one-client-form-fields-email-enabled-true-or-false'
+    - depth: 2
+      title: 'Report the L2TP server state: whether the host supports it, whether
+        strongSwan, xl2tpd and pppd are installed, whether it runs, the last
+        error and its recent log lines.'
+      url: '#report-the-l2tp-server-state-whether-the-host-supports-it-whether-strongswan-xl2tpd-and-pppd-are-installed-whether-it-runs-the-last-error-and-its-recent-log-lines'
+    - depth: 2
+      title: "Return a client's L2TP login (shared with OpenVPN, generated on first
+        use), the server address, port and IPsec pre-shared key. Query: email
+        (empty returns only serverEnabled). enabled is false when L2TP is off or
+        the client is not in the L2TP client list."
+      url: '#return-a-clients-l2tp-login-shared-with-openvpn-generated-on-first-use-the-server-address-port-and-ipsec-pre-shared-key-query-email-empty-returns-only-serverenabled-enabled-is-false-when-l2tp-is-off-or-the-client-is-not-in-the-l2tp-client-list'
+    - depth: 2
+      title: 'Turn L2TP on or off for one client. Form fields: email, enabled (true or
+        false).'
+      url: '#turn-l2tp-on-or-off-for-one-client-form-fields-email-enabled-true-or-false'
+    - depth: 2
       title: Return the built-in default Xray JSON config template that ships with
         this panel version.
       url: '#return-the-built-in-default-xray-json-config-template-that-ships-with-this-panel-version'
@@ -109,6 +139,30 @@ _openapi:
           Supports WeCom group robots and compatible personal WeChat webhook
           gateways. Requires WeChat notifications to be enabled.
         id: send-a-text-test-notification-using-the-saved-wechat-destination-supports-wecom-group-robots-and-compatible-personal-wechat-webhook-gateways-requires-wechat-notifications-to-be-enabled
+      - content: 'Report the OpenVPN server state: whether the host supports it, whether
+          the openvpn binary is installed, whether it runs, the last error and
+          its recent log lines.'
+        id: report-the-openvpn-server-state-whether-the-host-supports-it-whether-the-openvpn-binary-is-installed-whether-it-runs-the-last-error-and-its-recent-log-lines
+      - content: "Return a client's OpenVPN login (generated on first use) and its .ovpn
+          profile. Query: email (empty returns only serverEnabled). enabled is
+          false when OpenVPN is off or the client is not in the OpenVPN client
+          list."
+        id: return-a-clients-openvpn-login-generated-on-first-use-and-its-ovpn-profile-query-email-empty-returns-only-serverenabled-enabled-is-false-when-openvpn-is-off-or-the-client-is-not-in-the-openvpn-client-list
+      - content: 'Turn OpenVPN on or off for one client. Form fields: email, enabled
+          (true or false).'
+        id: turn-openvpn-on-or-off-for-one-client-form-fields-email-enabled-true-or-false
+      - content: 'Report the L2TP server state: whether the host supports it, whether
+          strongSwan, xl2tpd and pppd are installed, whether it runs, the last
+          error and its recent log lines.'
+        id: report-the-l2tp-server-state-whether-the-host-supports-it-whether-strongswan-xl2tpd-and-pppd-are-installed-whether-it-runs-the-last-error-and-its-recent-log-lines
+      - content: "Return a client's L2TP login (shared with OpenVPN, generated on first
+          use), the server address, port and IPsec pre-shared key. Query: email
+          (empty returns only serverEnabled). enabled is false when L2TP is off
+          or the client is not in the L2TP client list."
+        id: return-a-clients-l2tp-login-shared-with-openvpn-generated-on-first-use-the-server-address-port-and-ipsec-pre-shared-key-query-email-empty-returns-only-serverenabled-enabled-is-false-when-l2tp-is-off-or-the-client-is-not-in-the-l2tp-client-list
+      - content: 'Turn L2TP on or off for one client. Form fields: email, enabled (true
+          or false).'
+        id: turn-l2tp-on-or-off-for-one-client-form-fields-email-enabled-true-or-false
       - content: Return the built-in default Xray JSON config template that ships with
           this panel version.
         id: return-the-built-in-default-xray-json-config-template-that-ships-with-this-panel-version
@@ -128,7 +182,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/openvpnStatus","method":"post"},{"path":"/panel/api/setting/openvpnClient","method":"get"},{"path":"/panel/api/setting/openvpnClientSet","method":"post"},{"path":"/panel/api/setting/l2tpStatus","method":"post"},{"path":"/panel/api/setting/l2tpClient","method":"get"},{"path":"/panel/api/setting/l2tpClientSet","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
     </>
   );
 }

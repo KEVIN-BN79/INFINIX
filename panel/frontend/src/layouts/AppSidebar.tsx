@@ -6,6 +6,7 @@ import { Drawer, Layout, Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import {
   ApartmentOutlined,
+  ApiOutlined,
   CloseOutlined,
   CloudServerOutlined,
   ClusterOutlined,
@@ -262,12 +263,12 @@ export default function AppSidebar() {
   const selectedKey = settingsActive
     ? `/settings${hash || '#general'}`
     : inboundsActive
-      ? `/inbounds${hash === '#openvpn' ? '#openvpn' : '#list'}`
+      ? `/inbounds${hash === '#openvpn' || hash === '#l2tp' ? hash : '#list'}`
       : xrayActive
-      ? `/xray${hash || '#basic'}`
-      : pathname === ''
-        ? '/'
-        : pathname;
+        ? `/xray${hash || '#basic'}`
+        : pathname === ''
+          ? '/'
+          : pathname;
 
   const openSubmenu = settingsActive
     ? '/settings'
@@ -304,6 +305,11 @@ export default function AppSidebar() {
                 key: '/inbounds#openvpn',
                 icon: <SafetyCertificateOutlined aria-hidden />,
                 label: 'OpenVPN',
+              },
+              {
+                key: '/inbounds#l2tp',
+                icon: <ApiOutlined aria-hidden />,
+                label: 'L2TP',
               },
             ],
           };

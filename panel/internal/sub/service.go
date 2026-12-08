@@ -585,7 +585,14 @@ func (s *SubService) getSubs(subId string) ([]string, []string, int64, xray.Clie
 	}
 
 	if len(inbounds) == 0 && len(externalLinks) == 0 {
-		return nil, nil, 0, traffic, nil
+		// An OpenVPN/L2TP-only client has no links, but still has a page.
+		rec, ok, err := service.TunnelOnlyClient(subId)
+		if err != nil || !ok {
+			return nil, nil, 0, traffic, err
+		}
+		traffic, lastOnline := s.AggregateTrafficByEmails([]string{rec.Email})
+		traffic.Enable = rec.Enable
+		return []string{}, []string{rec.Email}, lastOnline, traffic, nil
 	}
 
 	seenEmails := make(map[string]struct{})

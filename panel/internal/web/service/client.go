@@ -70,6 +70,9 @@ type ClientCreatePayload struct {
 	InboundIds []int                  `json:"inboundIds"`
 	LimitHwid  int                    `json:"-"`
 	Traffic    *ClientPortableTraffic `json:"traffic,omitempty"`
+	// Openvpn and L2tp grant those servers; with either, no inbound is required.
+	Openvpn bool `json:"openvpn,omitempty"`
+	L2tp    bool `json:"l2tp,omitempty"`
 }
 
 const sqlInChunk = 400
@@ -84,6 +87,8 @@ func (p *ClientCreatePayload) UnmarshalJSON(data []byte) error {
 		Client     json.RawMessage        `json:"client"`
 		InboundIds []int                  `json:"inboundIds"`
 		Traffic    *ClientPortableTraffic `json:"traffic"`
+		Openvpn    bool                   `json:"openvpn"`
+		L2tp       bool                   `json:"l2tp"`
 	}
 	if err := json.Unmarshal(data, &raw); err != nil {
 		return err
@@ -98,6 +103,7 @@ func (p *ClientCreatePayload) UnmarshalJSON(data []byte) error {
 	p.InboundIds = raw.InboundIds
 	p.LimitHwid = withHwid.LimitHwid
 	p.Traffic = raw.Traffic
+	p.Openvpn, p.L2tp = raw.Openvpn, raw.L2tp
 	// Omit enable → true (legacy API); explicit false is preserved (#6478).
 	var keys map[string]json.RawMessage
 	if len(raw.Client) > 0 && json.Unmarshal(raw.Client, &keys) == nil {
@@ -113,9 +119,13 @@ func (p ClientCreatePayload) MarshalJSON() ([]byte, error) {
 		Client     clientPayloadWithHwid  `json:"client"`
 		InboundIds []int                  `json:"inboundIds"`
 		Traffic    *ClientPortableTraffic `json:"traffic,omitempty"`
+		Openvpn    bool                   `json:"openvpn,omitempty"`
+		L2tp       bool                   `json:"l2tp,omitempty"`
 	}{
 		Client:     clientPayloadWithHwid{Client: p.Client, LimitHwid: p.LimitHwid},
 		InboundIds: p.InboundIds,
 		Traffic:    p.Traffic,
+		Openvpn:    p.Openvpn,
+		L2tp:       p.L2tp,
 	})
 }

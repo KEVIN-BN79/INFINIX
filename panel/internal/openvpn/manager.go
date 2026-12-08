@@ -1,7 +1,7 @@
 package openvpn
 
 import (
-	"errors"
+	"context"
 	"fmt"
 	"os"
 	"os/exec"
@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
 )
 
 const (
@@ -192,7 +193,7 @@ func (m *Manager) Reconcile(d Desired) {
 		return
 	}
 	killStale(dir)
-	cmd := exec.Command(bin, "--cd", dir, "--config", "server.conf", "--writepid", "openvpn.pid")
+	cmd := exec.CommandContext(context.Background(), bin, "--cd", dir, "--config", "server.conf", "--writepid", "openvpn.pid")
 	cmd.Stdout, cmd.Stderr = m.out, m.out
 	if err := cmd.Start(); err != nil {
 		m.lastErr = "start openvpn: " + err.Error()
@@ -209,7 +210,7 @@ func (m *Manager) Reconcile(d Desired) {
 		close(done)
 		logger.Warning("openvpn: process exited:", err)
 	}()
-	if err := setupRedirect(); err != nil {
+	if err := redirect.Setup(); err != nil {
 		m.lastErr = "traffic redirect into Xray failed: " + err.Error()
 		logger.Warning("openvpn:", m.lastErr)
 	} else {
@@ -239,9 +240,21 @@ func (m *Manager) stopLocked() {
 		}
 	}
 	if m.cmd != nil {
-		teardownRedirect()
+		redirect.Teardown()
 	}
 	m.cmd, m.done, m.conf, m.auth = nil, nil, "", nil
+}
+
+// CollectTraffic returns each client's bytes since the last call and the
+// emails with a live session.
+func (m *Manager) CollectTraffic() ([]Traffic, []string) {
+	m.mu.Lock()
+	auth := m.auth
+	m.mu.Unlock()
+	if auth == nil {
+		return nil, nil
+	}
+	return auth.collect()
 }
 
 // StopAll stops the server; used on panel shutdown.
@@ -271,45 +284,8 @@ func killStale(dir string) {
 	}
 }
 
-func run(name string, args ...string) error {
-	out, err := exec.Command(name, args...).CombinedOutput()
-	if err != nil {
-		return fmt.Errorf("%s %s: %v: %s", name, strings.Join(args, " "), err, strings.TrimSpace(string(out)))
-	}
-	return nil
-}
-
-// setupRedirect sends every TCP/UDP packet from the tunnel into Xray's
-// loopback TPROXY inbound, so the panel's routing picks the outbound.
-func setupRedirect() error {
-	teardownRedirect()
-	port := strconv.Itoa(TproxyPort)
-	steps := [][]string{
-		{"iptables", "-t", "mangle", "-N", chain},
-		{"iptables", "-t", "mangle", "-A", chain, "-d", subnetCIDR, "-j", "RETURN"},
-		{"iptables", "-t", "mangle", "-A", chain, "-p", "tcp", "-j", "TPROXY", "--on-ip", "127.0.0.1", "--on-port", port, "--tproxy-mark", fwmark},
-		{"iptables", "-t", "mangle", "-A", chain, "-p", "udp", "-j", "TPROXY", "--on-ip", "127.0.0.1", "--on-port", port, "--tproxy-mark", fwmark},
-		{"iptables", "-t", "mangle", "-A", "PREROUTING", "-i", tunDevice, "-j", chain},
-		{"ip", "rule", "add", "fwmark", fwmark, "lookup", routeTable},
-		{"ip", "route", "add", "local", "0.0.0.0/0", "dev", "lo", "table", routeTable},
-	}
-	var errs []error
-	for _, s := range steps {
-		if err := run(s[0], s[1:]...); err != nil {
-			errs = append(errs, err)
-		}
-	}
-	// TPROXY delivers to a socket on 127.0.0.1; let packets from the tunnel reach it.
-	_ = os.WriteFile("/proc/sys/net/ipv4/conf/all/route_localnet", []byte("1"), 0o644)
-	_ = os.WriteFile("/proc/sys/net/ipv4/conf/"+tunDevice+"/rp_filter", []byte("0"), 0o644)
-	_ = os.WriteFile("/proc/sys/net/ipv4/conf/all/rp_filter", []byte("0"), 0o644)
-	return errors.Join(errs...)
-}
-
-func teardownRedirect() {
-	_ = run("iptables", "-t", "mangle", "-D", "PREROUTING", "-i", tunDevice, "-j", chain)
-	_ = run("iptables", "-t", "mangle", "-F", chain)
-	_ = run("iptables", "-t", "mangle", "-X", chain)
-	_ = run("ip", "rule", "del", "fwmark", fwmark, "lookup", routeTable)
-	_ = run("ip", "route", "del", "local", "0.0.0.0/0", "dev", "lo", "table", routeTable)
+// redirect sends the tunnel's traffic into the "openvpn" Xray inbound.
+var redirect = tproxy.Redirect{
+	Chain: chain, Iface: tunDevice, Subnet: subnetCIDR,
+	Port: TproxyPort, Mark: fwmark, Table: routeTable,
 }

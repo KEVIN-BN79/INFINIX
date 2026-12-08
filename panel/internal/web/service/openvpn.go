@@ -3,6 +3,7 @@ package service
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"slices"
 	"strings"
 	"sync"
@@ -10,9 +11,12 @@ import (
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/random"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/xray"
+
+	"gorm.io/gorm"
 )
 
 // OpenVPNService maps the OpenVPN settings and clients onto the server.
@@ -243,24 +247,133 @@ func (s *OpenVPNService) ClientInfoForSub(subID, requestHost string) (OpenVPNCli
 
 // SetClient adds or removes a client email from the OpenVPN client list.
 func (s *OpenVPNService) SetClient(email string, enabled bool) error {
+	return setAccessList(&s.settingService, "openvpnClients", email, enabled)
+}
+
+// setAccessList adds or removes an email in a stored JSON email list.
+func setAccessList(settings *SettingService, key, email string, enabled bool) error {
 	openvpnCredMu.Lock()
 	defer openvpnCredMu.Unlock()
-	o, err := s.settingService.GetOpenVPNSettings()
+	return editAccessListLocked(settings, key, func(list []string) []string {
+		list = slices.DeleteFunc(list, func(e string) bool { return strings.EqualFold(e, email) })
+		if enabled {
+			list = append(list, email)
+		}
+		return list
+	})
+}
+
+func editAccessListLocked(settings *SettingService, key string, edit func([]string) []string) error {
+	raw, err := settings.getString(key)
 	if err != nil {
 		return err
 	}
-	list := slices.DeleteFunc(o.Clients, func(e string) bool { return strings.EqualFold(e, email) })
-	if enabled {
-		list = append(list, email)
+	var list []string
+	if strings.TrimSpace(raw) != "" {
+		if err := json.Unmarshal([]byte(raw), &list); err != nil {
+			return fmt.Errorf("%s is not a JSON array: %w", key, err)
+		}
+	}
+	before := slices.Clone(list)
+	list = edit(list)
+	if raw != "" && slices.Equal(before, list) {
+		return nil
 	}
 	if list == nil {
 		list = []string{}
 	}
-	raw, err := json.Marshal(list)
+	next, err := json.Marshal(list)
 	if err != nil {
 		return err
 	}
-	return s.settingService.setString("openvpnClients", string(raw))
+	return settings.setString(key, string(next))
+}
+
+// tunnelAccessKeys are the stored lists that grant a client OpenVPN or L2TP.
+var tunnelAccessKeys = []string{"openvpnClients", "l2tpClients"}
+
+// RenameTunnelAccess carries a renamed client's OpenVPN/L2TP access and login.
+func RenameTunnelAccess(oldEmail, newEmail string) error {
+	if strings.EqualFold(oldEmail, newEmail) {
+		return nil
+	}
+	return editTunnelAccess(oldEmail, func(list []string) []string {
+		for i, e := range list {
+			if strings.EqualFold(e, oldEmail) {
+				list[i] = newEmail
+			}
+		}
+		return list
+	}, func(creds map[string]openvpnCred) {
+		if c, ok := creds[strings.ToLower(oldEmail)]; ok {
+			creds[strings.ToLower(newEmail)] = c
+			delete(creds, strings.ToLower(oldEmail))
+		}
+	})
+}
+
+// DropTunnelAccess forgets a deleted client's OpenVPN/L2TP access and login.
+func DropTunnelAccess(email string) error {
+	return editTunnelAccess(email, func(list []string) []string {
+		return slices.DeleteFunc(list, func(e string) bool { return strings.EqualFold(e, email) })
+	}, func(creds map[string]openvpnCred) {
+		delete(creds, strings.ToLower(email))
+	})
+}
+
+// TunnelOnlyClient returns the client of a subscription that has OpenVPN or
+// L2TP access; ok is false when there is none.
+func TunnelOnlyClient(subID string) (model.ClientRecord, bool, error) {
+	var rec model.ClientRecord
+	if subID == "" {
+		return rec, false, nil
+	}
+	err := database.GetDB().Where("sub_id = ?", subID).First(&rec).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return rec, false, nil
+	}
+	if err != nil {
+		return rec, false, err
+	}
+	settings := &SettingService{}
+	for _, key := range tunnelAccessKeys {
+		raw, err := settings.getString(key)
+		if err != nil {
+			return rec, false, err
+		}
+		var list []string
+		_ = json.Unmarshal([]byte(raw), &list)
+		if slices.ContainsFunc(list, func(e string) bool { return strings.EqualFold(e, rec.Email) }) {
+			return rec, true, nil
+		}
+	}
+	return rec, false, nil
+}
+
+func dropTunnelAccessAll(emails []string) {
+	for _, email := range emails {
+		if err := DropTunnelAccess(email); err != nil {
+			logger.Warning("drop openvpn/l2tp access of", email, "failed:", err)
+		}
+	}
+}
+
+func editTunnelAccess(email string, editList func([]string) []string, editCreds func(map[string]openvpnCred)) error {
+	openvpnCredMu.Lock()
+	defer openvpnCredMu.Unlock()
+	settings := &SettingService{}
+	for _, key := range tunnelAccessKeys {
+		if err := editAccessListLocked(settings, key, editList); err != nil {
+			return err
+		}
+	}
+	o := OpenVPNService{}
+	creds := o.loadCreds()
+	if _, ok := creds[strings.ToLower(email)]; !ok {
+		return nil
+	}
+	editCreds(creds)
+	return o.saveCreds(creds)
 }
 
 func openvpnFileName(email string) string {

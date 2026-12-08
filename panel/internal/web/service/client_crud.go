@@ -233,7 +233,8 @@ func (s *ClientService) Create(inboundSvc *InboundService, payload *ClientCreate
 		client.ForwardedPorts = nil
 	}
 	client.ClientHostRuleIds = model.NormalizeClientHostRuleIds(client.ClientHostRuleIds)
-	if len(payload.InboundIds) == 0 {
+	tunnelOnly := len(payload.InboundIds) == 0
+	if tunnelOnly && !payload.Openvpn && !payload.L2tp {
 		return false, common.NewError("at least one inbound is required")
 	}
 
@@ -253,6 +254,9 @@ func (s *ClientService) Create(inboundSvc *InboundService, payload *ClientCreate
 		return false, err
 	}
 	emailTaken := !errors.Is(err, gorm.ErrRecordNotFound)
+	if emailTaken && tunnelOnly {
+		return false, common.NewError("email already in use:", client.Email)
+	}
 	if emailTaken {
 		if existing.SubID == "" || existing.SubID != client.SubID {
 			return false, common.NewError("email already in use:", client.Email)
@@ -285,6 +289,11 @@ func (s *ClientService) Create(inboundSvc *InboundService, payload *ClientCreate
 		}
 	}
 
+	if tunnelOnly {
+		if err := createTunnelOnlyClient(client); err != nil {
+			return false, err
+		}
+	}
 	// Prepared before any inbound is written: fillProtocolDefaults mints the
 	// shared credentials on the first inbound and every later one reuses them.
 	adds := make([]*model.Inbound, 0, len(payload.InboundIds))
@@ -331,7 +340,37 @@ func (s *ClientService) Create(inboundSvc *InboundService, payload *ClientCreate
 			return needRestart, err
 		}
 	}
+	settings := &SettingService{}
+	if payload.Openvpn {
+		if err := setAccessList(settings, "openvpnClients", client.Email, true); err != nil {
+			return needRestart, err
+		}
+	}
+	if payload.L2tp {
+		if err := setAccessList(settings, "l2tpClients", client.Email, true); err != nil {
+			return needRestart, err
+		}
+	}
 	return needRestart, s.setClientLimitHwidByEmail(client.Email, payload.LimitHwid)
+}
+
+// createTunnelOnlyClient stores a client that has no inbound, only OpenVPN or
+// L2TP access, with the traffic row the quota and expiry loops enforce.
+func createTunnelOnlyClient(client model.Client) error {
+	if name := strings.TrimSpace(client.Group); name != "" {
+		group, err := database.EnsureClientGroup(database.GetDB(), name)
+		if err != nil {
+			return err
+		}
+		client.Group = group.Name
+	}
+	rec := client.ToRecord()
+	return runSerializedTx(func(tx *gorm.DB) error {
+		if err := tx.Create(rec).Error; err != nil {
+			return err
+		}
+		return (&InboundService{}).AddClientStat(tx, 0, &client)
+	})
 }
 
 // inboundFanoutConcurrency caps how many inbounds one client op applies at
@@ -924,6 +963,9 @@ func (s *ClientService) update(inboundSvc *InboundService, id int, updated model
 		}); err != nil {
 			return needRestart, err
 		}
+		if err := RenameTunnelAccess(existing.Email, updated.Email); err != nil {
+			return needRestart, err
+		}
 	}
 
 	if len(inboundIds) == 0 {
@@ -1130,7 +1172,7 @@ func (s *ClientService) Delete(inboundSvc *InboundService, id int, keepTraffic b
 		withdrawClientTombstones(existing.Email)
 		return needRestart, err
 	}
-	return needRestart, nil
+	return needRestart, DropTunnelAccess(existing.Email)
 }
 
 // hasTunnelAttachment reports whether any of inboundIds is a currently

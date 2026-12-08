@@ -88,6 +88,34 @@
           "ipLimitAllowlist": {
             "type": "string"
           },
+          "l2tpAllowPlain": {
+            "type": "boolean"
+          },
+          "l2tpClients": {
+            "description": "L2tpClients is a JSON array of the client emails allowed to use L2TP.",
+            "example": "[\"user1\"]",
+            "type": "string"
+          },
+          "l2tpEnable": {
+            "description": "L2TP server (Linux): L2TP/IPsec PSK and plain L2TP, entering Xray on the \"l2tp\" inbound tag.",
+            "type": "boolean"
+          },
+          "l2tpHost": {
+            "type": "string"
+          },
+          "l2tpOutbound": {
+            "type": "string"
+          },
+          "l2tpPort": {
+            "example": 1701,
+            "maximum": 65535,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "l2tpPsk": {
+            "example": "k9Xq2mPz7Rt4",
+            "type": "string"
+          },
           "ldapAutoCreate": {
             "type": "boolean"
           },
@@ -745,6 +773,13 @@
           "externalTrafficInformURI",
           "happLinkEnable",
           "ipLimitAllowlist",
+          "l2tpAllowPlain",
+          "l2tpClients",
+          "l2tpEnable",
+          "l2tpHost",
+          "l2tpOutbound",
+          "l2tpPort",
+          "l2tpPsk",
           "ldapAutoCreate",
           "ldapAutoDelete",
           "ldapBaseDN",
@@ -1028,6 +1063,34 @@
             "type": "boolean"
           },
           "ipLimitAllowlist": {
+            "type": "string"
+          },
+          "l2tpAllowPlain": {
+            "type": "boolean"
+          },
+          "l2tpClients": {
+            "description": "L2tpClients is a JSON array of the client emails allowed to use L2TP.",
+            "example": "[\"user1\"]",
+            "type": "string"
+          },
+          "l2tpEnable": {
+            "description": "L2TP server (Linux): L2TP/IPsec PSK and plain L2TP, entering Xray on the \"l2tp\" inbound tag.",
+            "type": "boolean"
+          },
+          "l2tpHost": {
+            "type": "string"
+          },
+          "l2tpOutbound": {
+            "type": "string"
+          },
+          "l2tpPort": {
+            "example": 1701,
+            "maximum": 65535,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "l2tpPsk": {
+            "example": "k9Xq2mPz7Rt4",
             "type": "string"
           },
           "ldapAutoCreate": {
@@ -1697,6 +1760,13 @@
           "hasWechatToken",
           "hasWechatWebhookURL",
           "ipLimitAllowlist",
+          "l2tpAllowPlain",
+          "l2tpClients",
+          "l2tpEnable",
+          "l2tpHost",
+          "l2tpOutbound",
+          "l2tpPort",
+          "l2tpPsk",
           "ldapAutoCreate",
           "ldapAutoDelete",
           "ldapBaseDN",
@@ -10639,7 +10709,15 @@
                     "items": {
                       "type": "integer"
                     },
-                    "description": "Inbound IDs to attach the client to. At least one required."
+                    "description": "Inbound IDs to attach the client to. At least one required unless openvpn or l2tp is true."
+                  },
+                  "openvpn": {
+                    "type": "boolean",
+                    "description": "Grant OpenVPN access. With openvpn or l2tp, inboundIds may be empty: the client then has only OpenVPN/L2TP access, with the same quota, expiry and IP limit."
+                  },
+                  "l2tp": {
+                    "type": "boolean",
+                    "description": "Grant L2TP access. The login is shared with OpenVPN."
                   }
                 },
                 "required": [
@@ -16957,6 +17035,96 @@
         ],
         "summary": "Turn OpenVPN on or off for one client. Form fields: email, enabled (true or false).",
         "operationId": "post_panel_api_setting_openvpnClientSet",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/l2tpStatus": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Report the L2TP server state: whether the host supports it, whether strongSwan, xl2tpd and pppd are installed, whether it runs, the last error and its recent log lines.",
+        "operationId": "post_panel_api_setting_l2tpStatus",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/l2tpClient": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Return a client's L2TP login (shared with OpenVPN, generated on first use), the server address, port and IPsec pre-shared key. Query: email (empty returns only serverEnabled). enabled is false when L2TP is off or the client is not in the L2TP client list.",
+        "operationId": "get_panel_api_setting_l2tpClient",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/l2tpClientSet": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Turn L2TP on or off for one client. Form fields: email, enabled (true or false).",
+        "operationId": "post_panel_api_setting_l2tpClientSet",
         "responses": {
           "200": {
             "description": "Successful response",

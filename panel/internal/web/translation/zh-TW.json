@@ -110,7 +110,11 @@
     "saveQr": "儲存 QR 碼",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "伺服器",
+    "l2tpPsk": "預先共用金鑰 (PSK)",
+    "l2tpHint": "在手機、筆電或路由器中新增「L2TP/IPsec PSK」連線，填入以下資訊。",
+    "l2tpPlainAllowed": "不支援 IPsec 的路由器與數據機也可使用純 L2TP（不加密）連線。"
   },
   "menu": {
     "theme": "主題",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "僅限 Linux。需要 strongSwan、xl2tpd 與 ppp（由 install/update 安裝）。手機與筆電使用 L2TP/IPsec 與預先共用金鑰連線；允許時路由器與數據機也可使用純 L2TP。用戶端流量以入站標籤 \"l2tp\" 進入 Xray，因此路由規則與出站會套用。面板會開放 UDP 500、4500 與 L2TP 連接埠。",
+      "l2tpEnable": "啟用 L2TP",
+      "l2tpEnableDesc": "在此面板上執行 L2TP/IPsec 伺服器。",
+      "l2tpPsk": "IPsec 預先共用金鑰",
+      "l2tpPskDesc": "所有用戶端共用一把金鑰：8 到 64 個字元，不含引號或反斜線。變更後所有人都會中斷連線。",
+      "l2tpPskGenerate": "產生新金鑰",
+      "l2tpAllowPlain": "允許純 L2TP",
+      "l2tpAllowPlainDesc": "同時接受不含 IPsec 的 L2TP，供不支援 IPsec 的路由器與數據機使用。純 L2TP 不加密。",
+      "l2tpPortDesc": "L2TP 的 UDP 連接埠。請維持 1701：多數內建用戶端無法修改。",
+      "l2tpHostDesc": "顯示給用戶端的網域或 IP。留空則使用開啟訂閱時的位址（不可位於 CDN 之後）。",
+      "l2tpOutboundDesc": "透過此出站或負載平衡器傳送 L2TP 流量。留空則依照路由規則（入站標籤 \"l2tp\"）。",
+      "l2tpClientsDesc": "可使用 L2TP 的用戶端。使用者名稱與密碼與 OpenVPN 相同。用戶端的 IP 限制即同時工作階段上限；已停用、已過期或流量用盡的用戶端會被中斷。"
     },
     "xray": {
       "save": "儲存",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "使用者",
+      "addUser": "新增使用者"
+    },
+    "l2tp": {
+      "notInstalled": "未安裝 strongSwan、xl2tpd 或 pppd",
+      "log": "L2TP 日誌",
+      "inactive": "此用戶端已停用、已過期或流量用盡，L2TP 會拒絕它。"
     }
   },
   "tgbot": {

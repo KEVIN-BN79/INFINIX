@@ -52,7 +52,16 @@ type AllSetting struct {
 	OpenvpnHost     string `json:"openvpnHost" form:"openvpnHost"`
 	OpenvpnOutbound string `json:"openvpnOutbound" form:"openvpnOutbound"`
 	// OpenvpnClients is a JSON array of the client emails allowed to use OpenVPN.
-	OpenvpnClients          string `json:"openvpnClients" form:"openvpnClients" example:"[\"user1\"]"`
+	OpenvpnClients string `json:"openvpnClients" form:"openvpnClients" example:"[\"user1\"]"`
+	// L2TP server (Linux): L2TP/IPsec PSK and plain L2TP, entering Xray on the "l2tp" inbound tag.
+	L2tpEnable     bool   `json:"l2tpEnable" form:"l2tpEnable"`
+	L2tpPort       int    `json:"l2tpPort" form:"l2tpPort" validate:"gte=0,lte=65535" example:"1701"`
+	L2tpPsk        string `json:"l2tpPsk" form:"l2tpPsk" example:"k9Xq2mPz7Rt4"`
+	L2tpAllowPlain bool   `json:"l2tpAllowPlain" form:"l2tpAllowPlain"`
+	L2tpHost       string `json:"l2tpHost" form:"l2tpHost"`
+	L2tpOutbound   string `json:"l2tpOutbound" form:"l2tpOutbound"`
+	// L2tpClients is a JSON array of the client emails allowed to use L2TP.
+	L2tpClients             string `json:"l2tpClients" form:"l2tpClients" example:"[\"user1\"]"`
 	NetworkTrafficMode      string `json:"networkTrafficMode" form:"networkTrafficMode" validate:"omitempty,oneof=legacy auto manual" example:"legacy"`
 	NetworkTrafficInterface string `json:"networkTrafficInterface" form:"networkTrafficInterface" example:"eth0"`
 
@@ -379,6 +388,18 @@ func (s *AllSetting) CheckValid() error {
 		}
 	}
 
+	if s.L2tpEnable {
+		if s.L2tpPort <= 0 || s.L2tpPort > math.MaxUint16 || s.L2tpPort == 500 || s.L2tpPort == 4500 {
+			return common.NewError("L2TP port is not a valid port:", s.L2tpPort)
+		}
+		if s.OpenvpnEnable && s.OpenvpnProto != "tcp" && s.OpenvpnPort == s.L2tpPort {
+			return common.NewError("L2TP port is already used by OpenVPN:", s.L2tpPort)
+		}
+		if err := ValidL2tpPsk(s.L2tpPsk); err != nil {
+			return err
+		}
+	}
+
 	if (s.SubPort == s.WebPort) && listenAddressesConflict(s.WebListen, s.SubListen) {
 		return common.NewError("Sub and Web could not use same ip:port, ", s.SubListen, ":", s.SubPort, " & ", s.WebListen, ":", s.WebPort)
 	}
@@ -557,4 +578,18 @@ type HostGroup struct {
 	MihomoX25519           bool     `json:"mihomoX25519"`
 	ShuffleHost            bool     `json:"shuffleHost"`
 	RandomCount            int      `json:"randomCount" validate:"omitempty,min=1,max=100"`
+}
+
+// ValidL2tpPsk accepts 8-64 printable ASCII characters without quotes or
+// backslashes, which every client and the strongSwan config can carry.
+func ValidL2tpPsk(psk string) error {
+	if len(psk) < 8 || len(psk) > 64 {
+		return common.NewError("L2TP pre-shared key must be 8 to 64 characters")
+	}
+	for _, r := range psk {
+		if r < 0x21 || r > 0x7e || r == '"' || r == '\\' || r == '\'' {
+			return common.NewError("L2TP pre-shared key may only use printable ASCII without quotes or backslashes")
+		}
+	}
+	return nil
 }

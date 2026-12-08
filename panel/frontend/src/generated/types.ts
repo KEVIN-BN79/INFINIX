@@ -25,6 +25,13 @@ export interface AllSetting {
   externalTrafficInformURI: string;
   happLinkEnable: boolean;
   ipLimitAllowlist: string;
+  l2tpAllowPlain: boolean;
+  l2tpClients: string;
+  l2tpEnable: boolean;
+  l2tpHost: string;
+  l2tpOutbound: string;
+  l2tpPort: number;
+  l2tpPsk: string;
   ldapAutoCreate: boolean;
   ldapAutoDelete: boolean;
   ldapBaseDN: string;
@@ -247,6 +254,13 @@ export interface AllSettingView {
   hasWechatToken: boolean;
   hasWechatWebhookURL: boolean;
   ipLimitAllowlist: string;
+  l2tpAllowPlain: boolean;
+  l2tpClients: string;
+  l2tpEnable: boolean;
+  l2tpHost: string;
+  l2tpOutbound: string;
+  l2tpPort: number;
+  l2tpPsk: string;
   ldapAutoCreate: boolean;
   ldapAutoDelete: boolean;
   ldapBaseDN: string;

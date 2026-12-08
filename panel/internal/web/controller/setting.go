@@ -89,6 +89,36 @@ func (a *SettingController) initRouter(g *gin.RouterGroup) {
 	g.POST("/openvpnStatus", a.openvpnStatus)
 	g.GET("/openvpnClient", a.openvpnClient)
 	g.POST("/openvpnClientSet", a.openvpnClientSet)
+	g.POST("/l2tpStatus", a.l2tpStatus)
+	g.GET("/l2tpClient", a.l2tpClient)
+	g.POST("/l2tpClientSet", a.l2tpClientSet)
+}
+
+// l2tpStatus reports whether the L2TP server runs, and its recent log.
+func (a *SettingController) l2tpStatus(c *gin.Context) {
+	jsonObj(c, (&service.L2TPService{}).Status(), nil)
+}
+
+// l2tpClient returns a client's L2TP login, server address and pre-shared key.
+func (a *SettingController) l2tpClient(c *gin.Context) {
+	email := strings.TrimSpace(c.Query("email"))
+	host := c.Request.Host
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	info, err := (&service.L2TPService{}).ClientInfo(email, strings.Trim(host, "[]"))
+	jsonObj(c, info, err)
+}
+
+// l2tpClientSet turns L2TP on or off for one client email.
+func (a *SettingController) l2tpClientSet(c *gin.Context) {
+	email := strings.TrimSpace(c.PostForm("email"))
+	if email == "" {
+		pureJsonMsg(c, http.StatusOK, false, "email is required")
+		return
+	}
+	err := (&service.L2TPService{}).SetClient(email, c.PostForm("enabled") == "true")
+	jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifySettings"), err)
 }
 
 // openvpnStatus reports whether the OpenVPN server runs, and its recent log.
@@ -166,6 +196,7 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 	oldTwoFactor, twoFactorErr := a.settingService.GetTwoFactorEnable()
 	oldPanelOutbound, _ := a.settingService.GetPanelOutbound()
 	oldOpenVPN, _ := a.settingService.GetOpenVPNSettings()
+	oldL2TP, _ := a.settingService.GetL2TPSettings()
 	oldTgEnable, _ := a.settingService.GetTgbotEnabled()
 	oldTgToken, _ := a.settingService.GetTgBotToken()
 	oldTgChatId, _ := a.settingService.GetTgBotChatId()
@@ -203,6 +234,12 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 		// The "openvpn" TPROXY inbound and its routing rule live in the generated config.
 		if applyErr := a.xrayService.RestartXray(false); applyErr != nil {
 			logger.Warning("apply openvpn change failed:", applyErr)
+		}
+	}
+	if err == nil && (allSetting.L2tpEnable != oldL2TP.Enable || allSetting.L2tpOutbound != oldL2TP.Outbound) {
+		// The "l2tp" TPROXY inbound and its routing rule live in the generated config.
+		if applyErr := a.xrayService.RestartXray(false); applyErr != nil {
+			logger.Warning("apply l2tp change failed:", applyErr)
 		}
 	}
 	if err == nil && form.PanelOutbound != oldPanelOutbound {

@@ -110,7 +110,11 @@
     "saveQr": "Simpan QR",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "Server",
+    "l2tpPsk": "Kunci pra-bagi (PSK)",
+    "l2tpHint": "Di ponsel, laptop, atau router Anda, tambahkan koneksi \"L2TP/IPsec PSK\" dengan nilai-nilai ini.",
+    "l2tpPlainAllowed": "Router dan modem tanpa IPsec juga dapat terhubung dengan L2TP biasa (tidak terenkripsi)."
   },
   "menu": {
     "theme": "Tema",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Hanya Linux. Membutuhkan strongSwan, xl2tpd, dan ppp (dipasang oleh install/update). Ponsel dan laptop terhubung dengan L2TP/IPsec dan kunci pra-bagi; router dan modem juga dapat memakai L2TP biasa jika diizinkan. Lalu lintas klien masuk ke Xray dengan tag inbound \"l2tp\", sehingga aturan routing dan outbound berlaku. Panel membuka UDP 500, 4500, dan port L2TP.",
+      "l2tpEnable": "Aktifkan L2TP",
+      "l2tpEnableDesc": "Jalankan server L2TP/IPsec di panel ini.",
+      "l2tpPsk": "Kunci pra-bagi IPsec",
+      "l2tpPskDesc": "Satu kunci untuk semua klien: 8 sampai 64 karakter, tanpa tanda kutip atau garis miring terbalik. Mengubahnya memutus semua koneksi.",
+      "l2tpPskGenerate": "Buat kunci baru",
+      "l2tpAllowPlain": "Izinkan L2TP biasa",
+      "l2tpAllowPlainDesc": "Terima juga L2TP tanpa IPsec, untuk router dan modem yang tidak mendukung IPsec. L2TP biasa tidak terenkripsi.",
+      "l2tpPortDesc": "Port UDP L2TP. Biarkan 1701: sebagian besar klien bawaan tidak bisa mengubahnya.",
+      "l2tpHostDesc": "Domain atau IP yang ditampilkan ke klien. Kosongkan untuk memakai alamat tempat langganan dibuka (tidak boleh di balik CDN).",
+      "l2tpOutboundDesc": "Kirim lalu lintas L2TP lewat outbound atau balancer ini. Kosongkan untuk mengikuti aturan routing (tag inbound \"l2tp\").",
+      "l2tpClientsDesc": "Klien yang boleh memakai L2TP. Nama pengguna dan kata sandi sama dengan OpenVPN. Batas IP klien membatasi jumlah sesinya; klien nonaktif, kedaluwarsa, atau habis kuota diputus."
     },
     "xray": {
       "save": "Simpan",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "Pengguna",
+      "addUser": "Tambah pengguna"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan, xl2tpd atau pppd belum terpasang",
+      "log": "Log L2TP",
+      "inactive": "Klien ini nonaktif, kedaluwarsa, atau kehabisan kuota; L2TP menolaknya."
     }
   },
   "tgbot": {

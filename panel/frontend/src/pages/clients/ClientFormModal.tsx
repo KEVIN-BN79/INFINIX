@@ -98,7 +98,15 @@ interface SaveMetaCreate {
 interface SaveCreatePayload {
   client: Record<string, unknown>;
   inboundIds: number[];
+  openvpn?: boolean;
+  l2tp?: boolean;
 }
+
+type TunnelKind = 'openvpn' | 'l2tp';
+const TUNNEL_KINDS: TunnelKind[] = ['openvpn', 'l2tp'];
+const TUNNEL_LABELS: Record<TunnelKind, string> = { openvpn: 'OpenVPN', l2tp: 'L2TP' };
+type TunnelFlags = Record<TunnelKind, boolean>;
+const NO_TUNNEL: TunnelFlags = { openvpn: false, l2tp: false };
 
 interface ClientFormModalProps {
   open: boolean;
@@ -110,6 +118,8 @@ interface ClientFormModalProps {
   tunnelAllowedIPs?: Record<number, string>;
   tgBotEnable?: boolean;
   groups?: string[];
+  /** Pre-selects OpenVPN/L2TP access on a new client (the OpenVPN and L2TP pages). */
+  initialTunnel?: Partial<TunnelFlags>;
   save: (
     payload: Record<string, unknown> | SaveCreatePayload,
     meta: SaveMetaEdit | SaveMetaCreate,
@@ -246,6 +256,7 @@ export default function ClientFormModal({
   tunnelAllowedIPs = {},
   tgBotEnable = false,
   groups = [],
+  initialTunnel,
   save,
   resetTraffic,
   onOpenChange,
@@ -257,26 +268,46 @@ export default function ClientFormModal({
   const minWireguardDeviceLimit = Math.max(1, (client?.wireguardDevices?.length ?? 0) + 1);
 
   const methods = useForm<Values>({ defaultValues: EMPTY });
-  // OpenVPN access is kept in the OpenVPN client list, not on the client record.
-  const [ovpn, setOvpn] = useState({ server: false, on: false, initial: false });
-  const ovpnEmail = isEdit ? client?.email || '' : '';
+  // OpenVPN/L2TP access is kept in their client lists, not on the client record.
+  const [tunnel, setTunnel] = useState({
+    server: NO_TUNNEL,
+    on: NO_TUNNEL,
+    initial: NO_TUNNEL,
+  });
+  const tunnelEmail = isEdit ? client?.email || '' : '';
+  const presetOpenvpn = !isEdit && !!initialTunnel?.openvpn;
+  const presetL2tp = !isEdit && !!initialTunnel?.l2tp;
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
     (async () => {
-      const msg = (await HttpUtil.get(
-        `/panel/api/setting/openvpnClient?email=${encodeURIComponent(ovpnEmail)}`,
-        undefined,
-        { silent: true },
-      )) as { success?: boolean; obj?: { serverEnabled?: boolean; enabled?: boolean } };
-      if (cancelled || !msg?.success) return;
-      const on = !!msg.obj?.enabled;
-      setOvpn({ server: !!msg.obj?.serverEnabled, on, initial: on });
+      const preset: TunnelFlags = { openvpn: presetOpenvpn, l2tp: presetL2tp };
+      const results = await Promise.all(
+        TUNNEL_KINDS.map(
+          async (kind) =>
+            (await HttpUtil.get(
+              `/panel/api/setting/${kind}Client?email=${encodeURIComponent(tunnelEmail)}`,
+              undefined,
+              { silent: true },
+            )) as { success?: boolean; obj?: { serverEnabled?: boolean; enabled?: boolean } },
+        ),
+      );
+      if (cancelled) return;
+      const server = { ...NO_TUNNEL };
+      const on = { ...NO_TUNNEL };
+      const initial = { ...NO_TUNNEL };
+      TUNNEL_KINDS.forEach((kind, i) => {
+        const msg = results[i];
+        server[kind] = !!msg?.success && !!msg.obj?.serverEnabled;
+        initial[kind] = !!msg?.success && !!msg.obj?.enabled;
+        on[kind] = initial[kind] || preset[kind];
+      });
+      setTunnel({ server, on, initial });
     })();
     return () => {
       cancelled = true;
     };
-  }, [open, ovpnEmail]);
+  }, [open, tunnelEmail, presetOpenvpn, presetL2tp]);
   const inboundIds = useWatch({ control: methods.control, name: 'inboundIds' });
   const delayedStart = useWatch({ control: methods.control, name: 'delayedStart' });
   const delayedDays = useWatch({ control: methods.control, name: 'delayedDays' });
@@ -891,16 +922,25 @@ export default function ClientFormModal({
           externalLinks,
         });
       } else {
+        // The server grants OpenVPN/L2TP on create; with either, no inbound is needed.
         msg = await save(
-          { client: clientPayload, inboundIds: values.inboundIds },
+          {
+            client: clientPayload,
+            inboundIds: values.inboundIds,
+            openvpn: tunnel.server.openvpn && tunnel.on.openvpn,
+            l2tp: tunnel.server.l2tp && tunnel.on.l2tp,
+          },
           { isEdit: false, email: clientPayload.email as string, externalLinks },
         );
       }
-      if (msg?.success && ovpn.server && ovpn.on !== ovpn.initial) {
-        await HttpUtil.post('/panel/api/setting/openvpnClientSet', {
-          email: clientPayload.email as string,
-          enabled: String(ovpn.on),
-        });
+      if (msg?.success && isEdit) {
+        for (const kind of TUNNEL_KINDS) {
+          if (!tunnel.server[kind] || tunnel.on[kind] === tunnel.initial[kind]) continue;
+          await HttpUtil.post(`/panel/api/setting/${kind}ClientSet`, {
+            email: clientPayload.email as string,
+            enabled: String(tunnel.on[kind]),
+          });
+        }
       }
       if (msg?.success) close();
     } finally {
@@ -977,14 +1017,25 @@ export default function ClientFormModal({
                   label: t('pages.clients.tabBasics'),
                   children: (
                     <>
-                      {ovpn.server && (
-                        <Form.Item label="OpenVPN" htmlFor={`${uid}-openvpn`}>
-                          <Switch
-                            id={`${uid}-openvpn`}
-                            checked={ovpn.on}
-                            onChange={(on) => setOvpn((prev) => ({ ...prev, on }))}
-                          />
-                        </Form.Item>
+                      {(tunnel.server.openvpn || tunnel.server.l2tp) && (
+                        <Row gutter={16}>
+                          {TUNNEL_KINDS.filter((kind) => tunnel.server[kind]).map((kind) => (
+                            <Col key={kind} xs={12} md={6}>
+                              <Form.Item label={TUNNEL_LABELS[kind]} htmlFor={`${uid}-${kind}`}>
+                                <Switch
+                                  id={`${uid}-${kind}`}
+                                  checked={tunnel.on[kind]}
+                                  onChange={(on) =>
+                                    setTunnel((prev) => ({
+                                      ...prev,
+                                      on: { ...prev.on, [kind]: on },
+                                    }))
+                                  }
+                                />
+                              </Form.Item>
+                            </Col>
+                          ))}
+                        </Row>
                       )}
                       <Row gutter={16}>
                         <Col xs={24} md={12}>

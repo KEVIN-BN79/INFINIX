@@ -110,7 +110,11 @@
     "saveQr": "Зберегти QR",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "Сервер",
+    "l2tpPsk": "Спільний ключ (PSK)",
+    "l2tpHint": "На телефоні, ноутбуці чи роутері створіть підключення «L2TP/IPsec PSK» з цими даними.",
+    "l2tpPlainAllowed": "Роутери й модеми без IPsec можуть підключатися і через простий L2TP (без шифрування)."
   },
   "menu": {
     "theme": "Тема",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Лише Linux. Потрібні strongSwan, xl2tpd і ppp (встановлюються install/update). Телефони й ноутбуки підключаються через L2TP/IPsec зі спільним ключем; роутери й модеми можуть використовувати й простий L2TP, якщо його дозволено. Трафік потрапляє в Xray з тегом вхідного \"l2tp\", тож до нього застосовуються правила маршрутизації та вихідні. Панель відкриває UDP 500, 4500 і порт L2TP.",
+      "l2tpEnable": "Увімкнути L2TP",
+      "l2tpEnableDesc": "Запустити сервер L2TP/IPsec на цій панелі.",
+      "l2tpPsk": "Спільний ключ IPsec",
+      "l2tpPskDesc": "Один ключ для всіх клієнтів: 8–64 символи, без лапок і зворотних скісних рисок. Зміна ключа відключає всіх.",
+      "l2tpPskGenerate": "Створити новий ключ",
+      "l2tpAllowPlain": "Дозволити простий L2TP",
+      "l2tpAllowPlainDesc": "Приймати L2TP без IPsec для роутерів і модемів, що не підтримують IPsec. Простий L2TP не шифрується.",
+      "l2tpPortDesc": "UDP-порт L2TP. Залиште 1701: більшість вбудованих клієнтів не можуть його змінити.",
+      "l2tpHostDesc": "Домен або IP, який бачать клієнти. Залиште порожнім, щоб використати адресу, з якої відкрито підписку (не за CDN).",
+      "l2tpOutboundDesc": "Спрямовувати трафік L2TP через цей вихідний або балансувальник. Залиште порожнім, щоб діяли правила маршрутизації (тег вхідного \"l2tp\").",
+      "l2tpClientsDesc": "Клієнти, яким дозволено L2TP. Логін і пароль ті самі, що й для OpenVPN. Ліміт IP клієнта обмежує кількість сесій; вимкнені, прострочені або без трафіку клієнти відключаються."
     },
     "xray": {
       "save": "Зберегти",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "Користувачі",
+      "addUser": "Додати користувача"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan, xl2tpd або pppd не встановлено",
+      "log": "Журнал L2TP",
+      "inactive": "Клієнт вимкнений, прострочений або вичерпав трафік; L2TP його не пускає."
     }
   },
   "tgbot": {

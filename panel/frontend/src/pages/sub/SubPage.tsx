@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, Button, Card, ConfigProvider, Layout, Tabs, Typography, message } from 'antd';
 import type { TabsProps } from 'antd';
 import {
+  ApiOutlined,
   AppstoreOutlined,
   ClockCircleOutlined,
   CloudDownloadOutlined,
@@ -22,6 +23,7 @@ import SubHero from './SubHero';
 import SubLinksTab from './SubLinksTab';
 import { buildSubApps, daysUntil, detectPlatform, resolveSubStatus } from './subPageModel';
 import BrandAside from '@/components/brand/BrandAside';
+import L2TPDetails, { type L2TPLogin } from '@/pages/l2tp/L2TPDetails';
 import './SubPage.css';
 
 const subData = window.__SUB_PAGE_DATA__ || {};
@@ -38,7 +40,19 @@ const announce = subData.announce || '';
 const openvpnUrl = subData.openvpnUrl || '';
 const openvpnUsername = subData.openvpnUsername || '';
 const openvpnPassword = subData.openvpnPassword || '';
+const l2tp: L2TPLogin | null = subData.l2tpUsername
+  ? {
+      server: subData.l2tpServer || '',
+      port: Number(subData.l2tpPort || 0),
+      psk: subData.l2tpPsk || '',
+      allowPlain: !!subData.l2tpAllowPlain,
+      username: subData.l2tpUsername,
+      password: subData.l2tpPassword || '',
+    }
+  : null;
 const links: string[] = Array.isArray(subData.links) ? subData.links : [];
+// An OpenVPN/L2TP-only client has no links: show only its OpenVPN and L2TP tabs.
+const tunnelOnly = links.length === 0 && (!!openvpnUrl || !!l2tp);
 const linkEmails: string[] = Array.isArray(subData.emails) ? subData.emails : [];
 const linkRemarks: string[] = Array.isArray(subData.linkRemarks) ? subData.linkRemarks : [];
 const totalByte = Number(subData.totalByte || 0);
@@ -96,7 +110,7 @@ export default function SubPage() {
 
   const tabs = useMemo(() => {
     const items: NonNullable<TabsProps['items']> = [];
-    if (subUrl || subJsonUrl || subClashUrl) {
+    if (!tunnelOnly && (subUrl || subJsonUrl || subClashUrl)) {
       items.push({
         key: 'subscription',
         icon: <LinkOutlined aria-hidden />,
@@ -112,7 +126,7 @@ export default function SubPage() {
         ),
       });
     }
-    if (subUrl) {
+    if (subUrl && !tunnelOnly) {
       items.push({
         key: 'apps',
         icon: <AppstoreOutlined aria-hidden />,
@@ -142,14 +156,37 @@ export default function SubPage() {
           <div style={{ display: 'grid', gap: 12, justifyItems: 'start', padding: '8px 0' }}>
             <Typography.Text type="secondary">{t('subscription.openvpnHint')}</Typography.Text>
             <Typography.Text>
-              {t('username')}: <Typography.Text code copyable>{openvpnUsername}</Typography.Text>
+              {t('username')}:{' '}
+              <Typography.Text code copyable>
+                {openvpnUsername}
+              </Typography.Text>
             </Typography.Text>
             <Typography.Text>
-              {t('password')}: <Typography.Text code copyable>{openvpnPassword}</Typography.Text>
+              {t('password')}:{' '}
+              <Typography.Text code copyable>
+                {openvpnPassword}
+              </Typography.Text>
             </Typography.Text>
-            <Button type="primary" icon={<CloudDownloadOutlined aria-hidden />} href={openvpnUrl} download>
+            <Button
+              type="primary"
+              icon={<CloudDownloadOutlined aria-hidden />}
+              href={openvpnUrl}
+              download
+            >
               {t('subscription.openvpnDownload')}
             </Button>
+          </div>
+        ),
+      });
+    }
+    if (l2tp) {
+      items.push({
+        key: 'l2tp',
+        icon: <ApiOutlined aria-hidden />,
+        label: 'L2TP',
+        children: (
+          <div style={{ padding: '8px 0' }}>
+            <L2TPDetails info={l2tp} />
           </div>
         ),
       });
@@ -167,37 +204,37 @@ export default function SubPage() {
       {messageContextHolder}
       <Layout className={pageClass} dir={direction}>
         <div className="sub-split">
-        <BrandAside className="sub-aside" />
-        <Layout.Content className="sub-content">
-          <Card className="sub-card">
-            <SubHeader
-              title={subTitle}
-              sId={sId}
-              email={clientEmail}
-              lang={lang}
-              onLangChange={onLangChange}
-            />
-            {announce && <Alert type="info" showIcon title={announce} className="sub-announce" />}
-            <SubHero {...heroData} lang={lang} />
-            {tabs.length > 0 && <Tabs className="sub-tabs" tabBarGutter={24} items={tabs} />}
-            {(updateHours > 0 || subSupportUrl) && (
-              <footer className="sub-footer">
-                {updateHours > 0 && (
-                  <span>
-                    <ClockCircleOutlined aria-hidden />
-                    {t('subscription.updateInterval', { hours: updateHours })}
-                  </span>
-                )}
-                {subSupportUrl && (
-                  <a href={subSupportUrl} target="_blank" rel="noopener noreferrer">
-                    <CustomerServiceOutlined aria-hidden />
-                    {t('subscription.support')}
-                  </a>
-                )}
-              </footer>
-            )}
-          </Card>
-        </Layout.Content>
+          <BrandAside className="sub-aside" />
+          <Layout.Content className="sub-content">
+            <Card className="sub-card">
+              <SubHeader
+                title={subTitle}
+                sId={sId}
+                email={clientEmail}
+                lang={lang}
+                onLangChange={onLangChange}
+              />
+              {announce && <Alert type="info" showIcon title={announce} className="sub-announce" />}
+              <SubHero {...heroData} lang={lang} />
+              {tabs.length > 0 && <Tabs className="sub-tabs" tabBarGutter={24} items={tabs} />}
+              {(updateHours > 0 || subSupportUrl) && (
+                <footer className="sub-footer">
+                  {updateHours > 0 && (
+                    <span>
+                      <ClockCircleOutlined aria-hidden />
+                      {t('subscription.updateInterval', { hours: updateHours })}
+                    </span>
+                  )}
+                  {subSupportUrl && (
+                    <a href={subSupportUrl} target="_blank" rel="noopener noreferrer">
+                      <CustomerServiceOutlined aria-hidden />
+                      {t('subscription.support')}
+                    </a>
+                  )}
+                </footer>
+              )}
+            </Card>
+          </Layout.Content>
         </div>
       </Layout>
     </ConfigProvider>

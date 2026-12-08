@@ -110,7 +110,11 @@
     "saveQr": "Lưu QR",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "Máy chủ",
+    "l2tpPsk": "Khóa chia sẻ trước (PSK)",
+    "l2tpHint": "Trên điện thoại, laptop hoặc router, thêm kết nối \"L2TP/IPsec PSK\" với các giá trị này.",
+    "l2tpPlainAllowed": "Router và modem không có IPsec cũng có thể kết nối bằng L2TP thường (không mã hóa)."
   },
   "menu": {
     "theme": "Chủ đề",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Chỉ Linux. Cần strongSwan, xl2tpd và ppp (cài bởi install/update). Điện thoại và laptop kết nối bằng L2TP/IPsec với khóa chia sẻ trước; router và modem cũng có thể dùng L2TP thường nếu được phép. Lưu lượng vào Xray với thẻ inbound \"l2tp\", nên quy tắc định tuyến và outbound được áp dụng. Panel mở UDP 500, 4500 và cổng L2TP.",
+      "l2tpEnable": "Bật L2TP",
+      "l2tpEnableDesc": "Chạy máy chủ L2TP/IPsec trên panel này.",
+      "l2tpPsk": "Khóa chia sẻ trước IPsec",
+      "l2tpPskDesc": "Một khóa cho mọi máy khách: 8 đến 64 ký tự, không có dấu nháy hoặc dấu gạch chéo ngược. Đổi khóa sẽ ngắt kết nối tất cả.",
+      "l2tpPskGenerate": "Tạo khóa mới",
+      "l2tpAllowPlain": "Cho phép L2TP thường",
+      "l2tpAllowPlainDesc": "Chấp nhận cả L2TP không IPsec cho router và modem không hỗ trợ IPsec. L2TP thường không được mã hóa.",
+      "l2tpPortDesc": "Cổng UDP của L2TP. Giữ 1701: hầu hết máy khách tích hợp không đổi được.",
+      "l2tpHostDesc": "Tên miền hoặc IP hiển thị cho máy khách. Để trống để dùng địa chỉ đã mở gói đăng ký (không được sau CDN).",
+      "l2tpOutboundDesc": "Gửi lưu lượng L2TP qua outbound hoặc balancer này. Để trống để theo quy tắc định tuyến (thẻ inbound \"l2tp\").",
+      "l2tpClientsDesc": "Các máy khách được dùng L2TP. Tên đăng nhập và mật khẩu giống OpenVPN. Giới hạn IP của máy khách giới hạn số phiên; máy khách bị tắt, hết hạn hoặc hết dung lượng sẽ bị ngắt."
     },
     "xray": {
       "importRules": "Nhập quy tắc",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "Người dùng",
+      "addUser": "Thêm người dùng"
+    },
+    "l2tp": {
+      "notInstalled": "Chưa cài strongSwan, xl2tpd hoặc pppd",
+      "log": "Nhật ký L2TP",
+      "inactive": "Máy khách này đã tắt, hết hạn hoặc hết dung lượng; L2TP từ chối."
     }
   },
   "tgbot": {

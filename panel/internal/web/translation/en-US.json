@@ -110,7 +110,11 @@
     "saveQr": "Save QR",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "Server",
+    "l2tpPsk": "Pre-shared key (PSK)",
+    "l2tpHint": "In your phone, laptop or router, add an \"L2TP/IPsec PSK\" connection with these values.",
+    "l2tpPlainAllowed": "Routers and modems without IPsec may also connect with plain L2TP (not encrypted)."
   },
   "menu": {
     "theme": "Theme",
@@ -2173,7 +2177,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Linux only. Needs strongSwan, xl2tpd and ppp (installed by install/update). Phones and laptops connect with L2TP/IPsec and the pre-shared key; routers and modems can also use plain L2TP when allowed. Client traffic enters Xray on the inbound tag \"l2tp\", so routing rules and outbounds apply to it. The panel opens UDP 500, 4500 and the L2TP port.",
+      "l2tpEnable": "Enable L2TP",
+      "l2tpEnableDesc": "Run an L2TP/IPsec server on this panel.",
+      "l2tpPsk": "IPsec pre-shared key",
+      "l2tpPskDesc": "One key for every client: 8 to 64 characters, no quotes or backslashes. Changing it disconnects everyone.",
+      "l2tpPskGenerate": "Generate a new key",
+      "l2tpAllowPlain": "Allow plain L2TP",
+      "l2tpAllowPlainDesc": "Also accept L2TP without IPsec, for routers and modems that cannot do IPsec. Plain L2TP is not encrypted.",
+      "l2tpPortDesc": "UDP port of L2TP. Keep 1701: most built-in clients cannot change it.",
+      "l2tpHostDesc": "Domain or IP shown to clients. Leave empty to use the address the subscription was opened with (it must not be behind a CDN).",
+      "l2tpOutboundDesc": "Send L2TP traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"l2tp\").",
+      "l2tpClientsDesc": "Clients that may use L2TP. The username and password are the same as for OpenVPN. The client's IP limit caps its sessions; disabled, expired or depleted clients are disconnected."
     },
     "xray": {
       "save": "Save",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "Users",
+      "addUser": "Add user"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan, xl2tpd or pppd is not installed",
+      "log": "L2TP log",
+      "inactive": "This client is disabled, expired or out of traffic; L2TP refuses it."
     }
   },
   "tgbot": {

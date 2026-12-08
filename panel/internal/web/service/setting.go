@@ -240,6 +240,13 @@ var defaultValueMap = map[string]string{
 	"openvpnHost":         "",
 	"openvpnOutbound":     "",
 	"openvpnClients":      "[]",
+	"l2tpEnable":          "false",
+	"l2tpPort":            "1701",
+	"l2tpPsk":             "",
+	"l2tpAllowPlain":      "false",
+	"l2tpHost":            "",
+	"l2tpOutbound":        "",
+	"l2tpClients":         "[]",
 	// Generated per-client OpenVPN logins; not part of AllSetting, never sent to the settings form.
 	openvpnCredentialsKey: "{}",
 	"devChannelEnable":    "false",
@@ -653,6 +660,57 @@ func (s *SettingService) GetOpenVPNSettings() (OpenVPNSettings, error) {
 	if strings.TrimSpace(raw) != "" {
 		if err := json.Unmarshal([]byte(raw), &o.Clients); err != nil {
 			return o, fmt.Errorf("openvpnClients is not a JSON array: %w", err)
+		}
+	}
+	return o, nil
+}
+
+// L2TPSettings is the stored L2TP server configuration.
+type L2TPSettings struct {
+	Enable     bool
+	Port       int
+	PSK        string
+	AllowPlain bool
+	Host       string
+	Outbound   string
+	Clients    []string
+}
+
+// GetL2TPSettings reads the L2TP settings, minting a pre-shared key on first use.
+func (s *SettingService) GetL2TPSettings() (L2TPSettings, error) {
+	var o L2TPSettings
+	var err error
+	if o.Enable, err = s.getBool("l2tpEnable"); err != nil {
+		return o, err
+	}
+	if o.Port, err = s.getInt("l2tpPort"); err != nil {
+		return o, err
+	}
+	if o.AllowPlain, err = s.getBool("l2tpAllowPlain"); err != nil {
+		return o, err
+	}
+	if o.Host, err = s.getString("l2tpHost"); err != nil {
+		return o, err
+	}
+	if o.Outbound, err = s.getString("l2tpOutbound"); err != nil {
+		return o, err
+	}
+	if o.PSK, err = s.getString("l2tpPsk"); err != nil {
+		return o, err
+	}
+	if o.PSK == "" {
+		o.PSK = random.Seq(16)
+		if err := s.setString("l2tpPsk", o.PSK); err != nil {
+			return o, err
+		}
+	}
+	raw, err := s.getString("l2tpClients")
+	if err != nil {
+		return o, err
+	}
+	if strings.TrimSpace(raw) != "" {
+		if err := json.Unmarshal([]byte(raw), &o.Clients); err != nil {
+			return o, fmt.Errorf("l2tpClients is not a JSON array: %w", err)
 		}
 	}
 	return o, nil

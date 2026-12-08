@@ -110,7 +110,11 @@
     "saveQr": "حفظ QR",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "الخادم",
+    "l2tpPsk": "المفتاح المشترك مسبقًا (PSK)",
+    "l2tpHint": "في هاتفك أو حاسوبك أو موجّهك، أضف اتصال \"L2TP/IPsec PSK\" بهذه القيم.",
+    "l2tpPlainAllowed": "يمكن للموجّهات والمودمات التي لا تدعم IPsec الاتصال أيضًا عبر L2TP العادي (غير مشفّر)."
   },
   "menu": {
     "theme": "الثيم",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "لينكس فقط. يتطلب strongSwan وxl2tpd وppp (يثبّتها install/update). تتصل الهواتف والحواسيب عبر L2TP/IPsec بالمفتاح المشترك؛ ويمكن للموجّهات والمودمات استخدام L2TP العادي عند السماح به. تدخل حركة العملاء إلى Xray بوسم الوارد \"l2tp\"، فتنطبق عليها قواعد التوجيه والصادرات. تفتح اللوحة منافذ UDP 500 و4500 ومنفذ L2TP.",
+      "l2tpEnable": "تفعيل L2TP",
+      "l2tpEnableDesc": "تشغيل خادم L2TP/IPsec على هذه اللوحة.",
+      "l2tpPsk": "مفتاح IPsec المشترك مسبقًا",
+      "l2tpPskDesc": "مفتاح واحد لكل العملاء: من 8 إلى 64 حرفًا، بلا علامات اقتباس أو شرطات مائلة عكسية. تغييره يقطع اتصال الجميع.",
+      "l2tpPskGenerate": "إنشاء مفتاح جديد",
+      "l2tpAllowPlain": "السماح بـ L2TP العادي",
+      "l2tpAllowPlainDesc": "قبول L2TP بدون IPsec أيضًا، للموجّهات والمودمات التي لا تدعم IPsec. اتصال L2TP العادي غير مشفّر.",
+      "l2tpPortDesc": "منفذ UDP لـ L2TP. أبقه 1701: معظم العملاء المدمجين لا يمكنهم تغييره.",
+      "l2tpHostDesc": "النطاق أو عنوان IP الذي يظهر للعملاء. اتركه فارغًا لاستخدام العنوان الذي فُتح به الاشتراك (يجب ألا يكون خلف CDN).",
+      "l2tpOutboundDesc": "إرسال حركة L2TP عبر هذا الصادر أو الموازن. اتركه فارغًا لاتباع قواعد التوجيه (وسم الوارد \"l2tp\").",
+      "l2tpClientsDesc": "العملاء المسموح لهم باستخدام L2TP. اسم المستخدم وكلمة المرور هما نفسهما لـ OpenVPN. حد IP للعميل يحدد عدد جلساته؛ ويُقطع اتصال العملاء المعطّلين أو المنتهين أو الذين نفدت حصتهم."
     },
     "xray": {
       "save": "احفظ",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "المستخدمون",
+      "addUser": "إضافة مستخدم"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan أو xl2tpd أو pppd غير مثبت",
+      "log": "سجل L2TP",
+      "inactive": "هذا العميل معطّل أو منتهي الصلاحية أو نفدت حصته؛ يرفضه L2TP."
     }
   },
   "tgbot": {

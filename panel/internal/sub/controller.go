@@ -91,6 +91,7 @@ type SUBController struct {
 	clientService   service.ClientService
 	settingService  service.SettingService
 	openvpnService  service.OpenVPNService
+	l2tpService     service.L2TPService
 
 	subTemplateMu    sync.RWMutex
 	subTemplateCache map[string]*cachedSubTemplate
@@ -681,6 +682,7 @@ func (a *SUBController) serveSubPage(c *gin.Context, basePath string, page PageD
 
 	subData := a.subPageContext(page)
 	a.addOpenVPN(c, page, subData)
+	a.addL2TP(c, page, subData)
 
 	// When an admin has configured a custom subscription theme, render it
 	// instead of the default SPA. We render into a buffer first so a template
@@ -786,6 +788,22 @@ func (a *SUBController) addOpenVPN(c *gin.Context, page PageData, ctx map[string
 	ctx["openvpnUrl"] = u.String()
 	ctx["openvpnUsername"] = info.Username
 	ctx["openvpnPassword"] = info.Password
+}
+
+// addL2TP adds the L2TP server, pre-shared key and login to the page context
+// when the subscription has L2TP access.
+func (a *SUBController) addL2TP(c *gin.Context, page PageData, ctx map[string]any) {
+	_, host, _, _ := a.subService.ResolveRequest(c)
+	info, err := a.l2tpService.ClientInfoForSub(page.SId, host)
+	if err != nil {
+		return
+	}
+	ctx["l2tpServer"] = info.Server
+	ctx["l2tpPort"] = info.Port
+	ctx["l2tpPsk"] = info.PSK
+	ctx["l2tpAllowPlain"] = info.AllowPlain
+	ctx["l2tpUsername"] = info.Username
+	ctx["l2tpPassword"] = info.Password
 }
 
 // openvpnProfile serves the subscription's OpenVPN client profile (.ovpn).

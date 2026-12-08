@@ -110,7 +110,11 @@
     "saveQr": "QR'ı kaydet",
     "tabOpenvpn": "OpenVPN",
     "openvpnDownload": "Download OpenVPN config",
-    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client."
+    "openvpnHint": "Import this .ovpn file into OpenVPN Connect or any OpenVPN client.",
+    "l2tpServer": "Sunucu",
+    "l2tpPsk": "Ön paylaşımlı anahtar (PSK)",
+    "l2tpHint": "Telefonunuzda, dizüstünüzde veya yönlendiricinizde bu değerlerle bir \"L2TP/IPsec PSK\" bağlantısı ekleyin.",
+    "l2tpPlainAllowed": "IPsec desteklemeyen yönlendirici ve modemler düz L2TP (şifresiz) ile de bağlanabilir."
   },
   "menu": {
     "theme": "Tema",
@@ -2052,7 +2056,19 @@
       "openvpnOutbound": "Outbound",
       "openvpnOutboundDesc": "Send OpenVPN traffic through this outbound or balancer. Leave empty to follow the routing rules (inbound tag \"openvpn\").",
       "openvpnClients": "Clients",
-      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused."
+      "openvpnClientsDesc": "Clients that may use OpenVPN. Each gets a random username and password (shown in the QR window and on the subscription page). The client's IP and device limits apply; disabled, expired or depleted clients are refused.",
+      "l2tpInfo": "Yalnızca Linux. strongSwan, xl2tpd ve ppp gerekir (install/update kurar). Telefon ve dizüstüler ön paylaşımlı anahtarla L2TP/IPsec üzerinden bağlanır; izin verilirse yönlendirici ve modemler düz L2TP de kullanabilir. İstemci trafiği Xray'e \"l2tp\" gelen etiketiyle girer, bu yüzden yönlendirme kuralları ve giden bağlantılar uygulanır. Panel UDP 500, 4500 ve L2TP portunu açar.",
+      "l2tpEnable": "L2TP'yi etkinleştir",
+      "l2tpEnableDesc": "Bu panelde bir L2TP/IPsec sunucusu çalıştır.",
+      "l2tpPsk": "IPsec ön paylaşımlı anahtar",
+      "l2tpPskDesc": "Tüm istemciler için tek anahtar: 8-64 karakter, tırnak veya ters eğik çizgi yok. Değiştirmek herkesin bağlantısını keser.",
+      "l2tpPskGenerate": "Yeni anahtar oluştur",
+      "l2tpAllowPlain": "Düz L2TP'ye izin ver",
+      "l2tpAllowPlainDesc": "IPsec desteklemeyen yönlendirici ve modemler için IPsec'siz L2TP'yi de kabul et. Düz L2TP şifrelenmez.",
+      "l2tpPortDesc": "L2TP UDP portu. 1701 olarak bırakın: çoğu yerleşik istemci bunu değiştiremez.",
+      "l2tpHostDesc": "İstemcilere gösterilen alan adı veya IP. Aboneliğin açıldığı adresi kullanmak için boş bırakın (CDN arkasında olmamalı).",
+      "l2tpOutboundDesc": "L2TP trafiğini bu giden bağlantı veya dengeleyici üzerinden gönder. Yönlendirme kurallarını izlemek için boş bırakın (\"l2tp\" gelen etiketi).",
+      "l2tpClientsDesc": "L2TP kullanabilecek istemciler. Kullanıcı adı ve parola OpenVPN ile aynıdır. İstemcinin IP sınırı oturum sayısını sınırlar; devre dışı, süresi dolmuş veya trafiği bitmiş istemcilerin bağlantısı kesilir."
     },
     "xray": {
       "save": "Kaydet",
@@ -2724,7 +2740,14 @@
       "unsupported": "Linux only",
       "refresh": "Refresh",
       "log": "OpenVPN log",
-      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it."
+      "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
+      "users": "Kullanıcılar",
+      "addUser": "Kullanıcı ekle"
+    },
+    "l2tp": {
+      "notInstalled": "strongSwan, xl2tpd veya pppd kurulu değil",
+      "log": "L2TP günlüğü",
+      "inactive": "Bu istemci devre dışı, süresi dolmuş veya trafiği bitmiş; L2TP onu reddeder."
     }
   },
   "tgbot": {

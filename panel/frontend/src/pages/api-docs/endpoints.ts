@@ -1321,7 +1321,21 @@ export const sections: readonly Section[] = [
             name: 'inboundIds',
             in: 'body (json)',
             type: 'integer[]',
-            desc: 'Inbound IDs to attach the client to. At least one required.',
+            desc: 'Inbound IDs to attach the client to. At least one required unless openvpn or l2tp is true.',
+          },
+          {
+            name: 'openvpn',
+            in: 'body (json)',
+            type: 'boolean',
+            desc: 'Grant OpenVPN access. With openvpn or l2tp, inboundIds may be empty: the client then has only OpenVPN/L2TP access, with the same quota, expiry and IP limit.',
+            optional: true,
+          },
+          {
+            name: 'l2tp',
+            in: 'body (json)',
+            type: 'boolean',
+            desc: 'Grant L2TP access. The login is shared with OpenVPN.',
+            optional: true,
           },
         ],
         body: '{\n  "client": {\n    "email": "alice@example.com",\n    "totalGB": 53687091200,\n    "expiryTime": 1735689600000,\n    "tgId": 0,\n    "limitIp": 0,\n    "limitHwid": 0,\n    "enable": true\n  },\n  "inboundIds": [3, 5]\n}',
@@ -2496,6 +2510,23 @@ export const sections: readonly Section[] = [
         path: '/panel/api/setting/openvpnClientSet',
         summary:
           'Turn OpenVPN on or off for one client. Form fields: email, enabled (true or false).',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/l2tpStatus',
+        summary:
+          'Report the L2TP server state: whether the host supports it, whether strongSwan, xl2tpd and pppd are installed, whether it runs, the last error and its recent log lines.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/setting/l2tpClient',
+        summary:
+          "Return a client's L2TP login (shared with OpenVPN, generated on first use), the server address, port and IPsec pre-shared key. Query: email (empty returns only serverEnabled). enabled is false when L2TP is off or the client is not in the L2TP client list.",
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/l2tpClientSet',
+        summary: 'Turn L2TP on or off for one client. Form fields: email, enabled (true or false).',
       },
       {
         method: 'GET',

@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { Alert, Button, Collapse, Empty, Modal, Segmented, Spin, Tag, Typography } from 'antd';
 import { DownloadOutlined, LockOutlined } from '@ant-design/icons';
 import { HttpUtil } from '@/utils';
+import L2TPDetails, { type L2TPLogin } from '@/pages/l2tp/L2TPDetails';
 import type { HappLinkResult } from '@/generated/types';
 import { HappLinkResultSchema } from '@/generated/zod';
 import { isPostQuantumLink } from '@/lib/xray/inbound-link';
@@ -54,6 +55,11 @@ interface OpenVPNInfo {
   password: string;
   profile: string;
   fileName: string;
+}
+
+interface L2TPInfo extends L2TPLogin {
+  enabled: boolean;
+  active: boolean;
 }
 
 interface ApiMsg<T = unknown> {
@@ -446,6 +452,23 @@ function ClientQrModalContent({
     };
   }, [open, client?.email]);
 
+  const [l2tpInfo, setL2tpInfo] = useState<L2TPInfo | null>(null);
+  useEffect(() => {
+    if (!open || !client?.email) return;
+    let cancelled = false;
+    (async () => {
+      const msg = (await HttpUtil.get(
+        `/panel/api/setting/l2tpClient?email=${encodeURIComponent(client.email)}`,
+        undefined,
+        { silent: true },
+      )) as ApiMsg<L2TPInfo> | undefined;
+      if (!cancelled) setL2tpInfo(msg?.success && msg.obj?.enabled ? msg.obj : null);
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [open, client?.email]);
+
   const items = useMemo(() => {
     const out: { key: string; label: React.ReactNode; children: React.ReactNode }[] = [];
     if (subLink) {
@@ -576,18 +599,26 @@ function ClientQrModalContent({
       out.push({
         key: 'openvpn',
         label: (
-          <Tag color="green" style={{ margin: 0 }}>
+          <Tag color="purple" style={{ margin: 0 }}>
             OpenVPN
           </Tag>
         ),
         children: (
           <div style={{ display: 'grid', gap: 8, justifyItems: 'start' }}>
-            {!ovpnInfo.active && <Alert type="warning" showIcon title={t('pages.openvpn.inactive')} />}
+            {!ovpnInfo.active && (
+              <Alert type="warning" showIcon title={t('pages.openvpn.inactive')} />
+            )}
             <Typography.Text>
-              {t('username')}: <Typography.Text code copyable>{ovpnInfo.username}</Typography.Text>
+              {t('username')}:{' '}
+              <Typography.Text code copyable>
+                {ovpnInfo.username}
+              </Typography.Text>
             </Typography.Text>
             <Typography.Text>
-              {t('password')}: <Typography.Text code copyable>{ovpnInfo.password}</Typography.Text>
+              {t('password')}:{' '}
+              <Typography.Text code copyable>
+                {ovpnInfo.password}
+              </Typography.Text>
             </Typography.Text>
             <Button type="primary" icon={<DownloadOutlined aria-hidden />} onClick={download}>
               {t('subscription.openvpnDownload')}
@@ -596,8 +627,25 @@ function ClientQrModalContent({
         ),
       });
     }
+    if (l2tpInfo) {
+      out.push({
+        key: 'l2tp',
+        label: (
+          <Tag color="purple" style={{ margin: 0 }}>
+            L2TP
+          </Tag>
+        ),
+        children: (
+          <div style={{ display: 'grid', gap: 8 }}>
+            {!l2tpInfo.active && <Alert type="warning" showIcon title={t('pages.l2tp.inactive')} />}
+            <L2TPDetails info={l2tpInfo} />
+          </div>
+        ),
+      });
+    }
     return out;
   }, [
+    l2tpInfo,
     ovpnInfo,
     subLink,
     subJsonLink,
