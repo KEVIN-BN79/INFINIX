@@ -2172,6 +2172,15 @@ migrate_legacy_docker_panel() {
     rm -rf "${dir}"
 }
 
+# offer_decoy_site sets up the nginx decoy website now; the infinix menu can do it later.
+offer_decoy_site() {
+    [[ "$NONINTERACTIVE" == "1" ]] && return 0
+    local answer
+    read -rp "Hide the panel behind a decoy website (nginx + certificate)? You can do it later with 'infinix decoy'. [y/N]: " answer
+    [[ "${answer}" == "y" || "${answer}" == "Y" ]] && /usr/bin/infinix decoy
+    return 0
+}
+
 # The earlier panel's CLI runs "<installer> update" / "self-update"; both mean "install the latest".
 case "${1:-}" in update | self-update | --force) set -- ;; esac
 
@@ -2181,3 +2190,4 @@ install_openvpn
 install_l2tp
 migrate_legacy_docker_panel
 install_x-ui $1
+offer_decoy_site

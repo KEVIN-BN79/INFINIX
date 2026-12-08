@@ -3807,6 +3807,7 @@ show_usage() {
 │  ${blue}infinix disable${plain}               - Disable Autostart on OS Startup │
 │  ${blue}infinix log${plain}                   - Check logs                    │
 │  ${blue}infinix banlog${plain}                - Check Fail2ban ban logs       │
+│  ${blue}infinix decoy${plain}                 - Set up the decoy website      │
 │  ${blue}infinix update${plain}                - Update                        │
 │  ${blue}infinix update-dev${plain}            - Update to Dev channel (latest) │
 │  ${blue}infinix update-all-geofiles${plain}   - Update all geo files          │
@@ -3816,6 +3817,278 @@ show_usage() {
 │  ${blue}infinix install${plain}               - Install                       │
 │  ${blue}infinix uninstall${plain}             - Uninstall                     │
 └────────────────────────────────────────────────────────────────┘"
+}
+
+# ---- Decoy website: nginx serves an ordinary-looking site on the domain and
+# reverse-proxies the panel and the subscription paths, so a scan of the
+# domain finds a plain website instead of the panel.
+decoy_site_dir="/var/www/infinix-decoy"
+decoy_state_file="/etc/infinix/decoy.env"
+
+decoy_nginx_conf_dir() {
+    if [[ -d /etc/nginx/http.d ]]; then
+        echo /etc/nginx/http.d
+    else
+        echo /etc/nginx/conf.d
+    fi
+}
+
+decoy_setting() {
+    ${xui_folder}/infinix setting -show true 2> /dev/null | awk -v k="$1:" '$1 == k {print $2; exit}'
+}
+
+decoy_install_nginx() {
+    command -v nginx > /dev/null 2>&1 && return 0
+    LOGI "Installing nginx..."
+    case "${release}" in
+        ubuntu | debian | armbian) apt-get update > /dev/null 2>&1 && apt-get install -y nginx > /dev/null 2>&1 ;;
+        fedora | amzn | virtuozzo | rhel | almalinux | rocky | ol | centos) (dnf install -y nginx || yum install -y nginx) > /dev/null 2>&1 ;;
+        arch | manjaro | parch) pacman -Sy --noconfirm --needed nginx > /dev/null 2>&1 ;;
+        opensuse-tumbleweed | opensuse-leap) zypper -q install -y nginx > /dev/null 2>&1 ;;
+        alpine) apk add nginx > /dev/null 2>&1 ;;
+        *) apt-get install -y nginx > /dev/null 2>&1 ;;
+    esac
+    command -v nginx > /dev/null 2>&1
+}
+
+decoy_write_site() {
+    local names=("Northwind Studio" "Bluepeak Analytics" "Cedar & Pine Co." "Lumen Cloud Storage" "Harbor Logistics" "Maple Learning" "Quartz Design Lab" "Silverline Media")
+    local name="${names[RANDOM % ${#names[@]}]}"
+    local year
+    year=$(date +%Y)
+    local accent
+    accent=$(printf '#%02x%02x%02x' $((RANDOM % 120 + 40)) $((RANDOM % 120 + 40)) $((RANDOM % 120 + 80)))
+    rm -rf "${decoy_site_dir}"
+    mkdir -p "${decoy_site_dir}"
+    case $((RANDOM % 3)) in
+        0)
+            cat > "${decoy_site_dir}/index.html" << EOF
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name}</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="wrap"><strong>${name}</strong><nav><a href="#services">Services</a><a href="#about">About</a><a href="#contact">Contact</a></nav></div></header>
+<section class="hero"><div class="wrap"><h1>Ideas, built carefully.</h1><p>${name} helps small teams plan, design and ship digital products.</p><a class="btn" href="#contact">Start a project</a></div></section>
+<section id="services" class="wrap grid"><div><h3>Strategy</h3><p>Workshops and research that turn goals into a clear plan.</p></div><div><h3>Design</h3><p>Interfaces and brands that are simple to use and easy to love.</p></div><div><h3>Engineering</h3><p>Reliable websites and apps, delivered on time.</p></div></section>
+<section id="about" class="wrap"><h2>About us</h2><p>We are a small, independent team working with clients around the world since $((year - 7)).</p></section>
+<section id="contact" class="wrap"><h2>Contact</h2><p>hello@$(echo "${name}" | tr -cd 'A-Za-z' | tr 'A-Z' 'a-z').com</p></section>
+<footer><div class="wrap">&copy; ${year} ${name}. All rights reserved.</div></footer></body></html>
+EOF
+            ;;
+        1)
+            cat > "${decoy_site_dir}/index.html" << EOF
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name} - Coming soon</title><link rel="stylesheet" href="/style.css"></head><body class="center">
+<main class="card"><h1>${name}</h1><p>Our new website is on its way. We are working hard to launch something great.</p>
+<form onsubmit="this.querySelector('p').hidden=false;return false"><input type="email" placeholder="Your email" required aria-label="Email"><button class="btn">Notify me</button><p hidden>Thanks! We will be in touch.</p></form></main>
+<footer>&copy; ${year} ${name}</footer></body></html>
+EOF
+            ;;
+        *)
+            cat > "${decoy_site_dir}/index.html" << EOF
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${name} Blog</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><div class="wrap"><strong>${name} Blog</strong></div></header>
+<main class="wrap"><article><h2>Five habits of calm, productive teams</h2><small>March ${year}</small><p>Good teams protect focus time, write things down and keep meetings short. Here is what we learned.</p></article>
+<article><h2>Choosing tools that last</h2><small>February ${year}</small><p>New tools are exciting, but the best stack is the one your team understands well.</p></article>
+<article><h2>Notes from our yearly retreat</h2><small>January ${year}</small><p>A look back at our plans, our wins and what we want to improve next.</p></article></main>
+<footer><div class="wrap">&copy; ${year} ${name}</div></footer></body></html>
+EOF
+            ;;
+    esac
+    cat > "${decoy_site_dir}/style.css" << EOF
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#1d1d1f;background:#fafafa;line-height:1.6}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}header{background:#fff;border-bottom:1px solid #eee}header .wrap{display:flex;justify-content:space-between;align-items:center;height:64px}
+nav a{margin-left:20px;color:#333;text-decoration:none}.hero{background:${accent};color:#fff;padding:96px 0}.hero h1{font-size:44px;margin:0 0 12px}
+.btn{display:inline-block;background:${accent};color:#fff;border:0;border-radius:6px;padding:10px 20px;text-decoration:none;cursor:pointer}.hero .btn{background:#fff;color:${accent}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:24px;padding:48px 20px}section{padding:32px 20px}article{padding:24px 0;border-bottom:1px solid #eee}
+footer{padding:32px 0;color:#777;font-size:14px;text-align:center}.center{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.card{background:#fff;padding:48px;border-radius:12px;box-shadow:0 8px 30px rgba(0,0,0,.06);max-width:480px;text-align:center}input{padding:10px;border:1px solid #ddd;border-radius:6px;margin-right:8px}
+EOF
+    cat > "${decoy_site_dir}/404.html" << EOF
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Page not found - ${name}</title><link rel="stylesheet" href="/style.css"></head>
+<body class="center"><main class="card"><h1>404</h1><p>Sorry, we could not find that page.</p><a class="btn" href="/">Back home</a></main></body></html>
+EOF
+    chmod -R a+rX "${decoy_site_dir}"
+}
+
+# decoy_proxy_location prints an nginx location that forwards one path to a local server.
+decoy_proxy_location() {
+    local path="$1" scheme="$2" port="$3" domain="$4"
+    [[ -z "${path}" || "${path}" == "/" || -z "${port}" ]] && return 0
+    [[ "${path}" == /* ]] || path="/${path}"
+    cat << EOF
+    location ${path} {
+        proxy_pass ${scheme}://127.0.0.1:${port};
+        proxy_http_version 1.1;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header Upgrade \$http_upgrade;
+        proxy_set_header Connection \$infinix_decoy_upgrade;
+        proxy_ssl_server_name on;
+        proxy_ssl_name ${domain};
+        proxy_ssl_verify off;
+        proxy_read_timeout 1h;
+    }
+EOF
+}
+
+decoy_install() {
+    check_install || return 1
+    local domain=""
+    while true; do
+        read -rp "Domain for the decoy website (must point to this server): " domain
+        domain="${domain// /}"
+        if is_domain "${domain}"; then
+            break
+        fi
+        LOGE "Invalid domain: ${domain}"
+    done
+
+    local cert="/root/cert/${domain}/fullchain.pem" key="/root/cert/${domain}/privkey.pem"
+    if [[ ! -s "${cert}" || ! -s "${key}" ]]; then
+        LOGI "No certificate for ${domain} yet; issuing one now. You can pick any port that reaches this server as port 80."
+        ssl_cert_issue
+        domain="${SSL_ISSUED_DOMAIN:-${domain}}"
+        cert="/root/cert/${domain}/fullchain.pem"
+        key="/root/cert/${domain}/privkey.pem"
+        if [[ ! -s "${cert}" || ! -s "${key}" ]]; then
+            LOGE "No certificate for ${domain}; the decoy website needs one."
+            return 1
+        fi
+    fi
+
+    local port=443
+    while true; do
+        read -rp "HTTPS port for the decoy website (default 443): " port
+        port="${port:-443}"
+        if [[ ! "${port}" =~ ^[0-9]+$ || ${port} -lt 1 || ${port} -gt 65535 ]]; then
+            LOGE "Invalid port: ${port}"
+            continue
+        fi
+        if is_port_in_use "${port}" && ! ss -ltnp 2> /dev/null | grep -E ":${port}\b" | grep -q nginx; then
+            LOGE "Port ${port} is already used by another program (often an Xray inbound on 443). Choose another port."
+            continue
+        fi
+        break
+    done
+
+    local panelPort basePath scheme="http" subPort subPath subJsonPath subClashPath subScheme="http"
+    panelPort=$(decoy_setting port)
+    basePath=$(decoy_setting webBasePath)
+    subPort=$(decoy_setting subPort)
+    subPath=$(decoy_setting subPath)
+    subJsonPath=$(decoy_setting subJsonPath)
+    subClashPath=$(decoy_setting subClashPath)
+    ${xui_folder}/infinix setting -show true 2> /dev/null | grep -q "Panel is secure with SSL" && scheme="https"
+    [[ "$(decoy_setting subTLS)" == "true" ]] && subScheme="https"
+    if [[ -z "${panelPort}" || -z "${basePath}" || "${basePath}" == "/" ]]; then
+        LOGE "The panel has no secret web base path; set one first (menu option 8), or the panel would replace the decoy website."
+        return 1
+    fi
+
+    decoy_install_nginx || {
+        LOGE "Installing nginx failed."
+        return 1
+    }
+    decoy_write_site
+
+    local conf
+    conf="$(decoy_nginx_conf_dir)/infinix-decoy.conf"
+    mkdir -p "$(dirname "${conf}")"
+    {
+        echo "map \$http_upgrade \$infinix_decoy_upgrade { default upgrade; '' close; }"
+        echo "server {"
+        echo "    listen ${port} ssl http2;"
+        echo "    listen [::]:${port} ssl http2;"
+        echo "    server_name ${domain};"
+        echo "    server_tokens off;"
+        echo "    ssl_certificate ${cert};"
+        echo "    ssl_certificate_key ${key};"
+        echo "    ssl_protocols TLSv1.2 TLSv1.3;"
+        echo "    root ${decoy_site_dir};"
+        echo "    index index.html;"
+        echo "    error_page 404 /404.html;"
+        decoy_proxy_location "${basePath}" "${scheme}" "${panelPort}" "${domain}"
+        if [[ -n "${subPort}" ]]; then
+            decoy_proxy_location "${subPath}" "${subScheme}" "${subPort}" "${domain}"
+            [[ "${subJsonPath}" != "${subPath}" ]] && decoy_proxy_location "${subJsonPath}" "${subScheme}" "${subPort}" "${domain}"
+            [[ "${subClashPath}" != "${subPath}" && "${subClashPath}" != "${subJsonPath}" ]] && decoy_proxy_location "${subClashPath}" "${subScheme}" "${subPort}" "${domain}"
+        fi
+        echo "    location / { try_files \$uri \$uri/ =404; }"
+        echo "}"
+    } > "${conf}"
+
+    if ! grep -qE "include .*(conf\.d|http\.d)" /etc/nginx/nginx.conf 2> /dev/null; then
+        LOGW "/etc/nginx/nginx.conf does not include $(dirname "${conf}"); add 'include $(dirname "${conf}")/*.conf;' inside its http block."
+    fi
+    command -v setsebool > /dev/null 2>&1 && setsebool -P httpd_can_network_connect 1 > /dev/null 2>&1
+    if ! nginx -t > /dev/null 2>&1; then
+        nginx -t
+        LOGE "nginx rejected the configuration; removed ${conf}."
+        rm -f "${conf}"
+        return 1
+    fi
+    systemctl enable nginx > /dev/null 2>&1
+    systemctl restart nginx || {
+        LOGE "nginx failed to start."
+        return 1
+    }
+    if command -v ufw > /dev/null 2>&1 && ufw status 2> /dev/null | grep -q "Status: active"; then
+        ufw allow "${port}/tcp" > /dev/null 2>&1
+    fi
+    if [[ -d ~/.acme.sh/${domain}_ecc || -d ~/.acme.sh/${domain} ]]; then
+        ~/.acme.sh/acme.sh --installcert -d "${domain}" --key-file "${key}" --fullchain-file "${cert}" \
+            --reloadcmd "systemctl reload nginx ; infinix restart" > /dev/null 2>&1
+    fi
+
+    mkdir -p "$(dirname "${decoy_state_file}")"
+    local prevListen
+    prevListen=$(${xui_folder}/infinix setting -getListen true 2> /dev/null | awk '/listenIP:/ {print $2}')
+    printf 'DECOY_CONF=%q\nDECOY_PREV_LISTEN=%q\n' "${conf}" "${prevListen}" > "${decoy_state_file}"
+
+    local hide
+    read -rp "Hide the panel's own port ${panelPort} so it is reachable only through the decoy website? [Y/n]: " hide
+    if [[ "${hide}" != "n" && "${hide}" != "N" ]]; then
+        ${xui_folder}/infinix setting -listenIP 127.0.0.1 > /dev/null 2>&1
+        restart 0
+        LOGI "The panel now listens on 127.0.0.1 only."
+    fi
+    local shown_port=":${port}"
+    [[ "${port}" == "443" ]] && shown_port=""
+    LOGI "Decoy website is live: https://${domain}${shown_port}/"
+    LOGI "Panel address: https://${domain}${shown_port}${basePath}"
+}
+
+decoy_remove() {
+    local DECOY_CONF="" DECOY_PREV_LISTEN=""
+    # shellcheck disable=SC1090
+    [[ -f "${decoy_state_file}" ]] && source "${decoy_state_file}"
+    [[ -n "${DECOY_CONF}" ]] || DECOY_CONF="$(decoy_nginx_conf_dir)/infinix-decoy.conf"
+    rm -f "${DECOY_CONF}"
+    rm -rf "${decoy_site_dir}"
+    command -v nginx > /dev/null 2>&1 && systemctl reload nginx > /dev/null 2>&1
+    if [[ "$(${xui_folder}/infinix setting -getListen true 2> /dev/null | awk '/listenIP:/ {print $2}')" == "127.0.0.1" ]]; then
+        # An empty listen address cannot be set from the CLI; "::" also listens on every address.
+        ${xui_folder}/infinix setting -listenIP "${DECOY_PREV_LISTEN:-::}" > /dev/null 2>&1
+        restart 0
+    fi
+    rm -f "${decoy_state_file}"
+    LOGI "Decoy website removed; the panel is reachable on its own port again."
+}
+
+decoy_menu() {
+    echo -e "${green}\t1.${plain} Install or rebuild the decoy website"
+    echo -e "${green}\t2.${plain} Remove the decoy website"
+    echo -e "${green}\t0.${plain} Back to Main Menu"
+    local choice
+    read -rp "Choose an option: " choice
+    case "${choice}" in
+        0) show_menu ;;
+        1) decoy_install ;;
+        2) decoy_remove ;;
+        *) LOGE "Invalid option" ;;
+    esac
 }
 
 show_menu() {
@@ -3858,10 +4131,11 @@ show_menu() {
 │  ${green}27.${plain} Update Geo Files                          │
 │  ${green}28.${plain} Speedtest by Ookla                        │
 │  ${green}29.${plain} Librespeed                                │
+│  ${green}30.${plain} Decoy Website (hide the panel)            │
 ╚────────────────────────────────────────────────╝
 "
     show_status
-    echo && read -rp "Please enter your selection [0-29]: " num
+    echo && read -rp "Please enter your selection [0-30]: " num
 
     case "${num}" in
         0)
@@ -3954,8 +4228,11 @@ show_menu() {
         29)
             run_librespeed
             ;;
+        30)
+            check_install && decoy_menu
+            ;;
         *)
-            LOGE "Please enter the correct number [0-29]"
+            LOGE "Please enter the correct number [0-30]"
             ;;
     esac
 }
@@ -3991,6 +4268,9 @@ if [[ $# -gt 0 ]]; then
             ;;
         "banlog")
             check_install 0 && show_banlog 0
+            ;;
+        "decoy")
+            check_install 0 && decoy_install
             ;;
         "setup-fail2ban")
             setup_fail2ban_for_lifecycle "${2:-update}"

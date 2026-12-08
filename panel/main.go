@@ -297,6 +297,19 @@ func showSetting(show bool) {
 		fmt.Println("hasDefaultCredential:", hasDefaultCredential)
 		fmt.Println("port:", port)
 		fmt.Println("webBasePath:", webBasePath)
+		// The decoy-site setup in infinix.sh proxies these paths to the subscription server.
+		if subEnable, _ := settingService.GetSubEnable(); subEnable {
+			subPort, _ := settingService.GetSubPort()
+			subPath, _ := settingService.GetSubPath()
+			subJSONPath, _ := settingService.GetSubJsonPath()
+			subClashPath, _ := settingService.GetSubClashPath()
+			subCert, _ := settingService.GetSubCertFile()
+			fmt.Println("subPort:", subPort)
+			fmt.Println("subPath:", subPath)
+			fmt.Println("subJsonPath:", subJSONPath)
+			fmt.Println("subClashPath:", subClashPath)
+			fmt.Println("subTLS:", subCert != "")
+		}
 	}
 }
 
