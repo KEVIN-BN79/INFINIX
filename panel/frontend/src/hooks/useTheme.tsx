@@ -105,22 +105,29 @@ const initialUltra = readUltra();
 const initialDark = resolveDark(initialMode, systemPrefersDark());
 applyDom(initialDark, initialUltra && initialDark);
 
-// Infinix "graphite + azure" system: flat surfaces, one blue accent, no violet.
+// Infinix "graphite + indigo" system: flat surfaces, one indigo accent.
 // --ix-font switches to Vazirmatn when <html lang> is Persian (styles/infinix.css).
 const BRAND_TOKENS = {
   borderRadius: 8,
   borderRadiusLG: 12,
-  colorInfo: '#0e8a7e',
+  colorInfo: '#4D49FC',
   fontFamily: 'var(--ix-font)',
   fontFamilyCode: "ui-monospace, 'Cascadia Code', 'JetBrains Mono', Consolas, monospace",
 };
-const DARK_BRAND_TOKENS = { ...BRAND_TOKENS, colorPrimary: '#19a897', colorLink: '#7fd8cb' };
+const DARK_BRAND_TOKENS = {
+  ...BRAND_TOKENS,
+  colorPrimary: '#4D49FC',
+  colorLink: '#9C9AFF',
+  colorPrimaryText: '#9C9AFF',
+  colorPrimaryTextHover: '#B9B8FF',
+  colorPrimaryTextActive: '#8582FF',
+};
 const DARK_TOKENS = {
   ...DARK_BRAND_TOKENS,
-  colorBgBase: '#0b0f0f',
-  colorBgLayout: '#0b0f0f',
-  colorBgContainer: '#131a19',
-  colorBgElevated: '#1a2322',
+  colorBgBase: '#100F10',
+  colorBgLayout: '#100F10',
+  colorBgContainer: '#19181A',
+  colorBgElevated: '#222124',
 };
 const ULTRA_DARK_TOKENS = {
   ...DARK_BRAND_TOKENS,
@@ -130,12 +137,12 @@ const ULTRA_DARK_TOKENS = {
   colorBgElevated: '#1a1a1e',
 };
 const DARK_LAYOUT_TOKENS = {
-  bodyBg: '#0b0f0f',
-  headerBg: '#0e1413',
+  bodyBg: '#100F10',
+  headerBg: '#141315',
   headerColor: '#ffffff',
-  footerBg: '#0b0f0f',
-  siderBg: '#0e1413',
-  triggerBg: '#131a19',
+  footerBg: '#100F10',
+  siderBg: '#141315',
+  triggerBg: '#19181A',
   triggerColor: '#ffffff',
 };
 const ULTRA_DARK_LAYOUT_TOKENS = {
@@ -148,9 +155,9 @@ const ULTRA_DARK_LAYOUT_TOKENS = {
   triggerColor: '#ffffff',
 };
 const DARK_MENU_TOKENS = {
-  darkItemBg: '#0e1413',
-  darkSubMenuItemBg: '#0b0f0f',
-  darkPopupBg: '#131a19',
+  darkItemBg: '#141315',
+  darkSubMenuItemBg: '#100F10',
+  darkPopupBg: '#19181A',
 };
 const ULTRA_DARK_MENU_TOKENS = {
   darkItemBg: '#050507',
@@ -169,9 +176,9 @@ const STATISTIC_TOKENS = {
 };
 const LIGHT_CONTRAST_TOKENS = {
   ...BRAND_TOKENS,
-  colorPrimary: '#0a6e64',
-  colorLink: '#0a6e64',
-  colorBgLayout: '#f3f4f6',
+  colorPrimary: '#4D49FC',
+  colorLink: '#4D49FC',
+  colorBgLayout: '#EEEAE7',
   colorBorderSecondary: '#e7e9ee',
   colorTextDescription: 'rgba(0, 0, 0, 0.58)',
   colorTextTertiary: 'rgba(0, 0, 0, 0.58)',
@@ -181,9 +188,9 @@ const LIGHT_CONTRAST_TOKENS = {
   colorSuccessText: '#237804',
 };
 const LIGHT_BUTTON_TOKENS = {
-  colorPrimary: '#0a6e64',
-  colorPrimaryHover: '#0e8a7e',
-  colorPrimaryActive: '#075e55',
+  colorPrimary: '#4D49FC',
+  colorPrimaryHover: '#3F3BEE',
+  colorPrimaryActive: '#3430D6',
 };
 
 // hashed:false drops the `:where(.css-<hash>)` wrapper antd puts around every

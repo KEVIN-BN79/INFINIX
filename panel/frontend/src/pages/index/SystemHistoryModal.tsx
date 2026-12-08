@@ -77,9 +77,9 @@ const METRICS: MetricDef[] = [
     icon: <GlobalOutlined aria-hidden />,
     valueMax: null,
     unit: 'B/s',
-    stroke: '#0e8a7e',
+    stroke: '#4D49FC',
     key2: 'netDown',
-    stroke2: '#13c2c2',
+    stroke2: '#D946EF',
     name1: 'Up',
     name2: 'Down',
   },
@@ -93,7 +93,7 @@ const METRICS: MetricDef[] = [
     unit: 'pkt/s',
     stroke: '#2f54eb',
     key2: 'pktDown',
-    stroke2: '#36cfc9',
+    stroke2: '#E879F9',
     name1: 'Up',
     name2: 'Down',
   },
@@ -133,7 +133,7 @@ const METRICS: MetricDef[] = [
     icon: <PieChartOutlined aria-hidden />,
     valueMax: 100,
     unit: '%',
-    stroke: '#13c2c2',
+    stroke: '#D946EF',
   },
   {
     key: 'online',
@@ -271,7 +271,7 @@ export default function SystemHistoryModal({ open, status, onClose }: SystemHist
 
   const activeMetric = useMemo(() => METRICS.find((m) => m.key === activeKey), [activeKey]);
   const trName = (n?: string) => (n && n.startsWith('pages.') ? t(n) : n);
-  const strokeColor = activeMetric?.stroke || status?.cpu?.color || '#008771';
+  const strokeColor = activeMetric?.stroke || status?.cpu?.color || '#4D49FC';
   const yFormatter = useMemo(
     () => unitFormatter(activeMetric?.unit ?? '', activeKey),
     [activeMetric, activeKey],

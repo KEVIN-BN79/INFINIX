@@ -54,7 +54,7 @@
 .brand-logo {
   flex-shrink: 0;
   border-radius: 8px;
-  box-shadow: 0 0 12px rgba(14, 138, 126, 0.4);
+  box-shadow: 0 0 12px rgba(77, 73, 252, 0.4);
 }
 
 .brand-actions {
@@ -93,7 +93,7 @@
 .sidebar-donate:hover,
 .sidebar-donate:focus-visible {
   background-color: rgba(236, 72, 153, 0.12);
-  color: #0b7468;
+  color: #3430d6;
   transform: scale(1.08);
   outline: none;
 }
@@ -344,7 +344,7 @@
 
 body.dark .ant-drawer-content,
 body.dark .ant-drawer-body {
-  background-color: #0e1413;
+  background-color: #141315;
 }
 
 html[data-theme='ultra-dark'] body.dark .ant-drawer-content,

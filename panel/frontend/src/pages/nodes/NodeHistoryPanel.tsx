@@ -110,7 +110,7 @@ export default function NodeHistoryPanel({ node, bucket = 30 }: NodeHistoryPanel
           data={cpuPoints}
           labels={cpuLabels}
           height={120}
-          stroke="#008771"
+          stroke="#9C9AFF"
           showGrid
           showAxes
           tickCountX={4}
@@ -142,7 +142,7 @@ export default function NodeHistoryPanel({ node, bucket = 30 }: NodeHistoryPanel
           data={netUpPoints}
           labels={netUpLabels}
           height={120}
-          stroke="#0e8a7e"
+          stroke="#4D49FC"
           showGrid
           showAxes
           tickCountX={4}

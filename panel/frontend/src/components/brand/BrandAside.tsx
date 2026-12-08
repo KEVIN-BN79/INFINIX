@@ -18,13 +18,23 @@ export default function BrandAside({ className }: { className?: string }) {
           <animateMotion dur="3s" repeatCount="indefinite" path="M60 110 H150" />
         </circle>
         <circle className="pulse" r="3" cx="0" cy="0">
-          <animateMotion dur="3s" begin="0.6s" repeatCount="indefinite" path="M190 110 C230 110 230 40 280 40" />
+          <animateMotion
+            dur="3s"
+            begin="0.6s"
+            repeatCount="indefinite"
+            path="M190 110 C230 110 230 40 280 40"
+          />
         </circle>
         <circle className="pulse" r="3" cx="0" cy="0">
           <animateMotion dur="3s" begin="1.2s" repeatCount="indefinite" path="M190 110 H280" />
         </circle>
         <circle className="pulse" r="3" cx="0" cy="0">
-          <animateMotion dur="3s" begin="1.8s" repeatCount="indefinite" path="M190 110 C230 110 230 180 280 180" />
+          <animateMotion
+            dur="3s"
+            begin="1.8s"
+            repeatCount="indefinite"
+            path="M190 110 C230 110 230 180 280 180"
+          />
         </circle>
         <rect className="node" x="24" y="92" width="36" height="36" rx="10" />
         <rect className="hub" x="150" y="86" width="48" height="48" rx="14" />

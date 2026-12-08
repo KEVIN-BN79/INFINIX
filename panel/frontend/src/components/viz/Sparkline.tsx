@@ -17,7 +17,7 @@ export interface SparklineExtrema {
   maxColor?: string;
 }
 
-const DEFAULT_STROKE = '#008771';
+const DEFAULT_STROKE = '#4D49FC';
 const DEFAULT_STROKE2 = '#722ed1';
 const DEFAULT_STROKE3 = '#a0d911';
 const DEFAULT_MIN_COLOR = '#52c41a';

@@ -9,9 +9,10 @@
 }
 
 :root {
-  --ix-font: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter',
-    Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --ix-accent: #0e8a7e;
+  --ix-font:
+    'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto,
+    'Helvetica Neue', Arial, sans-serif;
+  --ix-accent: #4d49fc;
   --ix-line: #e7e9ee;
   --ix-surface: #ffffff;
   --ix-hover: rgba(15, 23, 42, 0.04);
@@ -19,7 +20,7 @@
 }
 body.dark {
   --ix-line: rgba(255, 255, 255, 0.07);
-  --ix-surface: #131a19;
+  --ix-surface: #19181a;
   --ix-hover: rgba(255, 255, 255, 0.04);
 }
 html[data-theme='ultra-dark'] body.dark {
@@ -115,17 +116,53 @@ body {
 }
 
 /* ---------- Page canvas and cards: flat, hairline, no glow ---------- */
-:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page, .sponsors-page) .ant-card {
+:is(
+    .index-page,
+    .clients-page,
+    .inbounds-page,
+    .xray-page,
+    .settings-page,
+    .nodes-page,
+    .groups-page,
+    .api-docs-page,
+    .hosts-page,
+    .sponsors-page
+  )
+  .ant-card {
   border-radius: 14px;
   border: 1px solid var(--ix-line);
   box-shadow: none !important;
   background: var(--ix-surface);
 }
-:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page, .sponsors-page) .ant-card-head {
+:is(
+    .index-page,
+    .clients-page,
+    .inbounds-page,
+    .xray-page,
+    .settings-page,
+    .nodes-page,
+    .groups-page,
+    .api-docs-page,
+    .hosts-page,
+    .sponsors-page
+  )
+  .ant-card-head {
   border-bottom-color: var(--ix-line);
   min-height: 48px;
 }
-:is(.index-page, .clients-page, .inbounds-page, .xray-page, .settings-page, .nodes-page, .groups-page, .api-docs-page, .hosts-page, .sponsors-page) .ant-card-head-title {
+:is(
+    .index-page,
+    .clients-page,
+    .inbounds-page,
+    .xray-page,
+    .settings-page,
+    .nodes-page,
+    .groups-page,
+    .api-docs-page,
+    .hosts-page,
+    .sponsors-page
+  )
+  .ant-card-head-title {
   font-size: 14px;
   font-weight: 600;
   letter-spacing: -0.005em;

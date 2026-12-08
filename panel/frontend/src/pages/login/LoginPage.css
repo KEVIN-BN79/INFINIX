@@ -1,11 +1,11 @@
 .login-app {
-  --bg-page: #f3f4f6;
+  --bg-page: #eeeae7;
   --bg-card: #ffffff;
   --bg-card-solid: #ffffff;
-  --bg-aside: #0b0f0f;
+  --bg-aside: #100f10;
   --color-text: rgba(0, 0, 0, 0.88);
   --color-text-subtle: rgba(0, 0, 0, 0.55);
-  --color-accent: #0a6e64;
+  --color-accent: #4d49fc;
   --color-border: #e7e9ee;
 
   position: relative;
@@ -14,13 +14,13 @@
 }
 
 .login-app.is-dark {
-  --bg-page: #0b0f0f;
-  --bg-card: #131a19;
-  --bg-card-solid: #131a19;
-  --bg-aside: #0e1413;
+  --bg-page: #100f10;
+  --bg-card: #19181a;
+  --bg-card-solid: #19181a;
+  --bg-aside: #141315;
   --color-text: rgba(255, 255, 255, 0.92);
   --color-text-subtle: rgba(255, 255, 255, 0.55);
-  --color-accent: #19a897;
+  --color-accent: #9c9aff;
   --color-border: rgba(255, 255, 255, 0.07);
 }
 

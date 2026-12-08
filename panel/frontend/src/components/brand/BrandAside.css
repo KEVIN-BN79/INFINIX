@@ -40,16 +40,16 @@
 }
 
 .aside-diagram .node {
-  fill: #131a19;
+  fill: #19181a;
   stroke: rgba(255, 255, 255, 0.18);
 }
 
 .aside-diagram .hub {
-  fill: #0e8a7e;
+  fill: #4d49fc;
 }
 
 .aside-diagram .pulse {
-  fill: #7fd8cb;
+  fill: #b9b8ff;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -57,4 +57,3 @@
     display: none;
   }
 }
-
