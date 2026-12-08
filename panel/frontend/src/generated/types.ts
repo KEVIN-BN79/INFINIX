@@ -1452,6 +1452,12 @@ export interface TgBotCapabilities {
   username: string;
 }
 
+export interface TgBotProfile {
+  description: string;
+  name: string;
+  shortDescription: string;
+}
+
 export interface Traffic {
   Down: number;
   IsInbound: boolean;

@@ -2075,7 +2075,20 @@
       "l2tpPortDesc": "Puerto UDP de L2TP. Mantén 1701: la mayoría de clientes integrados no pueden cambiarlo.",
       "l2tpHostDesc": "Dominio o IP que se muestra a los clientes. Déjalo vacío para usar la dirección con la que se abrió la suscripción (no debe estar detrás de una CDN).",
       "l2tpOutboundDesc": "Enviar el tráfico L2TP por esta salida o balanceador. Déjalo vacío para seguir las reglas de enrutamiento (etiqueta de entrada \"l2tp\").",
-      "l2tpClientsDesc": "Clientes que pueden usar L2TP. El usuario y la contraseña son los mismos que en OpenVPN. El límite de IP del cliente limita sus sesiones; los clientes desactivados, caducados o agotados se desconectan."
+      "l2tpClientsDesc": "Clientes que pueden usar L2TP. El usuario y la contraseña son los mismos que en OpenVPN. El límite de IP del cliente limita sus sesiones; los clientes desactivados, caducados o agotados se desconectan.",
+      "tgProfile": "Bot profile",
+      "tgProfileDesc": "What users see on the bot's Telegram profile. Changes apply to the running bot right away.",
+      "tgProfileName": "Bot name",
+      "tgProfileShortDescription": "Short description (bio)",
+      "tgProfileShortDescriptionDesc": "Shown on the bot's profile page and when the bot is shared.",
+      "tgProfileDescription": "Description",
+      "tgProfileDescriptionDesc": "Shown in an empty chat before the user presses Start.",
+      "tgProfilePhoto": "Profile photo",
+      "tgProfilePhotoDesc": "JPEG, up to 5 MB. Leave empty to keep the current photo.",
+      "tgProfileLoad": "Reload from Telegram",
+      "tgProfileSave": "Save profile",
+      "tgProfileSaved": "Bot profile updated",
+      "tgProfileFailed": "Could not update the bot profile"
     },
     "xray": {
       "save": "Guardar configuración",
@@ -2954,7 +2967,8 @@
       "xrayNotRunning": "❗ Xray Core no está en ejecución.",
       "startDesc": "Mostrar el menú principal",
       "buyDesc": "Buy a plan",
-      "statusOk": "✅ ¡El bot funciona!"
+      "statusOk": "✅ ¡El bot funciona!",
+      "langDesc": "Cambiar el idioma del bot"
     },
     "messages": {
       "cpuThreshold": "El uso de CPU {{ .Percent }}% es mayor que el umbral {{ .Threshold }}%",
@@ -3125,7 +3139,8 @@
       "guideAndroid": "🤖 Android",
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
-      "guideLinux": "🐧 Linux"
+      "guideLinux": "🐧 Linux",
+      "language": "🌐 Idioma"
     },
     "answers": {
       "broadcastStarted": "🚀 Difusión iniciada.",
@@ -3184,6 +3199,10 @@
     "noValue": "—",
     "notices": {
       "repeat": "\r\n\r\n🔁 repeated {{ .Count }}× · last {{ .Time }}"
+    },
+    "lang": {
+      "choose": "🌐 Elige tu idioma:",
+      "saved": "✅ Idioma cambiado a español."
     }
   },
   "discord": {
@@ -3258,7 +3277,23 @@
       "xrayUnavailable": "❌ Servicio de Xray no disponible",
       "restarting": "🔄 Reiniciando el núcleo Xray...",
       "restartFailed": "❌ No se pudo reiniciar Xray: {{ .Error }}",
-      "restartSuccess": "✅ El núcleo Xray se reinició correctamente."
+      "restartSuccess": "✅ El núcleo Xray se reinició correctamente.",
+      "helpOrders": "List shop orders waiting for approval",
+      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram"
+    },
+    "shop": {
+      "newOrder": "🛒 New order #{{ .Id }}",
+      "decideHint": "Approve with !approve {{ .Id }} or reject with !reject {{ .Id }}",
+      "plan": "Plan",
+      "amount": "Amount",
+      "method": "Payment",
+      "buyer": "Buyer",
+      "pendingTitle": "🛒 Orders waiting for approval",
+      "noOrders": "No orders are waiting for approval.",
+      "decided": "This order was already approved or rejected.",
+      "failed": "❌ Could not decide the order: {{ .Error }}",
+      "approved": "✅ Order #{{ .Id }} approved; client {{ .Email }} created and sent to the buyer.",
+      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told."
     }
   },
   "email": {

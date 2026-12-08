@@ -1671,6 +1671,11 @@ export const EXAMPLES: Record<string, unknown> = {
     "running": true,
     "username": "xui_bot"
   },
+  "TgBotProfile": {
+    "description": "Buy and manage your plans.",
+    "name": "Infinix Shop",
+    "shortDescription": "Plans and support"
+  },
   "Traffic": {
     "Down": 2097152,
     "IsInbound": true,

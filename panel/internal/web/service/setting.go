@@ -251,6 +251,7 @@ var defaultValueMap = map[string]string{
 	// Generated per-client OpenVPN logins; not part of AllSetting, never sent to the settings form.
 	openvpnCredentialsKey: "{}",
 	shopConfigKey:         "{}",
+	"tgUserLangs":         "{}",
 	"devChannelEnable":    "false",
 
 	// LDAP defaults
@@ -833,6 +834,15 @@ func (s *SettingService) SetTgMemory(value int) error {
 
 func (s *SettingService) GetTgLang() (string, error) {
 	return s.getString("tgLang")
+}
+
+// GetTgUserLangs returns the Telegram user id -> bot language JSON map.
+func (s *SettingService) GetTgUserLangs() (string, error) {
+	return s.getString("tgUserLangs")
+}
+
+func (s *SettingService) SetTgUserLangs(value string) error {
+	return s.setString("tgUserLangs", value)
 }
 
 func (s *SettingService) GetTwoFactorEnable() (bool, error) {

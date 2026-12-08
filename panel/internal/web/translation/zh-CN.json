@@ -2075,7 +2075,20 @@
       "l2tpPortDesc": "L2TP 的 UDP 端口。请保持 1701：大多数系统自带客户端无法修改。",
       "l2tpHostDesc": "向客户端显示的域名或 IP。留空则使用打开订阅时的地址（不能在 CDN 后面）。",
       "l2tpOutboundDesc": "通过此出站或负载均衡器发送 L2TP 流量。留空则遵循路由规则（入站标签 \"l2tp\"）。",
-      "l2tpClientsDesc": "可以使用 L2TP 的客户端。用户名和密码与 OpenVPN 相同。客户端的 IP 限制即同时会话上限；已禁用、已过期或流量用尽的客户端会被断开。"
+      "l2tpClientsDesc": "可以使用 L2TP 的客户端。用户名和密码与 OpenVPN 相同。客户端的 IP 限制即同时会话上限；已禁用、已过期或流量用尽的客户端会被断开。",
+      "tgProfile": "Bot profile",
+      "tgProfileDesc": "What users see on the bot's Telegram profile. Changes apply to the running bot right away.",
+      "tgProfileName": "Bot name",
+      "tgProfileShortDescription": "Short description (bio)",
+      "tgProfileShortDescriptionDesc": "Shown on the bot's profile page and when the bot is shared.",
+      "tgProfileDescription": "Description",
+      "tgProfileDescriptionDesc": "Shown in an empty chat before the user presses Start.",
+      "tgProfilePhoto": "Profile photo",
+      "tgProfilePhotoDesc": "JPEG, up to 5 MB. Leave empty to keep the current photo.",
+      "tgProfileLoad": "Reload from Telegram",
+      "tgProfileSave": "Save profile",
+      "tgProfileSaved": "Bot profile updated",
+      "tgProfileFailed": "Could not update the bot profile"
     },
     "xray": {
       "importRules": "导入规则",
@@ -2954,7 +2967,8 @@
       "xrayNotRunning": "❗ Xray Core 未运行。",
       "startDesc": "显示主菜单",
       "buyDesc": "Buy a plan",
-      "statusOk": "✅ 机器人运行正常！"
+      "statusOk": "✅ 机器人运行正常！",
+      "langDesc": "更改机器人语言"
     },
     "messages": {
       "cpuThreshold": "CPU 使用率为 {{ .Percent }}%，超过阈值 {{ .Threshold }}%",
@@ -3125,7 +3139,8 @@
       "guideAndroid": "🤖 安卓",
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
-      "guideLinux": "🐧 Linux"
+      "guideLinux": "🐧 Linux",
+      "language": "🌐 语言"
     },
     "answers": {
       "broadcastStarted": "🚀 群发已开始。",
@@ -3184,6 +3199,10 @@
     "noValue": "—",
     "notices": {
       "repeat": "\r\n\r\n🔁 repeated {{ .Count }}× · last {{ .Time }}"
+    },
+    "lang": {
+      "choose": "🌐 请选择语言：",
+      "saved": "✅ 语言已切换为简体中文。"
     }
   },
   "discord": {
@@ -3258,7 +3277,23 @@
       "xrayUnavailable": "❌ Xray 服务不可用",
       "restarting": "🔄 正在重启 Xray 核心...",
       "restartFailed": "❌ 重启 Xray 失败：{{ .Error }}",
-      "restartSuccess": "✅ Xray 核心已成功重启。"
+      "restartSuccess": "✅ Xray 核心已成功重启。",
+      "helpOrders": "List shop orders waiting for approval",
+      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram"
+    },
+    "shop": {
+      "newOrder": "🛒 New order #{{ .Id }}",
+      "decideHint": "Approve with !approve {{ .Id }} or reject with !reject {{ .Id }}",
+      "plan": "Plan",
+      "amount": "Amount",
+      "method": "Payment",
+      "buyer": "Buyer",
+      "pendingTitle": "🛒 Orders waiting for approval",
+      "noOrders": "No orders are waiting for approval.",
+      "decided": "This order was already approved or rejected.",
+      "failed": "❌ Could not decide the order: {{ .Error }}",
+      "approved": "✅ Order #{{ .Id }} approved; client {{ .Email }} created and sent to the buyer.",
+      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told."
     }
   },
   "email": {

@@ -2075,7 +2075,20 @@
       "l2tpPortDesc": "L2TP の UDP ポート。多くの標準クライアントは変更できないため 1701 のままにしてください。",
       "l2tpHostDesc": "クライアントに表示するドメインまたは IP。空欄ならサブスクリプションを開いたアドレスを使います（CDN の背後は不可）。",
       "l2tpOutboundDesc": "L2TP の通信をこのアウトバウンドまたはバランサー経由で送ります。空欄ならルーティングルール（インバウンドタグ \"l2tp\"）に従います。",
-      "l2tpClientsDesc": "L2TP を使えるクライアント。ユーザー名とパスワードは OpenVPN と同じです。IP 制限が同時セッション数の上限になり、無効・期限切れ・通信量切れのクライアントは切断されます。"
+      "l2tpClientsDesc": "L2TP を使えるクライアント。ユーザー名とパスワードは OpenVPN と同じです。IP 制限が同時セッション数の上限になり、無効・期限切れ・通信量切れのクライアントは切断されます。",
+      "tgProfile": "Bot profile",
+      "tgProfileDesc": "What users see on the bot's Telegram profile. Changes apply to the running bot right away.",
+      "tgProfileName": "Bot name",
+      "tgProfileShortDescription": "Short description (bio)",
+      "tgProfileShortDescriptionDesc": "Shown on the bot's profile page and when the bot is shared.",
+      "tgProfileDescription": "Description",
+      "tgProfileDescriptionDesc": "Shown in an empty chat before the user presses Start.",
+      "tgProfilePhoto": "Profile photo",
+      "tgProfilePhotoDesc": "JPEG, up to 5 MB. Leave empty to keep the current photo.",
+      "tgProfileLoad": "Reload from Telegram",
+      "tgProfileSave": "Save profile",
+      "tgProfileSaved": "Bot profile updated",
+      "tgProfileFailed": "Could not update the bot profile"
     },
     "xray": {
       "importRules": "ルールをインポート",
@@ -2954,7 +2967,8 @@
       "xrayNotRunning": "❗ Xray Core は動作していません。",
       "startDesc": "メインメニューを表示",
       "buyDesc": "Buy a plan",
-      "statusOk": "✅ ボットは正常です！"
+      "statusOk": "✅ ボットは正常です！",
+      "langDesc": "ボットの言語を変更"
     },
     "messages": {
       "cpuThreshold": "CPU使用率は{{ .Percent }}%、しきい値{{ .Threshold }}%を超えました",
@@ -3125,7 +3139,8 @@
       "guideAndroid": "🤖 Android",
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
-      "guideLinux": "🐧 Linux"
+      "guideLinux": "🐧 Linux",
+      "language": "🌐 言語"
     },
     "answers": {
       "broadcastStarted": "🚀 一括送信を開始しました。",
@@ -3184,6 +3199,10 @@
     "noValue": "—",
     "notices": {
       "repeat": "\r\n\r\n🔁 repeated {{ .Count }}× · last {{ .Time }}"
+    },
+    "lang": {
+      "choose": "🌐 言語を選択してください：",
+      "saved": "✅ 言語を日本語に変更しました。"
     }
   },
   "discord": {
@@ -3258,7 +3277,23 @@
       "xrayUnavailable": "❌ Xray サービスを利用できません",
       "restarting": "🔄 Xray コアを再起動しています...",
       "restartFailed": "❌ Xray を再起動できませんでした: {{ .Error }}",
-      "restartSuccess": "✅ Xray コアを再起動しました。"
+      "restartSuccess": "✅ Xray コアを再起動しました。",
+      "helpOrders": "List shop orders waiting for approval",
+      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram"
+    },
+    "shop": {
+      "newOrder": "🛒 New order #{{ .Id }}",
+      "decideHint": "Approve with !approve {{ .Id }} or reject with !reject {{ .Id }}",
+      "plan": "Plan",
+      "amount": "Amount",
+      "method": "Payment",
+      "buyer": "Buyer",
+      "pendingTitle": "🛒 Orders waiting for approval",
+      "noOrders": "No orders are waiting for approval.",
+      "decided": "This order was already approved or rejected.",
+      "failed": "❌ Could not decide the order: {{ .Error }}",
+      "approved": "✅ Order #{{ .Id }} approved; client {{ .Email }} created and sent to the buyer.",
+      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told."
     }
   },
   "email": {

@@ -2,6 +2,7 @@ package controller
 
 import (
 	"errors"
+	"io"
 	"net"
 	"net/http"
 	"strconv"
@@ -84,6 +85,8 @@ func (a *SettingController) initRouter(g *gin.RouterGroup) {
 	g.POST("/testSmtp", a.testSmtp)
 	g.POST("/testTgBot", a.testTgBot)
 	g.POST("/tgBotCapabilities", a.tgBotCapabilities)
+	g.GET("/tgBotProfile", a.getTgBotProfile)
+	g.POST("/tgBotProfile", a.setTgBotProfile)
 	g.POST("/testDiscord", a.testDiscord)
 	g.POST("/testWechat", a.testWechat)
 	g.POST("/openvpnStatus", a.openvpnStatus)
@@ -495,6 +498,78 @@ type TgBotCapabilities struct {
 	GroupPrivacy bool   `json:"groupPrivacy" example:"false"`
 	Username     string `json:"username" example:"xui_bot"`
 	Running      bool   `json:"running" example:"true"`
+}
+
+// TgBotProfile is the bot's public Telegram profile, editable after setup.
+type TgBotProfile struct {
+	Name             string `json:"name" form:"name" example:"Infinix Shop"`
+	Description      string `json:"description" form:"description" example:"Buy and manage your plans."`
+	ShortDescription string `json:"shortDescription" form:"shortDescription" example:"Plans and support"`
+}
+
+// Wired from the web layer like tgCapsFunc; photo is a JPEG or nil to keep the current one.
+var (
+	tgProfileGetFunc func() (TgBotProfile, error)
+	tgProfileSetFunc func(p TgBotProfile, photo []byte) error
+)
+
+// SetTgBotProfileFuncs registers the bot profile reader and writer.
+func SetTgBotProfileFuncs(get func() (TgBotProfile, error), set func(TgBotProfile, []byte) error) {
+	tgProfileGetFunc, tgProfileSetFunc = get, set
+}
+
+const tgBotPhotoMaxBytes = 5 << 20
+
+func (a *SettingController) getTgBotProfile(c *gin.Context) {
+	if tgProfileGetFunc == nil {
+		jsonMsg(c, I18nWeb(c, "pages.settings.tgBotNotRunning"), errors.New("bot not started"))
+		return
+	}
+	p, err := tgProfileGetFunc()
+	if err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.settings.tgBotNotRunning")+": "+err.Error(), err)
+		return
+	}
+	jsonObj(c, p, nil)
+}
+
+func (a *SettingController) setTgBotProfile(c *gin.Context) {
+	if tgProfileSetFunc == nil {
+		jsonMsg(c, I18nWeb(c, "pages.settings.tgBotNotRunning"), errors.New("bot not started"))
+		return
+	}
+	var p TgBotProfile
+	if err := c.ShouldBind(&p); err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.settings.tgProfileFailed"), err)
+		return
+	}
+	var photo []byte
+	if fh, err := c.FormFile("photo"); err == nil {
+		if fh.Size > tgBotPhotoMaxBytes {
+			jsonMsg(c, I18nWeb(c, "pages.settings.tgProfileFailed"), errors.New("photo is larger than 5 MB"))
+			return
+		}
+		f, err := fh.Open()
+		if err != nil {
+			jsonMsg(c, I18nWeb(c, "pages.settings.tgProfileFailed"), err)
+			return
+		}
+		photo, err = io.ReadAll(io.LimitReader(f, tgBotPhotoMaxBytes+1))
+		_ = f.Close()
+		if err != nil {
+			jsonMsg(c, I18nWeb(c, "pages.settings.tgProfileFailed"), err)
+			return
+		}
+		if ct := http.DetectContentType(photo); ct != "image/jpeg" {
+			jsonMsg(c, I18nWeb(c, "pages.settings.tgProfileFailed"), errors.New("photo must be a JPEG, got "+ct))
+			return
+		}
+	}
+	if err := tgProfileSetFunc(p, photo); err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.settings.tgProfileFailed")+": "+err.Error(), err)
+		return
+	}
+	jsonMsg(c, I18nWeb(c, "pages.settings.tgProfileSaved"), nil)
 }
 
 // tgCapsFunc is wired from the web layer; importing tgbot here is circular.

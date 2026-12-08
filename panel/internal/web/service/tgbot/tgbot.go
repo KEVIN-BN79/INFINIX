@@ -66,8 +66,12 @@ var (
 		mutex     sync.RWMutex
 	}
 
+	// botServer is shared so a per-user Tgbot copy keeps the traffic-rate readers.
+	botServer service.ServerService
+
 	serverStatsCache struct {
 		data      string
+		lang      string
 		timestamp time.Time
 		mutex     sync.RWMutex
 	}
@@ -243,9 +247,10 @@ type Tgbot struct {
 	inboundService service.InboundService
 	clientService  service.ClientService
 	settingService service.SettingService
-	serverService  service.ServerService
 	xrayService    service.XrayService
 	lastStatus     *service.Status
+	// lang is the chatting user's bot language; empty means the panel's tgLang.
+	lang string
 }
 
 // NewTgbot creates a new Tgbot instance.
@@ -264,6 +269,9 @@ func (t *Tgbot) I18nBot(name string, params ...string) string {
 			continue
 		}
 		escaped[i] = key + "==" + html.EscapeString(value)
+	}
+	if t.lang != "" {
+		return locale.I18nForLang(t.lang, name, escaped...)
 	}
 	return locale.I18n(locale.Bot, name, escaped...)
 }
@@ -298,7 +306,7 @@ func (t *Tgbot) getCachedServerStats() (string, bool) {
 	serverStatsCache.mutex.RLock()
 	defer serverStatsCache.mutex.RUnlock()
 
-	if serverStatsCache.data != "" && time.Since(serverStatsCache.timestamp) < 10*time.Second {
+	if serverStatsCache.data != "" && serverStatsCache.lang == t.lang && time.Since(serverStatsCache.timestamp) < 10*time.Second {
 		return serverStatsCache.data, true
 	}
 	return "", false
@@ -310,11 +318,14 @@ func (t *Tgbot) setCachedServerStats(stats string) {
 	defer serverStatsCache.mutex.Unlock()
 
 	serverStatsCache.data = stats
+	serverStatsCache.lang = t.lang
 	serverStatsCache.timestamp = time.Now()
 }
 
 // Start initializes and starts the Telegram bot with the provided translation files.
 func (t *Tgbot) Start(i18nFS embed.FS) error {
+	// A restored backup brings its own users' languages; drop the old cache.
+	resetUserLangCache()
 	// Initialize localizer
 	err := locale.InitLocalizer(i18nFS, &t.settingService)
 	if err != nil {
@@ -414,6 +425,7 @@ func (t *Tgbot) trySetBotCommands(bot *telego.Bot) {
 		Commands: []telego.BotCommand{
 			{Command: "start", Description: t.I18nBot("tgbot.commands.startDesc")},
 			{Command: "buy", Description: t.I18nBot("tgbot.commands.buyDesc")},
+			{Command: "lang", Description: t.I18nBot("tgbot.commands.langDesc")},
 		},
 	})
 	if err != nil {
@@ -502,10 +514,12 @@ func (t *Tgbot) NewBot(token string, proxyUrl string, apiServerUrl string, stopp
 
 	// Build bot options
 	var options []telego.BotOption
-	options = append(options, telego.WithAPICaller(stoppableCaller{
+	caller := stoppableCaller{
 		inner:   ta.FastHTTPCaller{Client: client},
 		stopped: stopped,
-	}))
+	}
+	options = append(options, telego.WithAPICaller(caller))
+	rememberUploadRoute(caller, apiServerUrl)
 
 	if apiServerUrl != "" {
 		options = append(options, telego.WithAPIServer(apiServerUrl))

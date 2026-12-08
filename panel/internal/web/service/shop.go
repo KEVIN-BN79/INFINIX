@@ -157,7 +157,11 @@ func (s *ShopService) CreateOrder(tgUserID int64, tgName string, planID int, met
 		TgUserID: tgUserID, TgName: tgName, PlanID: plan.Id, PlanName: plan.Name, Kind: plan.Kind,
 		Method: method, Amount: PlanPrice(plan, method), Receipt: receipt, ReceiptKind: receiptKind, Status: "pending",
 	}
-	return order, database.GetDB().Create(order).Error
+	if err := database.GetDB().Create(order).Error; err != nil {
+		return nil, err
+	}
+	announceShopOrder(*order)
+	return order, nil
 }
 
 func (s *ShopService) GetOrder(id int) (*model.ShopOrder, error) {

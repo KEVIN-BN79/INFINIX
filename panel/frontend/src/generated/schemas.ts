@@ -6496,6 +6496,29 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "TgBotProfile": {
+    "description": "TgBotProfile is the bot's public Telegram profile, editable after setup.",
+    "properties": {
+      "description": {
+        "example": "Buy and manage your plans.",
+        "type": "string"
+      },
+      "name": {
+        "example": "Infinix Shop",
+        "type": "string"
+      },
+      "shortDescription": {
+        "example": "Plans and support",
+        "type": "string"
+      }
+    },
+    "required": [
+      "description",
+      "name",
+      "shortDescription"
+    ],
+    "type": "object"
+  },
   "Traffic": {
     "description": "Traffic represents network traffic statistics for Xray connections.\nIt tracks upload and download bytes for inbound or outbound traffic.",
     "properties": {

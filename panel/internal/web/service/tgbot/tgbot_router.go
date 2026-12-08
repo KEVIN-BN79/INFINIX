@@ -99,6 +99,7 @@ func (t *Tgbot) OnReceive() {
 		// and broadcast handlers; the predicate must not match every ":" message.
 		h.HandleMessage(func(ctx *th.Context, message telego.Message) error {
 			defer recoverBotPanic()
+			t := t.forUser(messageActor(message).userID)
 			t.handleListMarker(&message)
 			return nil
 		}, messageIsListMarker, th.AnyMessageWithFrom())
@@ -108,7 +109,7 @@ func (t *Tgbot) OnReceive() {
 			userStateMgr.clear(messageActor(message))
 			t.clearScreen(message)
 			return nil
-		}, th.TextEqual(t.I18nBot("tgbot.buttons.closeKeyboard")))
+		}, t.closeKeyboardPressed)
 
 		h.HandleMessage(func(ctx *th.Context, message telego.Message) error {
 			defer recoverBotPanic()
@@ -118,6 +119,7 @@ func (t *Tgbot) OnReceive() {
 
 			// Use goroutine with worker pool for concurrent command processing
 			go runBotHandler(func() {
+				t := t.forUser(messageActor(message).userID)
 				userStateMgr.clear(messageActor(message))
 				if isAdmin, ok := t.gateCommand(&message); ok {
 					t.answerCommand(&message, message.Chat.ID, isAdmin)
@@ -134,7 +136,7 @@ func (t *Tgbot) OnReceive() {
 		h.HandleInlineQuery(func(ctx *th.Context, query telego.InlineQuery) error {
 			defer recoverBotPanic()
 			go runBotHandler(func() {
-				t.handleInlineQuery(&query)
+				t.forUser(query.From.ID).handleInlineQuery(&query)
 			})
 			return nil
 		})
@@ -142,7 +144,12 @@ func (t *Tgbot) OnReceive() {
 		h.HandleCallbackQuery(func(ctx *th.Context, query telego.CallbackQuery) error {
 			// Use goroutine with worker pool for concurrent callback processing
 			go runBotHandler(func() {
+				t := t.forUser(query.From.ID)
 				userStateMgr.clear(callbackActor(&query))
+				if strings.HasPrefix(query.Data, langCallbackPrefix) {
+					t.handleLangCallback(&query)
+					return
+				}
 				// Strangers buy here, so the shop sits before the member gate.
 				if isShopCallback(query.Data) {
 					t.handleShopCallback(&query)
@@ -159,6 +166,7 @@ func (t *Tgbot) OnReceive() {
 			defer recoverBotPanic()
 			userStateMgr.maybePrune(time.Hour)
 			actor := messageActor(message)
+			t := t.forUser(actor.userID)
 			if userState, exists := userStateMgr.get(actor); exists {
 				if userState == broadcastAwaitingText {
 					t.handleBroadcastInput(&message, actor)
@@ -301,6 +309,12 @@ func (t *Tgbot) answerCommand(message *telego.Message, chatId int64, isAdmin boo
 		return
 	case "id":
 		t.sendNotice(chatId, t.I18nBot("tgbot.commands.getID", "ID=="+strconv.FormatInt(message.From.ID, 10)))
+		return
+	case "lang":
+		if sentForChat(message) {
+			return
+		}
+		t.screenLanguages(chatId)
 		return
 	case "buy":
 		if sentForChat(message) {

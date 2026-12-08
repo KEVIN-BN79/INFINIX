@@ -2196,7 +2196,20 @@
       "l2tpPortDesc": "UDP port L2TP. Ponechajte 1701: väčšina vstavaných klientov ho nevie zmeniť.",
       "l2tpHostDesc": "Doména alebo IP zobrazená klientom. Nechajte prázdne pre adresu, cez ktorú bolo otvorené predplatné (nesmie byť za CDN).",
       "l2tpOutboundDesc": "Posielať prevádzku L2TP cez tento výstup alebo vyvažovač. Nechajte prázdne pre smerovacie pravidlá (značka \"l2tp\").",
-      "l2tpClientsDesc": "Klienti, ktorí môžu používať L2TP. Meno a heslo sú rovnaké ako pre OpenVPN. Limit IP klienta obmedzuje jeho relácie; vypnutí, expirovaní alebo vyčerpaní klienti sa odpoja."
+      "l2tpClientsDesc": "Klienti, ktorí môžu používať L2TP. Meno a heslo sú rovnaké ako pre OpenVPN. Limit IP klienta obmedzuje jeho relácie; vypnutí, expirovaní alebo vyčerpaní klienti sa odpoja.",
+      "tgProfile": "Bot profile",
+      "tgProfileDesc": "What users see on the bot's Telegram profile. Changes apply to the running bot right away.",
+      "tgProfileName": "Bot name",
+      "tgProfileShortDescription": "Short description (bio)",
+      "tgProfileShortDescriptionDesc": "Shown on the bot's profile page and when the bot is shared.",
+      "tgProfileDescription": "Description",
+      "tgProfileDescriptionDesc": "Shown in an empty chat before the user presses Start.",
+      "tgProfilePhoto": "Profile photo",
+      "tgProfilePhotoDesc": "JPEG, up to 5 MB. Leave empty to keep the current photo.",
+      "tgProfileLoad": "Reload from Telegram",
+      "tgProfileSave": "Save profile",
+      "tgProfileSaved": "Bot profile updated",
+      "tgProfileFailed": "Could not update the bot profile"
     },
     "xray": {
       "save": "Uložiť",
@@ -2954,7 +2967,8 @@
       "xrayNotRunning": "❗ Jadro Xray nebeží.",
       "startDesc": "Zobraziť hlavné menu",
       "buyDesc": "Buy a plan",
-      "statusOk": "✅ Bot je v poriadku!"
+      "statusOk": "✅ Bot je v poriadku!",
+      "langDesc": "Zmeniť jazyk bota"
     },
     "messages": {
       "cpuThreshold": "Záťaž CPU {{ .Percent }}% prekročila prah {{ .Threshold }}%",
@@ -3125,7 +3139,8 @@
       "guideAndroid": "🤖 Android",
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
-      "guideLinux": "🐧 Linux"
+      "guideLinux": "🐧 Linux",
+      "language": "🌐 Jazyk"
     },
     "answers": {
       "broadcastStarted": "🚀 Hromadné odosielanie sa začalo.",
@@ -3184,6 +3199,10 @@
     "noValue": "—",
     "notices": {
       "repeat": "\r\n\r\n🔁 opakované {{ .Count }}× · naposledy {{ .Time }}"
+    },
+    "lang": {
+      "choose": "🌐 Vyberte si jazyk:",
+      "saved": "✅ Jazyk bol zmenený na slovenčinu."
     }
   },
   "discord": {
@@ -3258,7 +3277,23 @@
       "xrayUnavailable": "❌ Služba Xray nie je dostupná",
       "restarting": "🔄 Reštartuje sa jadro Xray…",
       "restartFailed": "❌ Nepodarilo sa reštartovať Xray: {{ .Error }}",
-      "restartSuccess": "✅ Jadro Xray bolo úspešne reštartované."
+      "restartSuccess": "✅ Jadro Xray bolo úspešne reštartované.",
+      "helpOrders": "List shop orders waiting for approval",
+      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram"
+    },
+    "shop": {
+      "newOrder": "🛒 New order #{{ .Id }}",
+      "decideHint": "Approve with !approve {{ .Id }} or reject with !reject {{ .Id }}",
+      "plan": "Plan",
+      "amount": "Amount",
+      "method": "Payment",
+      "buyer": "Buyer",
+      "pendingTitle": "🛒 Orders waiting for approval",
+      "noOrders": "No orders are waiting for approval.",
+      "decided": "This order was already approved or rejected.",
+      "failed": "❌ Could not decide the order: {{ .Error }}",
+      "approved": "✅ Order #{{ .Id }} approved; client {{ .Email }} created and sent to the buyer.",
+      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told."
     }
   },
   "email": {

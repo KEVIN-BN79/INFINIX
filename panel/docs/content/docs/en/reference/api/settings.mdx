@@ -53,6 +53,14 @@ _openapi:
         so the panel warns when it is off.
       url: '#report-what-the-configured-bot-can-do-inline-mode-is-a-botfather-switch-so-the-panel-warns-when-it-is-off'
     - depth: 2
+      title: Read the running bot's Telegram name, description and short description.
+      url: '#read-the-running-bots-telegram-name-description-and-short-description'
+    - depth: 2
+      title: Change the running bot's Telegram name, description and short
+        description. Send multipart form data; an optional `photo` file (JPEG,
+        up to 5 MB) replaces the profile photo.
+      url: '#change-the-running-bots-telegram-name-description-and-short-description-send-multipart-form-data-an-optional-photo-file-jpeg-up-to-5-mb-replaces-the-profile-photo'
+    - depth: 2
       title: Test Discord bot connection by sending a test embed to the configured
         channel.
       url: '#test-discord-bot-connection-by-sending-a-test-embed-to-the-configured-channel'
@@ -147,6 +155,13 @@ _openapi:
       - content: Report what the configured bot can do. Inline mode is a BotFather
           switch, so the panel warns when it is off.
         id: report-what-the-configured-bot-can-do-inline-mode-is-a-botfather-switch-so-the-panel-warns-when-it-is-off
+      - content: Read the running bot's Telegram name, description and short
+          description.
+        id: read-the-running-bots-telegram-name-description-and-short-description
+      - content: Change the running bot's Telegram name, description and short
+          description. Send multipart form data; an optional `photo` file (JPEG,
+          up to 5 MB) replaces the profile photo.
+        id: change-the-running-bots-telegram-name-description-and-short-description-send-multipart-form-data-an-optional-photo-file-jpeg-up-to-5-mb-replaces-the-profile-photo
       - content: Test Discord bot connection by sending a test embed to the configured
           channel.
         id: test-discord-bot-connection-by-sending-a-test-embed-to-the-configured-channel
@@ -209,7 +224,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/openvpnStatus","method":"post"},{"path":"/panel/api/setting/openvpnClient","method":"get"},{"path":"/panel/api/setting/openvpnClientSet","method":"post"},{"path":"/panel/api/setting/l2tpStatus","method":"post"},{"path":"/panel/api/setting/l2tpClient","method":"get"},{"path":"/panel/api/setting/l2tpClientSet","method":"post"},{"path":"/panel/api/setting/tunnelOutbound","method":"get"},{"path":"/panel/api/setting/tunnelOutboundSet","method":"post"},{"path":"/panel/api/setting/tunnelLoginSet","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/tgBotProfile","method":"get"},{"path":"/panel/api/setting/tgBotProfile","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/openvpnStatus","method":"post"},{"path":"/panel/api/setting/openvpnClient","method":"get"},{"path":"/panel/api/setting/openvpnClientSet","method":"post"},{"path":"/panel/api/setting/l2tpStatus","method":"post"},{"path":"/panel/api/setting/l2tpClient","method":"get"},{"path":"/panel/api/setting/l2tpClientSet","method":"post"},{"path":"/panel/api/setting/tunnelOutbound","method":"get"},{"path":"/panel/api/setting/tunnelOutboundSet","method":"post"},{"path":"/panel/api/setting/tunnelLoginSet","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
     </>
   );
 }

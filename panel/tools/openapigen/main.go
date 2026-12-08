@@ -152,7 +152,7 @@ func run(root, outDir string) error {
 		},
 		{
 			Path:        resolveRel(root, "internal/web/controller"),
-			StructAllow: setOf("TgBotCapabilities", "AttachJobStatus"),
+			StructAllow: setOf("TgBotCapabilities", "TgBotProfile", "AttachJobStatus"),
 		},
 		{
 			Path:        resolveRel(root, "internal/amneziawg"),

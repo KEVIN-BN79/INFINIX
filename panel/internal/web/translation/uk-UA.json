@@ -2075,7 +2075,20 @@
       "l2tpPortDesc": "UDP-порт L2TP. Залиште 1701: більшість вбудованих клієнтів не можуть його змінити.",
       "l2tpHostDesc": "Домен або IP, який бачать клієнти. Залиште порожнім, щоб використати адресу, з якої відкрито підписку (не за CDN).",
       "l2tpOutboundDesc": "Спрямовувати трафік L2TP через цей вихідний або балансувальник. Залиште порожнім, щоб діяли правила маршрутизації (тег вхідного \"l2tp\").",
-      "l2tpClientsDesc": "Клієнти, яким дозволено L2TP. Логін і пароль ті самі, що й для OpenVPN. Ліміт IP клієнта обмежує кількість сесій; вимкнені, прострочені або без трафіку клієнти відключаються."
+      "l2tpClientsDesc": "Клієнти, яким дозволено L2TP. Логін і пароль ті самі, що й для OpenVPN. Ліміт IP клієнта обмежує кількість сесій; вимкнені, прострочені або без трафіку клієнти відключаються.",
+      "tgProfile": "Bot profile",
+      "tgProfileDesc": "What users see on the bot's Telegram profile. Changes apply to the running bot right away.",
+      "tgProfileName": "Bot name",
+      "tgProfileShortDescription": "Short description (bio)",
+      "tgProfileShortDescriptionDesc": "Shown on the bot's profile page and when the bot is shared.",
+      "tgProfileDescription": "Description",
+      "tgProfileDescriptionDesc": "Shown in an empty chat before the user presses Start.",
+      "tgProfilePhoto": "Profile photo",
+      "tgProfilePhotoDesc": "JPEG, up to 5 MB. Leave empty to keep the current photo.",
+      "tgProfileLoad": "Reload from Telegram",
+      "tgProfileSave": "Save profile",
+      "tgProfileSaved": "Bot profile updated",
+      "tgProfileFailed": "Could not update the bot profile"
     },
     "xray": {
       "save": "Зберегти",
@@ -2954,7 +2967,8 @@
       "xrayNotRunning": "❗ Xray Core не запущений.",
       "startDesc": "Показати головне меню",
       "buyDesc": "Buy a plan",
-      "statusOk": "✅ Бот працює!"
+      "statusOk": "✅ Бот працює!",
+      "langDesc": "Змінити мову бота"
     },
     "messages": {
       "cpuThreshold": "Навантаження ЦП  {{ .Percent }}% перевищує порогове значення {{ .Threshold }}%",
@@ -3125,7 +3139,8 @@
       "guideAndroid": "🤖 Android",
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
-      "guideLinux": "🐧 Linux"
+      "guideLinux": "🐧 Linux",
+      "language": "🌐 Мова"
     },
     "answers": {
       "broadcastStarted": "🚀 Розсилку запущено.",
@@ -3184,6 +3199,10 @@
     "noValue": "—",
     "notices": {
       "repeat": "\r\n\r\n🔁 repeated {{ .Count }}× · last {{ .Time }}"
+    },
+    "lang": {
+      "choose": "🌐 Оберіть мову:",
+      "saved": "✅ Мову змінено на українську."
     }
   },
   "discord": {
@@ -3258,7 +3277,23 @@
       "xrayUnavailable": "❌ Служба Xray недоступна",
       "restarting": "🔄 Перезапуск ядра Xray...",
       "restartFailed": "❌ Не вдалося перезапустити Xray: {{ .Error }}",
-      "restartSuccess": "✅ Ядро Xray успішно перезапущено."
+      "restartSuccess": "✅ Ядро Xray успішно перезапущено.",
+      "helpOrders": "List shop orders waiting for approval",
+      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram"
+    },
+    "shop": {
+      "newOrder": "🛒 New order #{{ .Id }}",
+      "decideHint": "Approve with !approve {{ .Id }} or reject with !reject {{ .Id }}",
+      "plan": "Plan",
+      "amount": "Amount",
+      "method": "Payment",
+      "buyer": "Buyer",
+      "pendingTitle": "🛒 Orders waiting for approval",
+      "noOrders": "No orders are waiting for approval.",
+      "decided": "This order was already approved or rejected.",
+      "failed": "❌ Could not decide the order: {{ .Error }}",
+      "approved": "✅ Order #{{ .Id }} approved; client {{ .Email }} created and sent to the buyer.",
+      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told."
     }
   },
   "email": {

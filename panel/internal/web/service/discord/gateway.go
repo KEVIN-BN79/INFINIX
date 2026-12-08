@@ -435,6 +435,12 @@ func (g *GatewayClient) handleMessage(ctx context.Context, msg MessageCreateData
 		g.sendInbounds(ctx)
 	case "restart":
 		g.restartXray(ctx)
+	case "orders":
+		g.sendShopOrders(ctx)
+	case "approve":
+		g.decideShopOrder(ctx, args, true)
+	case "reject":
+		g.decideShopOrder(ctx, args, false)
 	}
 }
 
@@ -466,6 +472,8 @@ func (g *GatewayClient) sendHelp(ctx context.Context) {
 			{Name: "!usage <email>", Value: tr("discord.commands.helpUsage"), Inline: false},
 			{Name: "!inbounds", Value: tr("discord.commands.helpInbounds"), Inline: false},
 			{Name: "!restart", Value: tr("discord.commands.helpRestart"), Inline: false},
+			{Name: "!orders", Value: tr("discord.commands.helpOrders"), Inline: false},
+			{Name: "!approve <id> / !reject <id>", Value: tr("discord.commands.helpDecide"), Inline: false},
 			{Name: "!help", Value: tr("discord.commands.helpHelp"), Inline: false},
 		},
 		Footer: &EmbedFooter{Text: tr("discord.footer")},

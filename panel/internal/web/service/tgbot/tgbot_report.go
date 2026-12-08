@@ -109,11 +109,11 @@ func (t *Tgbot) SendBackupToAdmins() {
 	if !t.IsRunning() {
 		return
 	}
-	dbData, err := t.serverService.GetDb()
+	dbData, err := botServer.GetDb()
 	if err != nil {
 		logger.Error("Error in getting db backup: ", err)
 	}
-	dbFilename := t.serverService.BackupFilename("")
+	dbFilename := botServer.BackupFilename("")
 	config, configErr := os.ReadFile(xray.GetConfigPath())
 	if configErr != nil {
 		logger.Warning("Cannot read the Xray config for the backup: ", configErr)
@@ -149,7 +149,7 @@ func (t *Tgbot) prepareServerUsageInfo() string {
 	if cachedStatus, found := t.getCachedStatus(); found {
 		t.lastStatus = cachedStatus
 	} else {
-		t.lastStatus = t.serverService.GetStatus(t.lastStatus)
+		t.lastStatus = botServer.GetStatus(t.lastStatus)
 		t.setCachedStatus(t.lastStatus)
 	}
 	var onlines []string

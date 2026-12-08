@@ -2489,6 +2489,19 @@ export const sections: readonly Section[] = [
         responseSchema: 'TgBotCapabilities',
       },
       {
+        method: 'GET',
+        path: '/panel/api/setting/tgBotProfile',
+        summary: "Read the running bot's Telegram name, description and short description.",
+        responseSchema: 'TgBotProfile',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/setting/tgBotProfile',
+        summary:
+          "Change the running bot's Telegram name, description and short description. Send multipart form data; an optional `photo` file (JPEG, up to 5 MB) replaces the profile photo.",
+        body: 'name=Infinix Shop&description=Buy and manage your plans.&shortDescription=Plans and support',
+      },
+      {
         method: 'POST',
         path: '/panel/api/setting/testDiscord',
         summary: 'Test Discord bot connection by sending a test embed to the configured channel.',

@@ -696,6 +696,7 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 	wechatSub := wechat.NewSubscriber(s.settingService, s.wechatService)
 	s.bus.Subscribe("wechat-notifier", wechatSub.HandleEvent)
 	controller.SetWechatService(s.wechatService)
+	service.RegisterShopAnnouncer("wechat", s.wechatService.AnnounceShopOrder)
 	controller.SetReloadWechatFunc(s.reloadWechatJobs)
 
 	// Register discord subscriber (always — it checks discordBotEnable at runtime)
@@ -705,6 +706,7 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 
 	// Wire discord service to controller for test endpoint
 	controller.SetDiscordService(s.discordService)
+	service.RegisterShopAnnouncer("discord", s.discordService.AnnounceShopOrder)
 
 	serverService := &service.ServerService{}
 	inboundService := &service.InboundService{}
@@ -757,6 +759,13 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 			Username:      caps.Username,
 			Running:       caps.Running,
 		}, nil
+	})
+
+	controller.SetTgBotProfileFuncs(func() (controller.TgBotProfile, error) {
+		p, err := s.tgbotService.Profile()
+		return controller.TgBotProfile{Name: p.Name, Description: p.Description, ShortDescription: p.ShortDescription}, err
+	}, func(p controller.TgBotProfile, photo []byte) error {
+		return s.tgbotService.SetProfile(tgbot.BotProfile{Name: p.Name, Description: p.Description, ShortDescription: p.ShortDescription}, photo)
 	})
 
 	controller.SetReloadTgbotFunc(func() {

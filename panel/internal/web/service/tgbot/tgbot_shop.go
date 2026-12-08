@@ -59,6 +59,7 @@ func (t *Tgbot) screenShop(chatID int64) {
 		rows = append(rows, tu.InlineKeyboardRow(tu.InlineKeyboardButton(label).
 			WithCallbackData(shopCallbackPrefix+"plan:"+strconv.Itoa(p.Id))))
 	}
+	rows = append(rows, tu.InlineKeyboardRow(tu.InlineKeyboardButton(t.I18nBot("tgbot.buttons.language")).WithCallbackData(cbLanguages)))
 	t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.title"), tu.InlineKeyboard(rows...))
 }
 
@@ -205,14 +206,7 @@ func (t *Tgbot) notifyAdminsOfOrder(order *model.ShopOrder) {
 }
 
 func (t *Tgbot) decideShopOrder(chatID int64, id int, approve bool) {
-	shop := service.ShopService{}
-	var order *model.ShopOrder
-	var err error
-	if approve {
-		order, err = shop.Approve(id)
-	} else {
-		order, err = shop.Reject(id)
-	}
+	order, err := (&service.ShopService{}).Decide(id, approve)
 	switch {
 	case errors.Is(err, service.ErrShopOrderDecided):
 		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.decided"))
@@ -222,12 +216,26 @@ func (t *Tgbot) decideShopOrder(chatID int64, id int, approve bool) {
 		return
 	}
 	idText := strconv.Itoa(order.Id)
-	if !approve {
+	if approve {
+		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.adminApproved", "Id=="+idText, "Email=="+order.ClientEmail))
+	} else {
 		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.adminRejected", "Id=="+idText))
-		t.SendMsgToTgbot(order.TgUserID, t.I18nBot("tgbot.shop.rejected", "Id=="+idText))
+	}
+}
+
+// Every bot that decides an order (Telegram, Discord) reaches the buyer through
+// this one deliverer, in the buyer's own bot language.
+func init() {
+	service.SetShopDeliverer(func(order model.ShopOrder) {
+		(&Tgbot{}).forUser(order.TgUserID).sendShopOutcome(&order)
+	})
+}
+
+func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
+	if order.Status == "rejected" {
+		t.SendMsgToTgbot(order.TgUserID, t.I18nBot("tgbot.shop.rejected", "Id=="+strconv.Itoa(order.Id)))
 		return
 	}
-	t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.adminApproved", "Id=="+idText, "Email=="+order.ClientEmail))
 	t.SendMsgToTgbot(order.TgUserID, t.shopDelivery(order))
 }
 

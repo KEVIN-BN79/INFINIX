@@ -66,6 +66,7 @@ func (t *Tgbot) screenClientHome(chatID, userID int64, delivery ...screenDeliver
 		}
 		rows = append(rows, tu.InlineKeyboardRow(t.btn("tgbot.buttons.setupGuide", cbClientGuide)))
 	}
+	rows = append(rows, tu.InlineKeyboardRow(t.btn("tgbot.buttons.language", cbLanguages)))
 	t.renderScreen(chatID, t.rootScreen("main", body.String(), rows...), delivery...)
 }
 
@@ -258,7 +259,7 @@ func (t *Tgbot) screenCommands(chatID int64, isAdmin bool) {
 // sendBackupScreen delivers the backup and summary as ONE message (file plus
 // caption); a summary too long for a caption is sent after the file.
 func (t *Tgbot) sendBackupScreen(chatID int64) {
-	dbData, err := t.serverService.GetDb()
+	dbData, err := botServer.GetDb()
 	if err != nil {
 		logger.Error("Error in getting db backup:", err)
 	}
@@ -273,7 +274,7 @@ func (t *Tgbot) sendBackupScreen(chatID int64) {
 	// carries the backup and what it is for.
 	body := summary + "\n\n" + t.depleteReport()
 	caption := trimCaption(body, botCaptionLimit)
-	if t.sendBackupFile(chatID, dbData, t.serverService.BackupFilename(""), caption) {
+	if t.sendBackupFile(chatID, dbData, botServer.BackupFilename(""), caption) {
 		// The generated config travels with the DB on both backup paths: an
 		// operator restoring from the file would otherwise lose it silently.
 		if config, err := os.ReadFile(xray.GetConfigPath()); err == nil {

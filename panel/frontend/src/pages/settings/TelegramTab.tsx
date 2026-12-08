@@ -1,7 +1,13 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert, Button, Input, Select, Space, Switch, Tabs } from 'antd';
-import { BellOutlined, SendOutlined, SettingOutlined, WarningOutlined } from '@ant-design/icons';
+import {
+  BellOutlined,
+  IdcardOutlined,
+  SendOutlined,
+  SettingOutlined,
+  WarningOutlined,
+} from '@ant-design/icons';
 import { HttpUtil, LanguageManager } from '@/utils';
 import type { AllSetting } from '@/models/setting';
 import { SettingListItem } from '@/components/ui';
@@ -10,6 +16,7 @@ import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { catTabLabel } from './catTabLabel';
 import { NotifyTimeField } from './NotifyTimeField';
 import SecretInput from './SecretInput';
+import TelegramProfile from './TelegramProfile';
 
 interface TelegramTabProps {
   allSetting: AllSetting;
@@ -253,6 +260,15 @@ export default function TelegramTab({ allSetting, updateSetting }: TelegramTabPr
               </SettingListItem>
             </>
           ),
+        },
+        {
+          key: '3',
+          label: catTabLabel(
+            <IdcardOutlined aria-hidden />,
+            t('pages.settings.tgProfile'),
+            isMobile,
+          ),
+          children: <TelegramProfile />,
         },
       ]}
     />

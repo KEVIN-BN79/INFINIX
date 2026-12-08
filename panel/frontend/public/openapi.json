@@ -6522,6 +6522,29 @@
         ],
         "type": "object"
       },
+      "TgBotProfile": {
+        "description": "TgBotProfile is the bot's public Telegram profile, editable after setup.",
+        "properties": {
+          "description": {
+            "example": "Buy and manage your plans.",
+            "type": "string"
+          },
+          "name": {
+            "example": "Infinix Shop",
+            "type": "string"
+          },
+          "shortDescription": {
+            "example": "Plans and support",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "name",
+          "shortDescription"
+        ],
+        "type": "object"
+      },
       "Traffic": {
         "description": "Traffic represents network traffic statistics for Xray connections.\nIt tracks upload and download bytes for inbound or outbound traffic.",
         "properties": {
@@ -17120,6 +17143,84 @@
                     "inlineEnabled": true,
                     "running": true,
                     "username": "xui_bot"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/setting/tgBotProfile": {
+      "get": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Read the running bot's Telegram name, description and short description.",
+        "operationId": "get_panel_api_setting_tgBotProfile",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {
+                      "$ref": "#/components/schemas/TgBotProfile"
+                    }
+                  }
+                },
+                "example": {
+                  "success": true,
+                  "obj": {
+                    "description": "Buy and manage your plans.",
+                    "name": "Infinix Shop",
+                    "shortDescription": "Plans and support"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Change the running bot's Telegram name, description and short description. Send multipart form data; an optional `photo` file (JPEG, up to 5 MB) replaces the profile photo.",
+        "operationId": "post_panel_api_setting_tgBotProfile",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
                   }
                 }
               }
