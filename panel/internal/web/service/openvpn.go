@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -82,6 +83,52 @@ func (s *OpenVPNService) SetTunnelOutbound(email, outboundTag string) (bool, err
 		return false, err
 	}
 	return !maps.Equal(before, tunnelRoutes()), nil
+}
+
+// ErrTunnelLogin reports an OpenVPN/L2TP login that cannot be stored.
+var ErrTunnelLogin = errors.New("invalid OpenVPN/L2TP login")
+
+// chap-secrets and OpenVPN's auth both break on blanks, quotes and comment marks.
+var tunnelUserRe = regexp.MustCompile(`^[A-Za-z0-9._-]{3,32}$`)
+
+// SetLogin replaces a client's OpenVPN/L2TP username and password.
+func (s *OpenVPNService) SetLogin(email, user, password string) error {
+	switch {
+	case !tunnelUserRe.MatchString(user):
+		return fmt.Errorf("%w: the username needs 3-32 letters, digits, dots, dashes or underscores", ErrTunnelLogin)
+	case len(password) < 6 || len(password) > 64 || strings.ContainsAny(password, " \t\r\n\"'\\#"):
+		return fmt.Errorf("%w: the password needs 6-64 characters without spaces, quotes, backslashes or #", ErrTunnelLogin)
+	case !hasTunnelAccess(&s.settingService, email):
+		return fmt.Errorf("%w: %s has no OpenVPN/L2TP access", ErrTunnelLogin, email)
+	}
+	if _, err := s.credsFor([]string{email}); err != nil {
+		return err
+	}
+	openvpnCredMu.Lock()
+	defer openvpnCredMu.Unlock()
+	creds := s.loadCreds()
+	key := strings.ToLower(email)
+	for other, c := range creds {
+		if other != key && strings.EqualFold(c.User, user) {
+			return fmt.Errorf("%w: the username %s is taken", ErrTunnelLogin, user)
+		}
+	}
+	c := creds[key]
+	c.User, c.Password = user, password
+	creds[key] = c
+	return s.saveCreds(creds)
+}
+
+func hasTunnelAccess(settings *SettingService, email string) bool {
+	for _, key := range tunnelAccessKeys {
+		raw, _ := settings.getString(key)
+		var list []string
+		_ = json.Unmarshal([]byte(raw), &list)
+		if slices.ContainsFunc(list, func(e string) bool { return strings.EqualFold(e, email) }) {
+			return true
+		}
+	}
+	return false
 }
 
 // openvpnCredMu serializes read-modify-write of the stored credentials.

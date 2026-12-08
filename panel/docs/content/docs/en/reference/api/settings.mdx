@@ -101,6 +101,12 @@ _openapi:
         outbound comes into use."
       url: '#set-a-clients-own-openvpnl2tp-outbound-or-balancer-form-fields-email-outbound-empty--the-servers-xray-restarts-when-a-new-outbound-comes-into-use'
     - depth: 2
+      title: "Replace a client's OpenVPN/L2TP username and password, shared by both
+        servers. Form fields: email, username (3-32 of A-Z a-z 0-9 . _ -),
+        password (6-64 characters, no spaces, quotes, backslash or #). Sessions
+        of the old login are dropped."
+      url: '#replace-a-clients-openvpnl2tp-username-and-password-shared-by-both-servers-form-fields-email-username-3-32-of-a-z-a-z-0-9--_---password-6-64-characters-no-spaces-quotes-backslash-or--sessions-of-the-old-login-are-dropped'
+    - depth: 2
       title: Return the built-in default Xray JSON config template that ships with
         this panel version.
       url: '#return-the-built-in-default-xray-json-config-template-that-ships-with-this-panel-version'
@@ -179,6 +185,11 @@ _openapi:
           email, outbound (empty = the server's). Xray restarts when a new
           outbound comes into use."
         id: set-a-clients-own-openvpnl2tp-outbound-or-balancer-form-fields-email-outbound-empty--the-servers-xray-restarts-when-a-new-outbound-comes-into-use
+      - content: "Replace a client's OpenVPN/L2TP username and password, shared by both
+          servers. Form fields: email, username (3-32 of A-Z a-z 0-9 . _ -),
+          password (6-64 characters, no spaces, quotes, backslash or #).
+          Sessions of the old login are dropped."
+        id: replace-a-clients-openvpnl2tp-username-and-password-shared-by-both-servers-form-fields-email-username-3-32-of-a-z-a-z-0-9--_---password-6-64-characters-no-spaces-quotes-backslash-or--sessions-of-the-old-login-are-dropped
       - content: Return the built-in default Xray JSON config template that ships with
           this panel version.
         id: return-the-built-in-default-xray-json-config-template-that-ships-with-this-panel-version
@@ -198,7 +209,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/openvpnStatus","method":"post"},{"path":"/panel/api/setting/openvpnClient","method":"get"},{"path":"/panel/api/setting/openvpnClientSet","method":"post"},{"path":"/panel/api/setting/l2tpStatus","method":"post"},{"path":"/panel/api/setting/l2tpClient","method":"get"},{"path":"/panel/api/setting/l2tpClientSet","method":"post"},{"path":"/panel/api/setting/tunnelOutbound","method":"get"},{"path":"/panel/api/setting/tunnelOutboundSet","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/setting/all","method":"post"},{"path":"/panel/api/setting/defaultSettings","method":"post"},{"path":"/panel/api/setting/factoryDefaults","method":"post"},{"path":"/panel/api/setting/update","method":"post"},{"path":"/panel/api/setting/validateRegex","method":"post"},{"path":"/panel/api/setting/updateUser","method":"post"},{"path":"/panel/api/setting/restartPanel","method":"post"},{"path":"/panel/api/setting/testSmtp","method":"post"},{"path":"/panel/api/setting/testTgBot","method":"post"},{"path":"/panel/api/setting/tgBotCapabilities","method":"post"},{"path":"/panel/api/setting/testDiscord","method":"post"},{"path":"/panel/api/setting/testWechat","method":"post"},{"path":"/panel/api/setting/openvpnStatus","method":"post"},{"path":"/panel/api/setting/openvpnClient","method":"get"},{"path":"/panel/api/setting/openvpnClientSet","method":"post"},{"path":"/panel/api/setting/l2tpStatus","method":"post"},{"path":"/panel/api/setting/l2tpClient","method":"get"},{"path":"/panel/api/setting/l2tpClientSet","method":"post"},{"path":"/panel/api/setting/tunnelOutbound","method":"get"},{"path":"/panel/api/setting/tunnelOutboundSet","method":"post"},{"path":"/panel/api/setting/tunnelLoginSet","method":"post"},{"path":"/panel/api/setting/getDefaultJsonConfig","method":"get"}]} showTitle />
     </>
   );
 }

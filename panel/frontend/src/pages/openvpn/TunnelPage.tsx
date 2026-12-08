@@ -81,6 +81,9 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
 
   const enabled = kind === 'l2tp' ? allSetting.l2tpEnable : allSetting.openvpnEnable;
   const emails = parseEmails(kind === 'l2tp' ? allSetting.l2tpClients : allSetting.openvpnClients);
+  const otherEmails = parseEmails(
+    kind === 'l2tp' ? allSetting.openvpnClients : allSetting.l2tpClients,
+  );
 
   const pageClass = ['settings-page', isDark && 'is-dark', isUltra && 'is-ultra']
     .filter(Boolean)
@@ -132,7 +135,7 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
                   </Col>
                   {enabled && (
                     <Col span={24}>
-                      <TunnelUsers kind={kind} emails={emails} />
+                      <TunnelUsers kind={kind} emails={emails} otherEmails={otherEmails} />
                     </Col>
                   )}
                   {enabled && status && (

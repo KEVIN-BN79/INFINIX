@@ -2548,6 +2548,12 @@ export const sections: readonly Section[] = [
           "Set a client's own OpenVPN/L2TP outbound or balancer. Form fields: email, outbound (empty = the server's). Xray restarts when a new outbound comes into use.",
       },
       {
+        method: 'POST',
+        path: '/panel/api/setting/tunnelLoginSet',
+        summary:
+          "Replace a client's OpenVPN/L2TP username and password, shared by both servers. Form fields: email, username (3-32 of A-Z a-z 0-9 . _ -), password (6-64 characters, no spaces, quotes, backslash or #). Sessions of the old login are dropped.",
+      },
+      {
         method: 'GET',
         path: '/panel/api/setting/getDefaultJsonConfig',
         summary:

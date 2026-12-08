@@ -94,6 +94,14 @@ func (a *SettingController) initRouter(g *gin.RouterGroup) {
 	g.POST("/l2tpClientSet", a.l2tpClientSet)
 	g.GET("/tunnelOutbound", a.tunnelOutbound)
 	g.POST("/tunnelOutboundSet", a.tunnelOutboundSet)
+	g.POST("/tunnelLoginSet", a.tunnelLoginSet)
+}
+
+// tunnelLoginSet replaces a client's OpenVPN/L2TP username and password.
+func (a *SettingController) tunnelLoginSet(c *gin.Context) {
+	err := (&service.OpenVPNService{}).SetLogin(strings.TrimSpace(c.PostForm("email")),
+		strings.TrimSpace(c.PostForm("username")), c.PostForm("password"))
+	jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifySettings"), err)
 }
 
 // tunnelOutbound returns a client's own OpenVPN/L2TP outbound tag; blank = the server's.

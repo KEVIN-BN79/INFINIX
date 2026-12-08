@@ -2746,7 +2746,15 @@
       "log": "OpenVPN log",
       "inactive": "This client is disabled, expired or out of traffic; OpenVPN refuses it.",
       "users": "Používatelia",
-      "addUser": "Pridať používateľa"
+      "addUser": "Pridať používateľa",
+      "changeLogin": "Change username and password",
+      "loginSaved": "Login saved; sessions of the old login are dropped.",
+      "loginShared": "The same login is used for OpenVPN and L2TP.",
+      "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
+      "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
+      "removeHere": "Only from {{kind}}",
+      "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {
       "notInstalled": "strongSwan, xl2tpd alebo pppd nie je nainštalovaný",

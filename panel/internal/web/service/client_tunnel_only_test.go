@@ -1,6 +1,7 @@
 package service
 
 import (
+	"errors"
 	"slices"
 	"strings"
 	"testing"
@@ -169,5 +170,56 @@ func TestTunnelUserOutbound(t *testing.T) {
 	}
 	if got := ovpn.TunnelOutbound("routed"); got != "" {
 		t.Fatalf("outbound after clear = %q", got)
+	}
+}
+
+// An admin-chosen login replaces the generated one for both servers; a clash
+// or a value chap-secrets/OpenVPN cannot carry is refused and changes nothing.
+func TestSetTunnelLogin(t *testing.T) {
+	setupBulkDB(t)
+	settings := SettingService{}
+	for _, k := range []string{"l2tpEnable", "openvpnEnable"} {
+		if err := settings.setString(k, "true"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, email := range []string{"ali", "sara"} {
+		if _, err := (&ClientService{}).Create(&InboundService{}, &ClientCreatePayload{
+			Client: model.Client{Email: email, Enable: true}, Openvpn: true, L2tp: true,
+		}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	svc := &OpenVPNService{}
+	if err := svc.SetLogin("ali", "ali.home", "S3cret-pass"); err != nil {
+		t.Fatal(err)
+	}
+	l2, err := (&L2TPService{}).Desired()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u := l2.Users["ali.home"]; u.Email != "ali" || u.Password != "S3cret-pass" {
+		t.Fatalf("L2TP login = %+v, want ali / S3cret-pass", u)
+	}
+	ov, err := svc.Desired()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if u := ov.Users["ali.home"]; u.Email != "ali" || u.Password != "S3cret-pass" {
+		t.Fatalf("OpenVPN login = %+v", u)
+	}
+	for _, tc := range []struct{ user, pass string }{
+		{"ali.home", "another-pass"},
+		{"bad user", "another-pass"},
+		{"sara2", "has space"},
+		{"sara2", `quo"te`},
+		{"sara2", "abc"},
+	} {
+		if err := svc.SetLogin("sara", tc.user, tc.pass); !errors.Is(err, ErrTunnelLogin) {
+			t.Errorf("SetLogin(sara, %q, %q) = %v, want ErrTunnelLogin", tc.user, tc.pass, err)
+		}
+	}
+	if err := svc.SetLogin("nobody", "x1234", "valid-pass"); !errors.Is(err, ErrTunnelLogin) {
+		t.Errorf("SetLogin for a client without access = %v, want ErrTunnelLogin", err)
 	}
 }

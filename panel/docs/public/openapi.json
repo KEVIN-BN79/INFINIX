@@ -17227,6 +17227,36 @@
         }
       }
     },
+    "/panel/api/setting/tunnelLoginSet": {
+      "post": {
+        "tags": [
+          "Settings"
+        ],
+        "summary": "Replace a client's OpenVPN/L2TP username and password, shared by both servers. Form fields: email, username (3-32 of A-Z a-z 0-9 . _ -), password (6-64 characters, no spaces, quotes, backslash or #). Sessions of the old login are dropped.",
+        "operationId": "post_panel_api_setting_tunnelLoginSet",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/setting/getDefaultJsonConfig": {
       "get": {
         "tags": [

@@ -730,6 +730,15 @@ export default function ClientsPage() {
     [hydrate],
   );
 
+  // ?edit=<email> (from the OpenVPN/L2TP users table) opens that client's form once it loads.
+  const editParam = searchParams.get('edit');
+  const editOpened = useRef<string | null>(null);
+  useEffect(() => {
+    if (!editParam || editOpened.current === editParam || !clientsByEmail.has(editParam)) return;
+    editOpened.current = editParam;
+    void onEdit(editParam);
+  }, [editParam, clientsByEmail, onEdit]);
+
   const onDelete = useCallback(
     (email: string) => {
       const row = rowsByEmail.current.get(email);
