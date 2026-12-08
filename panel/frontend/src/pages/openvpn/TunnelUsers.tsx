@@ -1,20 +1,23 @@
 import { lazy, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Table, Tag } from 'antd';
+import { Button, Card, Table, Tag, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { UserAddOutlined } from '@ant-design/icons';
+import { QrcodeOutlined, UserAddOutlined } from '@ant-design/icons';
 
 import { HttpUtil, IntlUtil } from '@/utils';
 import { keys } from '@/api/queryKeys';
 import { useClientRecords } from '@/api/queries/useClientOptions';
 import { useDatepicker } from '@/hooks/useDatepicker';
+import { useClients } from '@/hooks/useClients';
 import { LazyMount } from '@/components/utility';
 import ClientTrafficCell from '@/components/clients/ClientTrafficCell';
 import type { ClientRecord } from '@/schemas/client';
 import type { TunnelKind } from '@/pages/openvpn/tunnel';
 
 const ClientFormModal = lazy(() => import('@/pages/clients/ClientFormModal'));
+const ClientQrModal = lazy(() => import('@/pages/clients/ClientQrModal'));
+const NO_INBOUNDS = {};
 const JSON_HEADERS = { headers: { 'Content-Type': 'application/json' } } as const;
 
 interface TunnelUsersProps {
@@ -30,6 +33,8 @@ export default function TunnelUsers({ kind, emails }: TunnelUsersProps) {
   const { datepicker } = useDatepicker();
   const { data: records = [], isFetching } = useClientRecords();
   const [formOpen, setFormOpen] = useState(false);
+  const { subSettings } = useClients({ list: false });
+  const [qrClient, setQrClient] = useState<ClientRecord | null>(null);
 
   const rows = useMemo(() => {
     const allowed = new Set(emails.map((e) => e.toLowerCase()));
@@ -67,6 +72,20 @@ export default function TunnelUsers({ kind, emails }: TunnelUsersProps) {
         ) : (
           <Tag color="error">{t('disabled')}</Tag>
         ),
+    },
+    {
+      title: t('subscription.title'),
+      key: 'sub',
+      render: (_v, r) => (
+        <Tooltip title={t('qrCode')}>
+          <Button
+            type="text"
+            aria-label={`${t('qrCode')} ${r.email}`}
+            icon={<QrcodeOutlined aria-hidden />}
+            onClick={() => setQrClient(r)}
+          />
+        </Tooltip>
+      ),
     },
   ];
 
@@ -110,6 +129,15 @@ export default function TunnelUsers({ kind, emails }: TunnelUsersProps) {
           initialTunnel={{ [kind]: true }}
           save={save}
           onOpenChange={setFormOpen}
+        />
+      </LazyMount>
+      <LazyMount when={qrClient !== null}>
+        <ClientQrModal
+          open={qrClient !== null}
+          client={qrClient}
+          inboundsById={NO_INBOUNDS}
+          subSettings={subSettings}
+          onOpenChange={(open) => !open && setQrClient(null)}
         />
       </LazyMount>
     </Card>
