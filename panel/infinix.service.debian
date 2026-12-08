@@ -14,6 +14,9 @@ ExecStart=/usr/local/infinix/infinix
 ExecReload=/bin/kill -USR1 $MAINPID
 Restart=on-failure
 RestartSec=5s
+# OpenVPN, a C child, keeps the soft NOFILE limit Go restores for children;
+# the default 1024 caps TCP clients and Xray connections under load.
+LimitNOFILE=1048576
 KillMode=mixed
 
 # The panel intentionally stays root: it supervises the Xray child processes,
@@ -59,6 +62,9 @@ ProtectKernelTunables=yes
 ProtectKernelModules=yes
 ProtectKernelLogs=yes
 ProtectClock=yes
+# ProtectClock adds DeviceAllow=char-rtc, which turns on the device allowlist;
+# OpenVPN inbounds also need the TUN device (EPERM on /dev/net/tun otherwise).
+DeviceAllow=/dev/net/tun rw
 ProtectHostname=yes
 # read-only rather than yes: installs keep TLS certs under /root/cert, and the
 # panel must still be able to read them.

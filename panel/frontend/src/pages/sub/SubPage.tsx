@@ -167,7 +167,7 @@ export default function SubPage() {
       {messageContextHolder}
       <Layout className={pageClass} dir={direction}>
         <div className="sub-split">
-        <BrandAside basePath={window.X_UI_BASE_PATH || '/'} className="sub-aside" />
+        <BrandAside className="sub-aside" />
         <Layout.Content className="sub-content">
           <Card className="sub-card">
             <SubHeader

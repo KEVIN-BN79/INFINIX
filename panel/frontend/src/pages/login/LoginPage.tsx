@@ -29,6 +29,7 @@ import { FormField, rhfZodValidate } from '@/components/form/rhf';
 import { setMessageInstance } from '@/utils/messageBus';
 import { pauseAnimationsUntilLeave, themeModeKey, useTheme } from '@/hooks/useTheme';
 import { LoginFormSchema, TwoFactorCodeSchema, type LoginFormValues } from '@/schemas/login';
+import infinixLogo from '@/assets/brand/infinix-logo.png';
 import BrandAside from '@/components/brand/BrandAside';
 import './LoginPage.css';
 
@@ -175,7 +176,7 @@ export default function LoginPage() {
             </Popover>
           </div>
 
-          <BrandAside basePath={basePath} />
+          <BrandAside />
 
           <div className="login-wrapper">
             {!fetched ? (
@@ -185,7 +186,7 @@ export default function LoginPage() {
             ) : (
               <div className="login-card">
                 <div className="brand">
-                  <img className="brand-logo" src={`${basePath}icons/infinix-192.png`} alt="" width={64} height={64} />
+                  <img className="brand-logo" src={infinixLogo} alt="" width={64} height={64} />
                   <span className="brand-name">Infinix</span>
                   <span className="brand-accent" aria-hidden="true" />
                 </div>

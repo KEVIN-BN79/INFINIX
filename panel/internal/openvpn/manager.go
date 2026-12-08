@@ -127,6 +127,7 @@ verify-client-cert none
 username-as-common-name
 `)
 	b.WriteString(`duplicate-cn
+max-clients 16384
 keepalive 10 60
 persist-key
 persist-tun

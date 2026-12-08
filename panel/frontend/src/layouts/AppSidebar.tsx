@@ -36,6 +36,7 @@ import { pauseAnimationsUntilLeave, themeModeKey, useTheme } from '@/hooks/useTh
 import type { ThemeMode } from '@/hooks/useTheme';
 import { useAllSettings } from '@/api/queries/useAllSettings';
 import { useCommandPalette } from '@/components/command-palette/useCommandPalette';
+import infinixLogo from '@/assets/brand/infinix-logo.png';
 import { PANEL_ROUTES } from '@/routes/panelRoutes';
 import './AppSidebar.css';
 
@@ -365,7 +366,7 @@ export default function AppSidebar() {
       >
         <div className="sider-brand">
           <div className="brand-block">
-            <img className="brand-logo" src={`${window.X_UI_BASE_PATH || '/'}icons/infinix-64.png`} alt="" width={28} height={28} />
+            <img className="brand-logo" src={infinixLogo} alt="" width={28} height={28} />
             {!railCollapsed && <span className="brand-text">Infinix</span>}
           </div>
           {!railCollapsed && (

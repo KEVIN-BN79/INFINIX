@@ -1,11 +1,12 @@
+import infinixLogo from '@/assets/brand/infinix-logo.png';
 import './BrandAside.css';
 
 /* Dark brand panel with the animated routing diagram (login and subscription pages). */
-export default function BrandAside({ basePath, className }: { basePath: string; className?: string }) {
+export default function BrandAside({ className }: { className?: string }) {
   return (
     <aside className={['brand-aside', className].filter(Boolean).join(' ')} aria-hidden="true">
       <div className="aside-brand">
-        <img src={`${basePath}icons/infinix-192.png`} alt="" width={40} height={40} />
+        <img src={infinixLogo} alt="" width={40} height={40} />
         <span>Infinix</span>
       </div>
       <svg className="aside-diagram" viewBox="0 0 320 220" fill="none">

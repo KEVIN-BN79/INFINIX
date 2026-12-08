@@ -16921,12 +16921,12 @@
       }
     },
     "/panel/api/setting/openvpnClient": {
-      "post": {
+      "get": {
         "tags": [
           "Settings"
         ],
-        "summary": "Return a client's OpenVPN login (generated on first use) and its .ovpn profile. Form field: email (empty returns only serverEnabled). enabled is false when OpenVPN is off or the client is not in the OpenVPN client list.",
-        "operationId": "post_panel_api_setting_openvpnClient",
+        "summary": "Return a client's OpenVPN login (generated on first use) and its .ovpn profile. Query: email (empty returns only serverEnabled). enabled is false when OpenVPN is off or the client is not in the OpenVPN client list.",
+        "operationId": "get_panel_api_setting_openvpnClient",
         "responses": {
           "200": {
             "description": "Successful response",
