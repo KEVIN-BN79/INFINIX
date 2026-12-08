@@ -333,6 +333,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "subClashUserAgentRegex": {
         "type": "string"
       },
+      "subCountryFlag": {
+        "type": "boolean"
+      },
       "subDomain": {
         "type": "string"
       },
@@ -820,6 +823,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "subClashRules",
       "subClashURI",
       "subClashUserAgentRegex",
+      "subCountryFlag",
       "subDomain",
       "subEnable",
       "subEnableRouting",
@@ -1309,6 +1313,9 @@ export const SCHEMAS: Record<string, unknown> = {
       },
       "subClashUserAgentRegex": {
         "type": "string"
+      },
+      "subCountryFlag": {
+        "type": "boolean"
       },
       "subDomain": {
         "type": "string"
@@ -1807,6 +1814,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "subClashRules",
       "subClashURI",
       "subClashUserAgentRegex",
+      "subCountryFlag",
       "subDomain",
       "subEnable",
       "subEnableRouting",
@@ -3929,6 +3937,11 @@ export const SCHEMAS: Record<string, unknown> = {
         },
         "type": "array"
       },
+      "country": {
+        "description": "Country is the ISO code whose flag prefixes share remarks; empty means geoip lookup.",
+        "example": "DE",
+        "type": "string"
+      },
       "disableFlow": {
         "example": false,
         "type": "boolean"
@@ -4074,6 +4087,7 @@ export const SCHEMAS: Record<string, unknown> = {
     },
     "required": [
       "clientStats",
+      "country",
       "disableFlow",
       "down",
       "enable",

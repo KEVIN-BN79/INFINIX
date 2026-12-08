@@ -1,10 +1,14 @@
 package service
 
 import (
+	"context"
 	"errors"
+	"net"
+	"net/netip"
 	"os"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/config"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/xray/geodata"
@@ -53,6 +57,40 @@ func assetDir() string {
 		}
 	}
 	return config.GetBinFolderPath()
+}
+
+type hostCountry struct {
+	code string
+	at   time.Time
+}
+
+var hostCountries sync.Map
+
+// CountryCode returns the ISO country of host's address from geoip.dat, or ""
+// when unknown; DNS answers are cached for an hour so renders stay fast.
+func CountryCode(host string) string {
+	host = strings.Trim(strings.TrimSpace(host), "[]")
+	if addr, err := netip.ParseAddr(host); err == nil {
+		code, _ := assetStore().Country("geoip.dat", addr)
+		return code
+	}
+	if host == "" {
+		return ""
+	}
+	if cached, ok := hostCountries.Load(host); ok && time.Since(cached.(hostCountry).at) < time.Hour {
+		return cached.(hostCountry).code
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
+	defer cancel()
+	addrs, _ := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+	code := ""
+	for _, addr := range addrs {
+		if code, _ = assetStore().Country("geoip.dat", addr); code != "" {
+			break
+		}
+	}
+	hostCountries.Store(host, hostCountry{code: code, at: time.Now()})
+	return code
 }
 
 // GeodataService browses the geosite/geoip databases Xray resolves its

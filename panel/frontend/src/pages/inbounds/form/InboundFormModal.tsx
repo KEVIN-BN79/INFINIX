@@ -1,4 +1,5 @@
 import { NativeSelect } from '@/components/form/NativeSelect';
+import { CountrySelect } from './CountrySelect';
 import { useEffect, useRef, useState, useId } from 'react';
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -771,6 +772,14 @@ export default function InboundFormModal({
           )}
         </>
       )}
+
+      <FormField
+        name="country"
+        label={t('pages.inbounds.form.country')}
+        tooltip={t('pages.inbounds.form.countryHelp')}
+      >
+        <CountrySelect />
+      </FormField>
 
       <FormField
         name="subSortIndex"

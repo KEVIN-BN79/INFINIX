@@ -236,6 +236,17 @@ export default function SubscriptionGeneralTab({
 
               <SettingListItem
                 paddings="small"
+                title={t('pages.settings.subCountryFlag')}
+                description={t('pages.settings.subCountryFlagDesc')}
+              >
+                <Switch
+                  checked={allSetting.subCountryFlag}
+                  onChange={(v) => updateSetting({ subCountryFlag: v })}
+                />
+              </SettingListItem>
+
+              <SettingListItem
+                paddings="small"
                 title={t('pages.settings.subCalendarExpireInclusive')}
                 description={t('pages.settings.subCalendarExpireInclusiveDesc')}
               >

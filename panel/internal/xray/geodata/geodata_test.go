@@ -648,3 +648,28 @@ func TestSymlinkOutOfTheAssetFolderIsRefused(t *testing.T) {
 		}
 	}
 }
+
+func TestCountryFindsTheCountryCategoryHoldingAnAddress(t *testing.T) {
+	dir := t.TempDir()
+	writeIPDB(t, dir, "geoip.dat",
+		geoip("private", "10.0.0.0/8"),
+		geoip("cloudflare", "5.1.0.0/16"),
+		geoip("de", "5.1.0.0/16"),
+		geoip("us", "2001:db8::/32"),
+	)
+	store := NewStore(dir)
+	for _, tc := range []struct{ ip, want string }{
+		{"5.1.2.3", "DE"},
+		{"2001:db8::1", "US"},
+		{"10.0.0.1", ""},
+		{"8.8.8.8", ""},
+	} {
+		got, err := store.Country("geoip.dat", netip.MustParseAddr(tc.ip))
+		if err != nil {
+			t.Fatalf("Country(%s) error = %v", tc.ip, err)
+		}
+		if got != tc.want {
+			t.Errorf("Country(%s) = %q, want %q", tc.ip, got, tc.want)
+		}
+	}
+}

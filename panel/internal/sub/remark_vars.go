@@ -682,7 +682,7 @@ func (s *SubService) genTemplatedRemark(inbound *model.Inbound, client model.Cli
 // part). With no template it falls back to inbound, host and email joined by "-".
 func (s *SubService) genHostRemark(inbound *model.Inbound, client model.Client, hostRemark string, transport string) string {
 	if s.remarkTemplate != "" {
-		return s.genTemplatedRemark(inbound, client, hostRemark, transport)
+		return s.withCountryFlag(inbound, s.genTemplatedRemark(inbound, client, hostRemark, transport))
 	}
-	return fallbackRemark(inbound.Remark, hostRemark, client.Email)
+	return s.withCountryFlag(inbound, fallbackRemark(inbound.Remark, hostRemark, client.Email))
 }

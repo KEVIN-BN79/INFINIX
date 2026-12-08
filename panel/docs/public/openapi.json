@@ -359,6 +359,9 @@
           "subClashUserAgentRegex": {
             "type": "string"
           },
+          "subCountryFlag": {
+            "type": "boolean"
+          },
           "subDomain": {
             "type": "string"
           },
@@ -846,6 +849,7 @@
           "subClashRules",
           "subClashURI",
           "subClashUserAgentRegex",
+          "subCountryFlag",
           "subDomain",
           "subEnable",
           "subEnableRouting",
@@ -1335,6 +1339,9 @@
           },
           "subClashUserAgentRegex": {
             "type": "string"
+          },
+          "subCountryFlag": {
+            "type": "boolean"
           },
           "subDomain": {
             "type": "string"
@@ -1833,6 +1840,7 @@
           "subClashRules",
           "subClashURI",
           "subClashUserAgentRegex",
+          "subCountryFlag",
           "subDomain",
           "subEnable",
           "subEnableRouting",
@@ -3955,6 +3963,11 @@
             },
             "type": "array"
           },
+          "country": {
+            "description": "Country is the ISO code whose flag prefixes share remarks; empty means geoip lookup.",
+            "example": "DE",
+            "type": "string"
+          },
           "disableFlow": {
             "example": false,
             "type": "boolean"
@@ -4100,6 +4113,7 @@
         },
         "required": [
           "clientStats",
+          "country",
           "disableFlow",
           "down",
           "enable",
@@ -6875,6 +6889,7 @@
                           "uuid": "e18c9a96-71bf-48d4-933f-8b9a46d4290c"
                         }
                       ],
+                      "country": "DE",
                       "disableFlow": false,
                       "down": 0,
                       "enable": true,
@@ -20366,6 +20381,7 @@
                       "uuid": "e18c9a96-71bf-48d4-933f-8b9a46d4290c"
                     }
                   ],
+                  "country": "DE",
                   "disableFlow": false,
                   "down": 0,
                   "enable": true,

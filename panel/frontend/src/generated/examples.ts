@@ -93,6 +93,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "subClashRules": "",
     "subClashURI": "",
     "subClashUserAgentRegex": "",
+    "subCountryFlag": false,
     "subDomain": "",
     "subEnable": false,
     "subEnableRouting": false,
@@ -321,6 +322,7 @@ export const EXAMPLES: Record<string, unknown> = {
     "subClashRules": "",
     "subClashURI": "",
     "subClashUserAgentRegex": "",
+    "subCountryFlag": false,
     "subDomain": "",
     "subEnable": false,
     "subEnableRouting": false,
@@ -1044,6 +1046,7 @@ export const EXAMPLES: Record<string, unknown> = {
         "uuid": "e18c9a96-71bf-48d4-933f-8b9a46d4290c"
       }
     ],
+    "country": "DE",
     "disableFlow": false,
     "down": 0,
     "enable": true,

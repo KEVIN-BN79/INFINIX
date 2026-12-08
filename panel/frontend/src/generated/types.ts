@@ -99,6 +99,7 @@ export interface AllSetting {
   subClashRules: string;
   subClashURI: string;
   subClashUserAgentRegex: string;
+  subCountryFlag: boolean;
   subDomain: string;
   subEnable: boolean;
   subEnableRouting: boolean;
@@ -328,6 +329,7 @@ export interface AllSettingView {
   subClashRules: string;
   subClashURI: string;
   subClashUserAgentRegex: string;
+  subCountryFlag: boolean;
   subDomain: string;
   subEnable: boolean;
   subEnableRouting: boolean;
@@ -892,6 +894,7 @@ export interface HwidSlotStatus {
 
 export interface Inbound {
   clientStats: ClientTraffic[];
+  country: string;
   disableFlow: boolean;
   down: number;
   enable: boolean;

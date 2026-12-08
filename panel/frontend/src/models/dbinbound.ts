@@ -44,6 +44,7 @@ export type DBInboundInit = Partial<{
   nodeId: number | null;
   shareAddrStrategy: string;
   shareAddr: string;
+  country: string;
   subSortIndex: number;
   excludeFromSub: boolean;
   disableFlow: boolean;
@@ -95,6 +96,7 @@ export class DBInbound {
   nodeId: number | null;
   shareAddrStrategy: string;
   shareAddr: string;
+  country: string;
   subSortIndex: number;
   excludeFromSub: boolean;
   disableFlow: boolean;
@@ -128,6 +130,7 @@ export class DBInbound {
     this.nodeId = null;
     this.shareAddrStrategy = 'node';
     this.shareAddr = '';
+    this.country = '';
     this.subSortIndex = 1;
     this.excludeFromSub = false;
     this.disableFlow = false;

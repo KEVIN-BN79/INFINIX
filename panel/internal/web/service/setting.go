@@ -91,6 +91,7 @@ var defaultValueMap = map[string]string{
 	"remarkTemplate":              DefaultRemarkTemplate,
 	"subShowIdentityOnAllLinks":   "false",
 	"subInfoNodeEnable":           "false",
+	"subCountryFlag":              "true",
 	"subHwidRejectWithConfig":     "false",
 	"mcpEnable":                   "false",
 	"subHostSortMode":             "inbound-first",

@@ -60,6 +60,8 @@ type SubService struct {
 	usageShown                 map[string]bool
 	showIdentityOnAllLinks     bool
 	subInfoNodeEnable          bool
+	countryFlags               bool
+	countryByInbound           map[int]string
 	subCalendarExpireInclusive bool
 	calendarExpireLocation     *time.Location
 	subExpiredTemplate         string
@@ -168,6 +170,7 @@ func (s *SubService) PrepareForRequest(host string) {
 	}
 	s.address = host
 	s.usageShown = map[string]bool{}
+	s.countryByInbound = map[int]string{}
 	s.statsByEmail = map[string]xray.ClientTraffic{}
 	s.clientsByInbound = map[int]map[string]model.Client{}
 	s.fullyPrimedInbounds = map[int]bool{}
@@ -367,6 +370,9 @@ func (s *SubService) loadRemarkSettings(settings service.SubscriptionRenderSetti
 	}
 	if settings.InfoNodeEnabled {
 		s.subInfoNodeEnable = true
+	}
+	if settings.CountryFlags {
+		s.countryFlags = true
 	}
 	if settings.ExpiredTemplate != "" {
 		s.subExpiredTemplate = settings.ExpiredTemplate
@@ -2717,9 +2723,9 @@ func cloneStringMap(source map[string]string) map[string]string {
 // remark, extra and email joined by "-".
 func (s *SubService) genRemark(inbound *model.Inbound, email string, extra string, transport string) string {
 	if s.remarkTemplate != "" {
-		return s.genTemplatedRemark(inbound, s.lookupClient(inbound, email), extra, transport)
+		return s.withCountryFlag(inbound, s.genTemplatedRemark(inbound, s.lookupClient(inbound, email), extra, transport))
 	}
-	return fallbackRemark(inbound.Remark, extra, email)
+	return s.withCountryFlag(inbound, fallbackRemark(inbound.Remark, extra, email))
 }
 
 func fallbackRemark(parts ...string) string {

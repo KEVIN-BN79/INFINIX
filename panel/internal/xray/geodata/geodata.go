@@ -116,8 +116,9 @@ type index struct {
 type Store struct {
 	dir string
 
-	mu      sync.Mutex
-	indexes map[fileKey]*index
+	mu        sync.Mutex
+	indexes   map[fileKey]*index
+	countries map[countryKey]string
 
 	scan sync.Mutex
 	// hot holds the records of the category being paged through, so a browsing
