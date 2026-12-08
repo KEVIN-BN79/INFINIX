@@ -132,9 +132,8 @@ func (t *Tgbot) SubmitAddClient(draft *clientDraft) (bool, error) {
 
 // buildSubscriptionURLs builds the HTML sub page URL and JSON subscription URL for a client email
 func (t *Tgbot) buildSubscriptionURLs(email string) (string, string, error) {
-	// Resolve subId from client email
-	traffic, client, err := t.inboundService.GetClientByEmail(email)
-	_ = traffic
+	// The record, not an inbound, holds the subId: an OpenVPN/L2TP-only client has no inbound.
+	client, err := t.clientService.GetRecordByEmail(nil, email)
 	if err != nil || client == nil {
 		return "", "", errors.New("client not found")
 	}
