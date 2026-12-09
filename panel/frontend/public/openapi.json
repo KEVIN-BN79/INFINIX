@@ -362,6 +362,9 @@
           "subCountryFlag": {
             "type": "boolean"
           },
+          "subDirectCountries": {
+            "type": "string"
+          },
           "subDomain": {
             "type": "string"
           },
@@ -850,6 +853,7 @@
           "subClashURI",
           "subClashUserAgentRegex",
           "subCountryFlag",
+          "subDirectCountries",
           "subDomain",
           "subEnable",
           "subEnableRouting",
@@ -1342,6 +1346,9 @@
           },
           "subCountryFlag": {
             "type": "boolean"
+          },
+          "subDirectCountries": {
+            "type": "string"
           },
           "subDomain": {
             "type": "string"
@@ -1841,6 +1848,7 @@
           "subClashURI",
           "subClashUserAgentRegex",
           "subCountryFlag",
+          "subDirectCountries",
           "subDomain",
           "subEnable",
           "subEnableRouting",

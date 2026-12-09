@@ -1930,6 +1930,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "Replace configs when HWID is rejected",
       "subHwidRejectWithConfigDesc": "Return HTTP 200 with a non-working node instead of 404 when HWID is missing or the device limit is reached. Compatible apps can replace saved nodes on update; copied configs remain valid. Deleting a device frees a slot and does not permanently ban it.",
+      "subDirectCountries": "Domestic sites without the proxy",
+      "subDirectCountriesDesc": "JSON and Clash subscriptions send the chosen countries' sites (their domains, the geosite list for Iran and China, and their IP ranges) straight out on the user's own internet; every other site goes through the server and shows the server's IP. Plain share links carry no routing and are not affected.",
       "subInfoNodeEnable": "Separate Info Config / Dummy Node",
       "subInfoNodeEnableDesc": "When enabled, remarks and remaining traffic/days are served as a separate dummy SOCKS config at the top, and expired/depleted subscriptions return only the status config.",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "Outbounds",
           "body": "Outbounds are where traffic leaves the server: direct, blocked, or through another proxy, WARP, WireGuard and similar. Test an outbound before using it in routing."
+        },
+        "directCountries": {
+          "title": "Domestic sites without the proxy",
+          "body": "Only the admin turns this on, in Settings > General, by choosing countries such as Iran; it applies to every client. Users who import the JSON or Clash subscription then open those countries' sites on their own internet: no server traffic is used and the site sees their local IP. Every other site still goes through the server, so IP-check sites show the server's country. Domains are matched without a DNS lookup, so no query leaks. Plain share links carry no routing and are not affected."
         },
         "routing": {
           "title": "Routing",

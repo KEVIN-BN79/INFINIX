@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "Ganti konfigurasi saat HWID ditolak",
       "subHwidRejectWithConfigDesc": "Kembalikan HTTP 200 dengan node yang tidak berfungsi alih-alih 404 jika HWID tidak ada atau batas perangkat tercapai. Aplikasi yang kompatibel dapat mengganti node tersimpan saat pembaruan; konfigurasi yang disalin tetap berlaku. Menghapus perangkat membebaskan slot, tetapi tidak memblokirnya secara permanen.",
+      "subDirectCountries": "Situs domestik tanpa proxy",
+      "subDirectCountriesDesc": "Langganan JSON dan Clash mengirim situs negara yang dipilih (domainnya, daftar geosite Iran dan Tiongkok, serta rentang IP-nya) langsung lewat internet pengguna sendiri; situs lain lewat server dan menampilkan IP server. Tautan biasa tidak membawa routing dan tidak berubah.",
       "subInfoNodeEnable": "Konfigurasi Info Terpisah / Node Dummy",
       "subInfoNodeEnableDesc": "Saat diaktifkan, catatan dan sisa kuota/hari disajikan sebagai konfigurasi SOCKS dummy terpisah di bagian atas, dan langganan kedaluwarsa/habis hanya mengembalikan status.",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "Outbound",
           "body": "Outbound adalah jalur keluar trafik dari server: langsung, diblokir, atau melalui proxy lain, WARP, WireGuard, dan sejenisnya. Uji outbound sebelum dipakai di routing."
+        },
+        "directCountries": {
+          "title": "Situs domestik tanpa proxy",
+          "body": "Hanya admin yang mengaktifkannya, di Pengaturan > Umum, dengan memilih negara seperti Iran; berlaku untuk semua klien. Pengguna yang mengimpor langganan JSON atau Clash membuka situs negara itu dengan internet sendiri: trafik server tidak terpakai dan situs melihat IP lokal. Situs lain tetap lewat server, jadi situs cek IP menampilkan negara server. Domain dicocokkan tanpa kueri DNS, jadi tidak ada yang bocor. Tautan biasa tidak berubah."
         },
         "routing": {
           "title": "Routing",

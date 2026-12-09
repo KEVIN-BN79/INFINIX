@@ -21,6 +21,7 @@ export const HELP_SECTIONS = [
   'shop',
   'outbounds',
   'routing',
+  'directCountries',
   'xray',
   'settings',
   'subscription',

@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "HWID reddedildiğinde yapılandırmaları değiştir",
       "subHwidRejectWithConfigDesc": "HWID eksikse veya cihaz sınırına ulaşılmışsa 404 yerine çalışmayan bir düğümle HTTP 200 döndürür. Uyumlu uygulamalar güncellemede kayıtlı düğümleri değiştirebilir; kopyalanan yapılandırmalar geçerli kalır. Cihazı silmek yer açar ancak cihazı kalıcı olarak engellemez.",
+      "subDirectCountries": "Yerel siteler proxy olmadan",
+      "subDirectCountriesDesc": "JSON ve Clash abonelikleri seçilen ülkelerin sitelerini (alan adları, İran ve Çin için geosite listesi ve IP aralıkları) doğrudan kullanıcının kendi internetiyle açar; diğer siteler sunucu üzerinden gider ve sunucunun IP'sini gösterir. Düz paylaşım bağlantıları yönlendirme taşımaz ve değişmez.",
       "subInfoNodeEnable": "Ayrı Bilgi Yapılandırması / Sahte Düğüm",
       "subInfoNodeEnableDesc": "Etkinleştirildiğinde, notlar ve kalan trafik/günler en üstte ayrı bir sahte SOCKS yapılandırması olarak sunulur; süresi dolmuş veya kotası bitmiş abonelikler yalnızca durum yapılandırmasını alır.",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "Outbound'lar",
           "body": "Outbound'lar trafiğin sunucudan çıktığı yerlerdir: doğrudan, engelli veya başka bir proxy, WARP, WireGuard ve benzerleri üzerinden. Yönlendirmede kullanmadan önce test edin."
+        },
+        "directCountries": {
+          "title": "Yerel siteler proxy olmadan",
+          "body": "Bunu yalnızca yönetici, Ayarlar > Genel bölümünde İran gibi ülkeleri seçerek açar; tüm istemcilere uygulanır. JSON veya Clash aboneliğini içe aktaran kullanıcılar bu ülkelerin sitelerini kendi internetiyle açar: sunucu trafiği kullanılmaz ve site yerel IP'yi görür. Diğer siteler yine sunucudan geçer, bu yüzden IP test siteleri sunucunun ülkesini gösterir. Alan adları DNS sorgusu olmadan eşleşir, sızıntı olmaz. Düz bağlantılar değişmez."
         },
         "routing": {
           "title": "Yönlendirme",

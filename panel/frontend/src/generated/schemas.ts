@@ -336,6 +336,9 @@ export const SCHEMAS: Record<string, unknown> = {
       "subCountryFlag": {
         "type": "boolean"
       },
+      "subDirectCountries": {
+        "type": "string"
+      },
       "subDomain": {
         "type": "string"
       },
@@ -824,6 +827,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "subClashURI",
       "subClashUserAgentRegex",
       "subCountryFlag",
+      "subDirectCountries",
       "subDomain",
       "subEnable",
       "subEnableRouting",
@@ -1316,6 +1320,9 @@ export const SCHEMAS: Record<string, unknown> = {
       },
       "subCountryFlag": {
         "type": "boolean"
+      },
+      "subDirectCountries": {
+        "type": "string"
       },
       "subDomain": {
         "type": "string"
@@ -1815,6 +1822,7 @@ export const SCHEMAS: Record<string, unknown> = {
       "subClashURI",
       "subClashUserAgentRegex",
       "subCountryFlag",
+      "subDirectCountries",
       "subDomain",
       "subEnable",
       "subEnableRouting",

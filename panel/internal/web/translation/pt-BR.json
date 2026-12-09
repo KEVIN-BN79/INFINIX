@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "Substituir configurações quando o HWID for rejeitado",
       "subHwidRejectWithConfigDesc": "Retornar HTTP 200 com um nó sem conexão em vez de 404 quando faltar o HWID ou o limite de dispositivos for atingido. Aplicativos compatíveis podem substituir os nós salvos ao atualizar; configurações copiadas continuam válidas. Excluir um dispositivo libera uma vaga, mas não o bloqueia permanentemente.",
+      "subDirectCountries": "Sites nacionais sem o proxy",
+      "subDirectCountriesDesc": "As assinaturas JSON e Clash enviam os sites dos países escolhidos (domínios, a lista geosite do Irã e da China e as faixas de IP) direto pela internet do próprio usuário; os demais passam pelo servidor e mostram o IP do servidor. Links simples não levam roteamento e não mudam.",
       "subInfoNodeEnable": "Configuração de informações separada / Nó fictício",
       "subInfoNodeEnableDesc": "Quando ativado, observações e tráfego/dias restantes são exibidos em uma configuração SOCKS fictícia no topo, e assinaturas expiradas/esgotadas retornam apenas o status.",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "Saídas",
           "body": "Saídas são por onde o tráfego deixa o servidor: direto, bloqueado ou por outro proxy, WARP, WireGuard e similares. Teste uma saída antes de usá-la no roteamento."
+        },
+        "directCountries": {
+          "title": "Sites nacionais sem o proxy",
+          "body": "Só o administrador ativa isto, em Configurações > Geral, escolhendo países como o Irã; vale para todos os clientes. Quem importar a assinatura JSON ou Clash abre os sites desses países com a própria internet: não usa tráfego do servidor e o site vê o IP local. Os demais sites continuam passando pelo servidor, então sites de teste de IP mostram o país do servidor. Os domínios são comparados sem consulta DNS, então nada vaza. Links simples não mudam."
         },
         "routing": {
           "title": "Roteamento",

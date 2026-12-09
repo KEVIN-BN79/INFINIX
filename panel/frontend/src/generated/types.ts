@@ -100,6 +100,7 @@ export interface AllSetting {
   subClashURI: string;
   subClashUserAgentRegex: string;
   subCountryFlag: boolean;
+  subDirectCountries: string;
   subDomain: string;
   subEnable: boolean;
   subEnableRouting: boolean;
@@ -330,6 +331,7 @@ export interface AllSettingView {
   subClashURI: string;
   subClashUserAgentRegex: string;
   subCountryFlag: boolean;
+  subDirectCountries: string;
   subDomain: string;
   subEnable: boolean;
   subEnableRouting: boolean;

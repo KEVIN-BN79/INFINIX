@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "Thay cấu hình khi HWID bị từ chối",
       "subHwidRejectWithConfigDesc": "Trả về HTTP 200 với nút không hoạt động thay vì 404 khi thiếu HWID hoặc đạt giới hạn thiết bị. Ứng dụng tương thích có thể thay các nút đã lưu khi cập nhật; cấu hình đã sao chép vẫn còn hiệu lực. Xóa thiết bị giải phóng một chỗ nhưng không chặn thiết bị vĩnh viễn.",
+      "subDirectCountries": "Trang trong nước không qua proxy",
+      "subDirectCountriesDesc": "Gói đăng ký JSON và Clash mở các trang của quốc gia đã chọn (tên miền, danh sách geosite của Iran và Trung Quốc, dải IP) trực tiếp bằng internet của chính người dùng; các trang khác đi qua máy chủ và hiện IP máy chủ. Liên kết thường không có định tuyến và không thay đổi.",
       "subInfoNodeEnable": "Cấu hình thông tin riêng / Nút ảo",
       "subInfoNodeEnableDesc": "Khi bật, ghi chú và lưu lượng/ngày còn lại sẽ hiển thị dưới dạng cấu hình SOCKS ảo riêng ở trên cùng, và đăng ký hết hạn/hết dung lượng chỉ trả về cấu hình trạng thái.",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "Outbound",
           "body": "Outbound là nơi lưu lượng rời máy chủ: trực tiếp, bị chặn hoặc qua proxy khác, WARP, WireGuard và tương tự. Hãy kiểm tra outbound trước khi dùng trong định tuyến."
+        },
+        "directCountries": {
+          "title": "Trang trong nước không qua proxy",
+          "body": "Chỉ quản trị viên bật tính năng này trong Cài đặt > Chung bằng cách chọn quốc gia như Iran; áp dụng cho mọi khách hàng. Người dùng nhập gói đăng ký JSON hoặc Clash sẽ mở trang của các quốc gia đó bằng internet của mình: không tốn lưu lượng máy chủ và trang thấy IP nội địa. Các trang khác vẫn đi qua máy chủ, nên trang kiểm tra IP hiện quốc gia của máy chủ. Tên miền được so khớp không cần truy vấn DNS nên không rò rỉ. Liên kết thường không thay đổi."
         },
         "routing": {
           "title": "Định tuyến",

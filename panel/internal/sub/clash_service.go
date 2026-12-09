@@ -19,10 +19,11 @@ import (
 )
 
 type SubClashService struct {
-	enableRouting  bool
-	clashRules     string
-	clashRemoteDNS bool
-	SubService     *SubService
+	enableRouting   bool
+	clashRules      string
+	clashRemoteDNS  bool
+	directCountries []string
+	SubService      *SubService
 }
 
 var errNoLegacyClashProxies = errors.New("no Clash for Windows-compatible proxies found; use the Mihomo subscription for modern proxy types")
@@ -193,6 +194,8 @@ func (s *SubClashService) getClash(subId string, host string, legacy bool) (stri
 			}
 		}
 	}
+
+	mergeClashRules(config, clashDirectRules(s.directCountries, legacy))
 
 	finalYAML, err := marshalClashYAML(config)
 	if err != nil {

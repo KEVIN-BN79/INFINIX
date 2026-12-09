@@ -110,6 +110,7 @@ export class AllSetting {
   subClashRemoteDNS = false;
   subJsonMux = '';
   subJsonRules = '';
+  subDirectCountries = '';
   subJsonRoutingRules = '';
   subJsonDns = '';
   subJsonFinalMask = '';

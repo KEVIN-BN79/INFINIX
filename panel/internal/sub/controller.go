@@ -121,6 +121,7 @@ type subControllerConfig struct {
 
 	subJsonMux            string
 	subJsonRules          string
+	subDirectCountries    string
 	subJsonRoutingRules   string
 	subJsonDns            string
 	subJsonFinalMask      string
@@ -216,6 +217,11 @@ func WithSUBJsonMux(value string) SUBControllerOption {
 
 func WithSUBJsonRules(value string) SUBControllerOption {
 	return func(config *subControllerConfig) { config.subJsonRules = value }
+}
+
+// WithSUBDirectCountries sets the countries whose sites bypass the proxy.
+func WithSUBDirectCountries(value string) SUBControllerOption {
+	return func(config *subControllerConfig) { config.subDirectCountries = value }
 }
 
 func WithSUBJsonRoutingRules(value string) SUBControllerOption {
@@ -323,6 +329,8 @@ func NewSUBController(g *gin.RouterGroup, options ...SUBControllerOption) *SUBCo
 	subJsonSvc := NewSubJsonService(config.subJsonMux, config.subJsonRules, config.subJsonFinalMask, config.subJsonRoutingRules, sub)
 	subJsonSvc.SetObservatoryConfig(config.subJsonObservatory)
 	subJsonSvc.SetDnsConfig(config.subJsonDns)
+	directCountries := parseDirectCountries(config.subDirectCountries)
+	subJsonSvc.SetDirectCountries(directCountries)
 	a := &SUBController{
 		subTitle:            config.subTitle,
 		subSupportUrl:       config.subSupportURL,
@@ -352,9 +360,12 @@ func NewSUBController(g *gin.RouterGroup, options ...SUBControllerOption) *SUBCo
 		subEncrypt:         config.subEncrypt,
 		updateInterval:     config.updateInterval,
 
-		subService:      sub,
-		subJsonService:  subJsonSvc,
-		subClashService: NewSubClashService(config.subClashEnableRouting, config.subClashRules, config.subClashRemoteDNS, sub),
+		subService:     sub,
+		subJsonService: subJsonSvc,
+		subClashService: &SubClashService{
+			enableRouting: config.subClashEnableRouting, clashRules: config.subClashRules,
+			clashRemoteDNS: config.subClashRemoteDNS, directCountries: directCountries, SubService: sub,
+		},
 
 		subTemplateCache:     map[string]*cachedSubTemplate{},
 		releaseSettingsCache: releaseSettingsCache,

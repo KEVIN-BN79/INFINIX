@@ -31,8 +31,33 @@ interface GeneralTabProps {
   updateSetting: (patch: Partial<AllSetting>) => void;
 }
 
+/** Countries of the panel's languages; mirrors `DirectCountries` in internal/sub. */
+const DIRECT_COUNTRIES = [
+  'ir',
+  'eg',
+  'es',
+  'id',
+  'jp',
+  'br',
+  'ru',
+  'sk',
+  'tr',
+  'ua',
+  'vn',
+  'cn',
+  'tw',
+];
+
+function countryName(cc: string, lang: string): string {
+  try {
+    return new Intl.DisplayNames([lang, 'en'], { type: 'region' }).of(cc.toUpperCase()) ?? cc;
+  } catch {
+    return cc.toUpperCase();
+  }
+}
+
 export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProps) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { isMobile } = useMediaQuery();
 
   const [lang, setLang] = useState<string>(() => LanguageManager.getLanguage());
@@ -371,6 +396,26 @@ export default function GeneralTab({ allSetting, updateSetting }: GeneralTabProp
                   onChange={(v) =>
                     updateSetting({ panelOutbound: (v as string | undefined) || '' })
                   }
+                />
+              </SettingListItem>
+
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.subDirectCountries')}
+                description={t('pages.settings.subDirectCountriesDesc')}
+              >
+                <Select
+                  mode="multiple"
+                  allowClear
+                  style={{ width: '100%' }}
+                  aria-label={t('pages.settings.subDirectCountries')}
+                  tagRender={selectTagRender}
+                  value={(allSetting.subDirectCountries || '').split(',').filter(Boolean)}
+                  onChange={(v: string[]) => updateSetting({ subDirectCountries: v.join(',') })}
+                  options={DIRECT_COUNTRIES.map((cc) => ({
+                    value: cc,
+                    label: countryName(cc, i18n.language),
+                  }))}
                 />
               </SettingListItem>
 

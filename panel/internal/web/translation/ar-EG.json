@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "استبدال الإعدادات عند رفض HWID",
       "subHwidRejectWithConfigDesc": "إرجاع HTTP 200 مع عقدة غير عاملة بدلاً من 404 عند غياب HWID أو بلوغ حد الأجهزة. يمكن للتطبيقات المتوافقة استبدال العقد المحفوظة عند التحديث؛ وتبقى الإعدادات المنسوخة صالحة. حذف جهاز يحرر مكاناً لكنه لا يحظره نهائياً.",
+      "subDirectCountries": "المواقع المحلية بدون البروكسي",
+      "subDirectCountriesDesc": "ترسل اشتراكات JSON وClash مواقع الدول المختارة (نطاقاتها وقائمة geosite لإيران والصين ونطاقات IP الخاصة بها) مباشرة عبر إنترنت المستخدم نفسه؛ وتمر بقية المواقع عبر الخادم وتُظهر IP الخادم. الروابط العادية لا تحمل توجيهًا ولا تتأثر.",
       "subInfoNodeEnable": "تكوين معلومات منفصل / عقدة وهمية",
       "subInfoNodeEnableDesc": "عند التفعيل، يتم عرض الملاحظات وحركة المرور/الأيام المتبقية كتكوين SOCKS منفصل في الأعلى، وعند انتهاء الصلاحية أو نفاد البيانات يتم إرجاع تكوين الحالة فقط.",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "الاتصالات الصادرة",
           "body": "المخارج هي الطريق الذي تغادر منه الحركة الخادم: مباشر أو محظور أو عبر بروكسي آخر أو WARP أو WireGuard وما شابه. اختبر المخرج قبل استخدامه في التوجيه."
+        },
+        "directCountries": {
+          "title": "المواقع المحلية بدون البروكسي",
+          "body": "يفعّل المدير وحده هذا الخيار من الإعدادات > عام باختيار دول مثل إيران، ويُطبَّق على جميع العملاء. المستخدمون الذين يستوردون اشتراك JSON أو Clash يفتحون مواقع تلك الدول عبر إنترنتهم: لا تُستهلك حركة الخادم ويرى الموقع IP المحلي. بقية المواقع تمر عبر الخادم، فتُظهر مواقع فحص IP دولة الخادم. تتم مطابقة النطاقات دون استعلام DNS، فلا يتسرب أي استعلام. الروابط العادية لا تتأثر."
         },
         "routing": {
           "title": "التوجيه",

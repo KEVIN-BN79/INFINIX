@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "HWID 拒否時に設定を置き換える",
       "subHwidRejectWithConfigDesc": "HWID がない場合や端末数の上限に達した場合、404 の代わりに接続できないノードと HTTP 200 を返します。対応アプリは更新時に保存済みノードを置き換えられますが、コピー済みの設定は引き続き有効です。端末の削除は空きを作りますが、永久的なブロックにはなりません。",
+      "subDirectCountries": "国内サイトはプロキシを使わない",
+      "subDirectCountriesDesc": "JSON と Clash のサブスクリプションは、選んだ国のサイト（ドメイン、イランと中国の geosite リスト、その国の IP 範囲）をユーザー自身の回線で直接開きます。その他のサイトはサーバー経由になり、サーバーの IP が表示されます。通常の共有リンクにはルーティングがなく、影響しません。",
       "subInfoNodeEnable": "個別情報設定 / ダミーノード",
       "subInfoNodeEnableDesc": "有効にすると、備考と残りの通信量/日数が上部の独立したSOCKSダミー構成として表示され、期限切れや通信量超過時はステータスのみが返されます。",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "アウトバウンド",
           "body": "アウトバウンドはトラフィックがサーバーから出ていく経路です：直接、ブロック、または別のプロキシ、WARP、WireGuard など。ルーティングで使う前にテストしてください。"
+        },
+        "directCountries": {
+          "title": "国内サイトはプロキシを使わない",
+          "body": "管理者だけが 設定 > 一般 でイランなどの国を選んで有効にでき、すべてのクライアントに適用されます。JSON または Clash のサブスクリプションを取り込んだユーザーは、その国のサイトを自分の回線で開きます。サーバーの通信量は使われず、サイトにはローカル IP が見えます。その他のサイトはサーバー経由のままなので、IP 確認サイトにはサーバーの国が表示されます。ドメインは DNS 問い合わせなしで照合されるため、漏れはありません。通常の共有リンクは影響を受けません。"
         },
         "routing": {
           "title": "ルーティング",

@@ -41,6 +41,8 @@ type SubJsonService struct {
 	// dnsBlock is the panel DNS override, fixed for the service's lifetime.
 	dnsBlock map[string]any
 
+	directCountries []string
+
 	SubService *SubService
 }
 
@@ -104,6 +106,7 @@ func (s *SubJsonService) bakedTemplate() map[string]any {
 	maps.Copy(template, s.configJson)
 	if !spec.empty() {
 		applyJsonRouting(template, spec)
+		template = withDirectRules(template, s.directCountries)
 	}
 	// The panel-level DNS block is an explicit choice, so it also replaces the
 	// dns subtree a routing profile would otherwise bake in.

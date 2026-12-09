@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "預設關閉。對於按每月 1 日續期、且到期時間為面板時區午夜的用戶端，訂閱到期時間回報為上月最後一秒。真實截止時間和續期不變。用戶端使用自身時區，可能提前一秒顯示過期。",
       "subHwidRejectWithConfig": "HWID 被拒絕時取代設定",
       "subHwidRejectWithConfigDesc": "缺少 HWID 或達到裝置上限時，回傳 HTTP 200 和無法使用的節點，而非 404。相容的應用程式可在更新時取代已儲存的節點；已複製的設定仍然有效。刪除裝置會釋出名額，但不會永久封鎖該裝置。",
+      "subDirectCountries": "國內網站不走代理",
+      "subDirectCountriesDesc": "JSON 與 Clash 訂閱會讓所選國家的網站（其網域、伊朗與中國的 geosite 清單以及其 IP 範圍）直接走使用者自己的網路；其他網站經由伺服器並顯示伺服器 IP。一般分享連結不含路由，不受影響。",
       "subInfoNodeEnable": "獨立資訊配置 / 提示節點",
       "subInfoNodeEnableDesc": "啟用後，備註及剩餘流量/天數將作為單獨的 SOCKS 提示配置顯示在頂部；過期或流量耗盡時僅返回狀態提示。",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "出站",
           "body": "出站是流量離開伺服器的方式：直連、封鎖，或經由其他代理、WARP、WireGuard 等。在路由中使用前請先測試。"
+        },
+        "directCountries": {
+          "title": "國內網站不走代理",
+          "body": "僅管理員可在 設定 > 一般 中選擇伊朗等國家來啟用，並對所有用戶端生效。匯入 JSON 或 Clash 訂閱的使用者會用自己的網路開啟這些國家的網站：不消耗伺服器流量，網站看到的是本地 IP。其他網站仍經由伺服器，因此 IP 檢測網站顯示伺服器所在國家。網域比對不需 DNS 查詢，不會洩漏。一般分享連結不受影響。"
         },
         "routing": {
           "title": "路由",

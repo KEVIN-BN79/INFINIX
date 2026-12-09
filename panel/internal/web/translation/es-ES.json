@@ -1809,6 +1809,8 @@
       "subCalendarExpireInclusiveDesc": "Default off. For clients renewing on day 1 with a midnight cutoff in the panel timezone, report the previous month's last second in subscription expiry headers. Actual cutoff and renewals are unchanged. Clients use their own timezone and may consider the subscription expired one second early.",
       "subHwidRejectWithConfig": "Reemplazar configuraciones al rechazar el HWID",
       "subHwidRejectWithConfigDesc": "Devolver HTTP 200 con un nodo no funcional en lugar de 404 si falta el HWID o se alcanza el límite de dispositivos. Las aplicaciones compatibles pueden reemplazar los nodos guardados al actualizar; las configuraciones copiadas siguen siendo válidas. Eliminar un dispositivo libera una plaza, pero no lo bloquea permanentemente.",
+      "subDirectCountries": "Sitios nacionales sin el proxy",
+      "subDirectCountriesDesc": "Las suscripciones JSON y Clash envían los sitios de los países elegidos (sus dominios, la lista geosite de Irán y China y sus rangos IP) directamente por la conexión del propio usuario; el resto pasa por el servidor y muestra la IP del servidor. Los enlaces simples no llevan enrutamiento y no cambian.",
       "subInfoNodeEnable": "Configuración de información separada / Nodo ficticio",
       "subInfoNodeEnableDesc": "Si está activado, la información de tráfico y días restantes se muestra en un nodo SOCKS ficticio arriba, y las suscripciones caducadas o agotadas devuelven solo el estado.",
       "subCountryFlag": "Country flags",
@@ -2845,6 +2847,10 @@
         "outbounds": {
           "title": "Salidas",
           "body": "Las salidas son por donde el tráfico deja el servidor: directo, bloqueado o a través de otro proxy, WARP, WireGuard y similares. Prueba una salida antes de usarla en el enrutamiento."
+        },
+        "directCountries": {
+          "title": "Sitios nacionales sin el proxy",
+          "body": "Solo el administrador lo activa, en Ajustes > General, eligiendo países como Irán; se aplica a todos los clientes. Quien importe la suscripción JSON o Clash abrirá los sitios de esos países con su propia conexión: no usa tráfico del servidor y el sitio ve su IP local. El resto sigue pasando por el servidor, así que los sitios de comprobación de IP muestran el país del servidor. Los dominios se comparan sin consulta DNS, así que nada se filtra. Los enlaces simples no cambian."
         },
         "routing": {
           "title": "Enrutamiento",
