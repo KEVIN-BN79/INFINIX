@@ -360,6 +360,9 @@ export default function ClientFormModal({
     };
   }, [open, tunnelEmail, presetOpenvpn, presetL2tp]);
   const inboundIds = useWatch({ control: methods.control, name: 'inboundIds' });
+  const tunnelOn = TUNNEL_KINDS.some((kind) => tunnel.server[kind] && tunnel.on[kind]);
+  // Added from the OpenVPN/L2TP page: an inbound is picked as the user's exit instead.
+  const tunnelForm = (presetOpenvpn || presetL2tp) && tunnelOn;
   const delayedStart = useWatch({ control: methods.control, name: 'delayedStart' });
   const delayedDays = useWatch({ control: methods.control, name: 'delayedDays' });
   const expiryDate = useWatch({ control: methods.control, name: 'expiryDate' });
@@ -1093,17 +1096,27 @@ export default function ClientFormModal({
                               </Form.Item>
                             </Col>
                           ))}
-                          {TUNNEL_KINDS.some((kind) => tunnel.server[kind] && tunnel.on[kind]) && (
+                          {tunnelOn && (
                             <Col xs={24} md={12}>
                               <TunnelOutboundSelect
                                 id={`${uid}-tunnel-outbound`}
                                 value={tunnel.outbound}
-                                inbounds={inboundOptions.filter((o) =>
-                                  (inboundIds || []).includes(o.value),
-                                )}
-                                onChange={(outbound) =>
-                                  setTunnel((prev) => ({ ...prev, outbound }))
+                                inbounds={
+                                  tunnelForm
+                                    ? inboundOptions
+                                    : inboundOptions.filter((o) =>
+                                        (inboundIds || []).includes(o.value),
+                                      )
                                 }
+                                onChange={(outbound) => {
+                                  setTunnel((prev) => ({ ...prev, outbound }));
+                                  if (tunnelForm) {
+                                    const id = Number(outbound.replace(/^inbound:/, ''));
+                                    handleInboundChange(
+                                      outbound.startsWith('inbound:') ? [id] : [],
+                                    );
+                                  }
+                                }}
                               />
                             </Col>
                           )}
@@ -1400,34 +1413,36 @@ export default function ClientFormModal({
                         </Row>
                       )}
 
-                      <Form.Item
-                        label={t('pages.clients.attachedInbounds')}
-                        required={!isEdit}
-                        htmlFor={`${uid}-inbounds`}
-                      >
-                        <SelectAllClearButtons
-                          options={inboundOptions}
-                          value={inboundIds}
-                          onChange={handleInboundChange}
-                        />
-                        <Select
-                          id={`${uid}-inbounds`}
-                          mode="multiple"
-                          tagRender={selectTagRender}
-                          value={inboundIds}
-                          onChange={handleInboundChange}
-                          options={inboundOptions}
-                          placeholder={t('pages.clients.selectInbound')}
-                          placement="topLeft"
-                          listHeight={220}
-                          showSearch={{
-                            filterOption: (input, option) =>
-                              ((option?.label as string) || '')
-                                .toLowerCase()
-                                .includes(input.toLowerCase()),
-                          }}
-                        />
-                      </Form.Item>
+                      {!tunnelForm && (
+                        <Form.Item
+                          label={t('pages.clients.attachedInbounds')}
+                          required={!isEdit}
+                          htmlFor={`${uid}-inbounds`}
+                        >
+                          <SelectAllClearButtons
+                            options={inboundOptions}
+                            value={inboundIds}
+                            onChange={handleInboundChange}
+                          />
+                          <Select
+                            id={`${uid}-inbounds`}
+                            mode="multiple"
+                            tagRender={selectTagRender}
+                            value={inboundIds}
+                            onChange={handleInboundChange}
+                            options={inboundOptions}
+                            placeholder={t('pages.clients.selectInbound')}
+                            placement="topLeft"
+                            listHeight={220}
+                            showSearch={{
+                              filterOption: (input, option) =>
+                                ((option?.label as string) || '')
+                                  .toLowerCase()
+                                  .includes(input.toLowerCase()),
+                            }}
+                          />
+                        </Form.Item>
+                      )}
 
                       <Form.Item>
                         <Switch

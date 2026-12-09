@@ -14,6 +14,7 @@ import (
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/l2tp"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/openvpn"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/tproxy"
@@ -105,6 +106,14 @@ func (s *OpenVPNService) SetTunnelOutbound(email, outboundTag string) (bool, err
 	if _, err := s.credsFor([]string{email}); err != nil {
 		return false, err
 	}
+	kind := openvpn.InboundTag
+	if !onAccessList(&s.settingService, "openvpnClients", email) {
+		kind = l2tp.InboundTag
+	}
+	outboundTag, err := tunnelDirectOutbound(&s.settingService, kind, outboundTag)
+	if err != nil {
+		return false, err
+	}
 	if rest, ok := strings.CutPrefix(outboundTag, tunnelInboundPrefix); ok {
 		id, err := strconv.Atoi(rest)
 		if err == nil {
@@ -166,15 +175,59 @@ func (s *OpenVPNService) SetLogin(email, user, password string) error {
 }
 
 func hasTunnelAccess(settings *SettingService, email string) bool {
-	for _, key := range tunnelAccessKeys {
-		raw, _ := settings.getString(key)
-		var list []string
-		_ = json.Unmarshal([]byte(raw), &list)
-		if slices.ContainsFunc(list, func(e string) bool { return strings.EqualFold(e, email) }) {
-			return true
+	return slices.ContainsFunc(tunnelAccessKeys, func(key string) bool { return onAccessList(settings, key, email) })
+}
+
+func onAccessList(settings *SettingService, key, email string) bool {
+	raw, _ := settings.getString(key)
+	var list []string
+	_ = json.Unmarshal([]byte(raw), &list)
+	return slices.ContainsFunc(list, func(e string) bool { return strings.EqualFold(e, email) })
+}
+
+// tunnelDirectMu serializes the template read-modify-write of concurrent saves.
+var tunnelDirectMu sync.Mutex
+
+// tunnelDirectTag is the Direct (freedom) outbound of the default Xray template.
+const tunnelDirectTag = "direct"
+
+// tunnelDirectOutbound swaps a Direct pick for kind's own freedom outbound, added
+// once to the Xray template so it is listed and editable under Outbounds.
+func tunnelDirectOutbound(settings *SettingService, kind, outbound string) (string, error) {
+	if outbound != tunnelDirectTag {
+		return outbound, nil
+	}
+	tunnelDirectMu.Lock()
+	defer tunnelDirectMu.Unlock()
+	raw, err := settings.GetXrayConfigTemplate()
+	if err != nil {
+		return "", err
+	}
+	dec := json.NewDecoder(strings.NewReader(raw))
+	dec.UseNumber()
+	var tmpl map[string]any
+	if err := dec.Decode(&tmpl); err != nil {
+		return "", fmt.Errorf("xray template: %w", err)
+	}
+	outbounds, _ := tmpl["outbounds"].([]any)
+	for _, o := range outbounds {
+		if m, ok := o.(map[string]any); ok && m["tag"] == kind {
+			return kind, nil
 		}
 	}
-	return false
+	tmpl["outbounds"] = append(outbounds, map[string]any{
+		"tag": kind, "protocol": "freedom", "settings": map[string]any{"domainStrategy": "AsIs"},
+	})
+	next, err := json.MarshalIndent(tmpl, "", "  ")
+	if err != nil {
+		return "", err
+	}
+	return kind, settings.setString("xrayTemplateConfig", string(next))
+}
+
+// TunnelServerOutbound maps the OpenVPN/L2TP server outbound setting the same way.
+func TunnelServerOutbound(kind, outbound string) (string, error) {
+	return tunnelDirectOutbound(&SettingService{}, kind, outbound)
 }
 
 // openvpnCredMu serializes read-modify-write of the stored credentials.

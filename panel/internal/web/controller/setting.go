@@ -250,6 +250,14 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 			}
 		}
 	}
+	for kind, tag := range map[string]*string{"openvpn": &allSetting.OpenvpnOutbound, "l2tp": &allSetting.L2tpOutbound} {
+		mapped, err := service.TunnelServerOutbound(kind, *tag)
+		if err != nil {
+			jsonMsg(c, I18nWeb(c, "pages.settings.toasts.modifySettings"), err)
+			return
+		}
+		*tag = mapped
+	}
 	err := a.settingService.UpdateAllSetting(allSetting, service.SecretClears{
 		TgBotToken:       form.ClearTgBotToken,
 		LdapPassword:     form.ClearLdapPassword,

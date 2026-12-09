@@ -1,6 +1,7 @@
 package service
 
 import (
+	"encoding/json"
 	"errors"
 	"slices"
 	"strings"
@@ -292,5 +293,53 @@ func TestTunnelUsersRoutedThroughAnInbound(t *testing.T) {
 	// The traffic jobs skip exactly these users, or their bytes count twice.
 	if got := svc.XrayMetered(); len(got) != 2 || !got["ali"] || !got["sara"] {
 		t.Fatalf("XrayMetered = %v, want ali and sara only", got)
+	}
+}
+
+// Picking Direct sent OpenVPN/L2TP through the shared "direct" outbound; each
+// protocol now gets its own freedom outbound, added to the template only once.
+func TestTunnelDirectGetsItsOwnOutbound(t *testing.T) {
+	setupBulkDB(t)
+	settings := SettingService{}
+	for k, v := range map[string]string{
+		"l2tpEnable":         "true",
+		"openvpnEnable":      "true",
+		"xrayTemplateConfig": `{"outbounds":[{"tag":"direct","protocol":"freedom"},{"tag":"proxy","protocol":"vless"}]}`,
+	} {
+		if err := settings.setString(k, v); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if _, err := (&ClientService{}).Create(&InboundService{}, &ClientCreatePayload{
+		Client:         model.Client{Email: "l2only", Enable: true},
+		L2tp:           true,
+		TunnelOutbound: "direct",
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if got := (&OpenVPNService{}).TunnelOutbound("l2only"); got != "l2tp" {
+		t.Fatalf("L2TP user's Direct outbound = %q, want l2tp", got)
+	}
+	for _, tc := range []struct{ in, want string }{{"direct", "openvpn"}, {"direct", "openvpn"}, {"proxy", "proxy"}, {"", ""}} {
+		if got, err := TunnelServerOutbound("openvpn", tc.in); err != nil || got != tc.want {
+			t.Fatalf("TunnelServerOutbound(openvpn, %q) = %q, %v; want %q", tc.in, got, err, tc.want)
+		}
+	}
+	raw, err := settings.GetXrayConfigTemplate()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var tmpl struct {
+		Outbounds []struct{ Tag, Protocol string } `json:"outbounds"`
+	}
+	if err := json.Unmarshal([]byte(raw), &tmpl); err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, o := range tmpl.Outbounds {
+		got = append(got, o.Tag+"/"+o.Protocol)
+	}
+	if want := []string{"direct/freedom", "proxy/vless", "l2tp/freedom", "openvpn/freedom"}; !slices.Equal(got, want) {
+		t.Fatalf("template outbounds = %v, want %v", got, want)
 	}
 }
