@@ -66,6 +66,8 @@ type Manager struct {
 
 	routesMu   sync.Mutex
 	lastRoutes []tproxy.Match
+	// listenRule is the INPUT rule that accepts the server port while it runs.
+	listenRule []string
 }
 
 // syncRoutes points sessions of users with an own outbound at its Xray inbound.
@@ -127,11 +129,15 @@ func (b *lineBuffer) snapshot() []string {
 	return append([]string(nil), b.lines...)
 }
 
-func serverConf(d Desired) string {
-	proto := "udp"
-	if d.Proto == "tcp" {
-		proto = "tcp"
+func serverProto(proto string) string {
+	if proto == "tcp" {
+		return "tcp"
 	}
+	return "udp"
+}
+
+func serverConf(d Desired) string {
+	proto := serverProto(d.Proto)
 	var b strings.Builder
 	fmt.Fprintf(&b, "port %d\nproto %s\ndev %s\ndev-type tun\ntopology subnet\n", d.Port, proto, tunDevice)
 	fmt.Fprintf(&b, "server %s %s\n", subnet, subnetMask)
@@ -236,11 +242,14 @@ func (m *Manager) Reconcile(d Desired) {
 	m.routesMu.Lock()
 	m.lastRoutes = nil
 	m.routesMu.Unlock()
+	m.lastErr = ""
+	if err := m.openListenPort(d); err != nil {
+		m.lastErr = "open the server port in iptables: " + err.Error()
+		logger.Warning("openvpn:", m.lastErr)
+	}
 	if err := redirect.Setup(); err != nil {
 		m.lastErr = "traffic redirect into Xray failed: " + err.Error()
 		logger.Warning("openvpn:", m.lastErr)
-	} else {
-		m.lastErr = ""
 	}
 	logger.Info("openvpn: server started on", d.Proto, d.Port)
 }
@@ -268,6 +277,7 @@ func (m *Manager) stopLocked() {
 	if m.cmd != nil {
 		redirect.Teardown()
 	}
+	m.closeListenPort()
 	m.cmd, m.done, m.conf, m.auth = nil, nil, "", nil
 }
 
@@ -288,6 +298,39 @@ func (m *Manager) StopAll() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.stopLocked()
+}
+
+var iptables = func(args ...string) error { return run("iptables", args...) }
+
+// openListenPort accepts the server port ahead of a host DROP or ufw deny, as L2TP
+// does; a rule a crashed panel left behind is deleted first so none pile up.
+func (m *Manager) openListenPort(d Desired) error {
+	m.closeListenPort()
+	rule := []string{"INPUT", "-p", serverProto(d.Proto), "--dport", strconv.Itoa(d.Port),
+		"-m", "comment", "--comment", "infinix-openvpn", "-j", "ACCEPT"}
+	_ = iptables(append([]string{"-D"}, rule...)...)
+	if err := iptables(append([]string{"-I", rule[0], "1"}, rule[1:]...)...); err != nil {
+		return err
+	}
+	m.listenRule = rule
+	return nil
+}
+
+func (m *Manager) closeListenPort() {
+	if m.listenRule != nil {
+		_ = iptables(append([]string{"-D"}, m.listenRule...)...)
+		m.listenRule = nil
+	}
+}
+
+func run(name string, args ...string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, name, args...).CombinedOutput()
+	if err != nil {
+		return fmt.Errorf("%s %s: %w: %s", name, strings.Join(args, " "), err, strings.TrimSpace(string(out)))
+	}
+	return nil
 }
 
 // killStale stops an openvpn left behind by a crashed panel.
