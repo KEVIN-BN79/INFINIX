@@ -40,11 +40,12 @@ func TestDomainCertIssueOpensActiveFirewallFirst(t *testing.T) {
 xui_folder="$TEST_DIR/panel"
 LOGI() { :; }; LOGE() { :; }; LOGW() { :; }; LOGD() { :; }
 systemctl() { :; }; rc-service() { :; }; apt-get() { :; }
+iptables() { return 1; }
 ufw() {
     if [[ $1 == status ]]; then echo "$TEST_UFW_STATUS"; else echo "ufw $*" >> "$TEST_DIR/calls"; fi
 }
 `
-				for _, name := range []string{"is_domain", "acme_listen_flag", "prompt_or_default", "allow_firewall_port", "ssl_cert_issue"} {
+				for _, name := range []string{"is_domain", "acme_listen_flag", "prompt_or_default", "open_firewall_port", "ssl_cert_issue"} {
 					if name == "prompt_or_default" && script == "infinix.sh" {
 						continue
 					}

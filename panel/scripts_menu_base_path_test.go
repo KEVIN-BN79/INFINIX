@@ -101,7 +101,7 @@ gen_random_string() {
     printf '%s\n' "$TEST_MENU_RANDOM_VALUE"
 }
 `
-	for _, name := range []string{"normalize_menu_webbasepath", "confirm_menu_webbasepath", "read_menu_webbasepath", "cert_hosts", "panel_access_url", "reset_webbasepath"} {
+	for _, name := range []string{"normalize_menu_webbasepath", "confirm_menu_webbasepath", "read_menu_webbasepath", "reset_webbasepath"} {
 		definition := menuBasePathFunction(source, name)
 		if definition == "" && name == "reset_webbasepath" {
 			t.Fatal("menu option 8 handler is missing")

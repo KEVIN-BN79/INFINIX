@@ -62,15 +62,21 @@ acme_listen_flag() {
     fi
 }
 
-# Many VPS images ship UFW/firewalld enabled with only SSH allowed, which drops
-# the ACME HTTP-01 probe and the panel port. Never enables an inactive firewall.
-allow_firewall_port() {
-    local rule="$1"
+# Adds an allow rule for a TCP port to a firewall that is already active (ufw,
+# firewalld, or an iptables INPUT that drops). Never enables, reloads or flushes.
+open_firewall_port() {
+    local port="$1"
+    [[ "$port" =~ ^[0-9]+$ ]] || return 0
     if command -v ufw > /dev/null 2>&1 && ufw status 2> /dev/null | grep -q "Status: active"; then
-        ufw allow "${rule}" > /dev/null 2>&1 && echo -e "${green}Opened ${rule} in ufw${plain}"
+        ufw allow "${port}/tcp" > /dev/null 2>&1 && echo -e "${green}Opened port ${port}/tcp in ufw${plain}"
     elif command -v firewall-cmd > /dev/null 2>&1 && firewall-cmd --state > /dev/null 2>&1; then
-        firewall-cmd --permanent --add-port="${rule}" > /dev/null 2>&1 && firewall-cmd --reload > /dev/null 2>&1 &&
-            echo -e "${green}Opened ${rule} in firewalld${plain}"
+        firewall-cmd --add-port="${port}/tcp" > /dev/null 2>&1
+        firewall-cmd --permanent --add-port="${port}/tcp" > /dev/null 2>&1 &&
+            echo -e "${green}Opened port ${port}/tcp in firewalld${plain}"
+    elif command -v iptables > /dev/null 2>&1 && iptables -S INPUT 2> /dev/null | grep -qE '^-P INPUT DROP|-j (DROP|REJECT)' &&
+        ! iptables -C INPUT -p tcp --dport "$port" -j ACCEPT 2> /dev/null; then
+        iptables -I INPUT -p tcp --dport "$port" -j ACCEPT 2> /dev/null &&
+            echo -e "${green}Opened port ${port}/tcp in iptables${plain}"
     fi
     return 0
 }
@@ -384,51 +390,6 @@ read_menu_webbasepath() {
     printf '%s\n' "$path"
 }
 
-# Prints this server's public IPv4 from the first echo service that answers.
-detect_server_ip() {
-    local url response ip
-    for url in https://api4.ipify.org https://ipv4.icanhazip.com https://v4.api.ipinfo.io/ip \
-        https://ipv4.myexternalip.com/raw https://4.ident.me https://check-host.net/ip; do
-        response=$(curl -s -w "\n%{http_code}" --max-time 3 "${url}" 2> /dev/null)
-        ip=$(echo "$response" | head -n-1 | tr -d '[:space:]"')
-        if [[ "$(echo "$response" | tail -n1)" == "200" && "${ip}" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "${ip}"
-            return 0
-        fi
-    done
-    return 1
-}
-
-# Prints the names a certificate serves, primary first. The folder name is only
-# the first domain of a multidomain (SAN) certificate, so read the SANs (#5070).
-cert_hosts() {
-    local cert="$1" domain sans=""
-    domain=$(basename "$(dirname "$cert")")
-    if [[ -f "$cert" ]] && command -v openssl > /dev/null 2>&1; then
-        sans=$(openssl x509 -in "$cert" -noout -ext subjectAltName 2> /dev/null \
-            | grep -Eo 'DNS:[^,[:space:]]+' | cut -d: -f2)
-        if [[ -n "$sans" ]] && ! echo "$sans" | grep -qx "$domain"; then
-            domain=$(echo "$sans" | head -n1)
-        fi
-    fi
-    echo "$domain"
-    [[ -z "$sans" ]] || echo "$sans" | grep -vx "$domain"
-    return 0
-}
-
-panel_access_url() {
-    local port="$1" path="$2" cert host="" scheme=http
-    cert=$("${xui_folder}/infinix" setting -getCert true | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
-    if [[ -n "$cert" ]]; then
-        scheme=https
-        host=$(cert_hosts "$cert" | head -n1)
-    fi
-    if [[ ! "$host" =~ ^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
-        host=$(detect_server_ip) || return 1
-    fi
-    echo "${scheme}://${host}:${port}${path}"
-}
-
 reset_webbasepath() {
     echo -e "${yellow}Resetting Web Base Path${plain}"
     if ! confirm_menu_webbasepath 'Are you sure you want to change the web base path?'; then
@@ -498,10 +459,16 @@ reset_webbasepath() {
         return 1
     fi
     echo 'Web Base Path updated successfully.'
-    local panel_port access_url
-    panel_port=$("${xui_folder}/infinix" setting -show 2> /dev/null | awk '/^port: / {print $2}')
-    if access_url=$(panel_access_url "$panel_port" "$config_webBasePath"); then
-        echo -e "${green}Access URL: ${access_url}${plain}"
+    local port cert host="" scheme=http
+    port=$("${xui_folder}/infinix" setting -show true 2> /dev/null | awk '/^port: [0-9]+$/ {print $2}')
+    cert=$("${xui_folder}/infinix" setting -getCert true 2> /dev/null | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
+    if [[ -n "$cert" ]]; then
+        scheme=https
+        host=$(basename "$(dirname "$cert")")
+    fi
+    [[ "$host" =~ ^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]] || host=$(curl -s4 --max-time 5 https://api4.ipify.org 2> /dev/null)
+    if [[ -n "$port" && -n "$host" ]]; then
+        echo -e "${green}Access URL: ${scheme}://${host}:${port}${config_webBasePath}${plain}"
     else
         echo -e "${green}Please use ${config_webBasePath} to access the panel.${plain}"
     fi
@@ -545,8 +512,24 @@ check_config() {
     local existing_webBasePath=$(echo "$info" | grep -Eo 'webBasePath: .+' | awk '{print $2}')
     local existing_port=$(echo "$info" | grep -Eo 'port: .+' | awk '{print $2}')
     local existing_cert=$(${xui_folder}/infinix setting -getCert true | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
+    local URL_lists=(
+        "https://api4.ipify.org"
+        "https://ipv4.icanhazip.com"
+        "https://v4.api.ipinfo.io/ip"
+        "https://ipv4.myexternalip.com/raw"
+        "https://4.ident.me"
+        "https://check-host.net/ip"
+    )
     local server_ip=""
-    server_ip=$(detect_server_ip)
+    for ip_address in "${URL_lists[@]}"; do
+        local response=$(curl -s -w "\n%{http_code}" --max-time 3 "${ip_address}" 2> /dev/null)
+        local http_code=$(echo "$response" | tail -n1)
+        local ip_result=$(echo "$response" | head -n-1 | tr -d '[:space:]"')
+        if [[ "${http_code}" == "200" && "${ip_result}" =~ ^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            server_ip="${ip_result}"
+            break
+        fi
+    done
 
     if [[ -z "$server_ip" ]]; then
         echo -e "${yellow}Could not auto-detect server IP from any provider.${plain}"
@@ -561,18 +544,26 @@ check_config() {
     fi
 
     if [[ -n "$existing_cert" ]]; then
-        local cert_names domain other_names
-        cert_names=$(cert_hosts "$existing_cert")
-        domain=$(echo "$cert_names" | head -n1)
-        other_names=$(echo "$cert_names" | tail -n +2)
+        local domain=$(basename "$(dirname "$existing_cert")")
+        # The cert folder name is only the certificate's first domain. A
+        # multidomain (SAN) certificate may be served under any name it covers,
+        # so read the real names from the certificate itself (#5070).
+        local cert_sans=""
+        if [[ -f "$existing_cert" ]] && command -v openssl > /dev/null 2>&1; then
+            cert_sans=$(openssl x509 -in "$existing_cert" -noout -ext subjectAltName 2> /dev/null \
+                | grep -Eo 'DNS:[^,[:space:]]+' | cut -d: -f2)
+            if [[ -n "$cert_sans" ]] && ! echo "$cert_sans" | grep -qx "$domain"; then
+                domain=$(echo "$cert_sans" | head -n1)
+            fi
+        fi
 
         if [[ "$domain" =~ ^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$ ]]; then
             echo -e "${green}Access URL: https://${domain}:${existing_port}${existing_webBasePath}${plain}"
         else
             echo -e "${green}Access URL: https://${server_ip}:${existing_port}${existing_webBasePath}${plain}"
         fi
-        if [[ -n "$other_names" ]]; then
-            echo -e "${yellow}The certificate also covers:${plain} $(echo "$other_names" | tr '\n' ' ')"
+        if [[ -n "$cert_sans" && $(echo "$cert_sans" | wc -l) -gt 1 ]]; then
+            echo -e "${yellow}The certificate also covers:${plain} $(echo "$cert_sans" | grep -vx "$domain" | tr '\n' ' ')"
         fi
     else
         echo -e "${red}⚠ WARNING: No SSL certificate configured!${plain}"
@@ -1792,7 +1783,7 @@ ssl_cert_issue_for_ip() {
     local reloadCmd="systemctl restart infinix 2>/dev/null || rc-service infinix restart 2>/dev/null"
 
     # issue the certificate for IP with shortlived profile
-    allow_firewall_port "${WebPort}/tcp"
+    open_firewall_port "${WebPort}"
     ~/.acme.sh/acme.sh --set-default-ca --server letsencrypt --force
     ~/.acme.sh/acme.sh --issue \
         ${domain_args} \
@@ -1981,7 +1972,7 @@ ssl_cert_issue() {
         WebPort=80
     fi
     LOGI "Will use port: ${WebPort} to issue certificates. Please make sure this port is open."
-    allow_firewall_port "${WebPort}/tcp"
+    open_firewall_port "${WebPort}"
 
     if [[ ${cert_exists} -eq 0 ]]; then
         # issue the certificate
