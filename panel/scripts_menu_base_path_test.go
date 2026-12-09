@@ -50,6 +50,10 @@ case "${2:-}" in
             *) printf 'webBasePath: %s\n' "$(cat "$state/path")" ;;
         esac
         ;;
+    -getCert)
+        echo read-cert >> "$state/events"
+        echo 'cert: /root/cert/panel.example.com/fullchain.pem'
+        ;;
     -webBasePath)
         [[ $# == 3 ]] || { echo 'Unrelated setting modified' >&2; exit 91; }
         printf '%s\n' "$3" >> "$state/writes"
@@ -97,7 +101,7 @@ gen_random_string() {
     printf '%s\n' "$TEST_MENU_RANDOM_VALUE"
 }
 `
-	for _, name := range []string{"normalize_menu_webbasepath", "confirm_menu_webbasepath", "read_menu_webbasepath", "reset_webbasepath"} {
+	for _, name := range []string{"normalize_menu_webbasepath", "confirm_menu_webbasepath", "read_menu_webbasepath", "cert_hosts", "panel_access_url", "reset_webbasepath"} {
 		definition := menuBasePathFunction(source, name)
 		if definition == "" && name == "reset_webbasepath" {
 			t.Fatal("menu option 8 handler is missing")
@@ -217,8 +221,12 @@ gen_random_string() {
 			if got := strings.Count(read("events"), "restart\n"); got != tt.restarts {
 				t.Errorf("restarts = %d, want %d", got, tt.restarts)
 			}
-			if tt.restarts == 1 && read("events") != "read\nwrite\nread\nrestart\n" {
+			if tt.restarts == 1 && read("events") != "read\nwrite\nread\nread\nread-cert\nrestart\n" {
 				t.Errorf("unexpected apply/verify/restart order: %q", read("events"))
+			}
+			// The admin needs the new full URL to reach the panel after the restart.
+			if url := "Access URL: https://panel.example.com:54321" + want; tt.restarts == 1 && !strings.Contains(string(output), url) {
+				t.Errorf("missing %q in:\n%s", url, output)
 			}
 			if got := strings.Count(read("random"), "\n"); got != tt.randomCalls {
 				t.Errorf("random generations = %d, want %d", got, tt.randomCalls)

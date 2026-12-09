@@ -76,6 +76,19 @@ acme_listen_flag() {
     fi
 }
 
+# Many VPS images ship UFW/firewalld enabled with only SSH allowed, which drops
+# the ACME HTTP-01 probe and the panel port. Never enables an inactive firewall.
+allow_firewall_port() {
+    local rule="$1"
+    if command -v ufw > /dev/null 2>&1 && ufw status 2> /dev/null | grep -q "Status: active"; then
+        ufw allow "${rule}" > /dev/null 2>&1 && echo -e "${green}Opened ${rule} in ufw${plain}"
+    elif command -v firewall-cmd > /dev/null 2>&1 && firewall-cmd --state > /dev/null 2>&1; then
+        firewall-cmd --permanent --add-port="${rule}" > /dev/null 2>&1 && firewall-cmd --reload > /dev/null 2>&1 &&
+            echo -e "${green}Opened ${rule} in firewalld${plain}"
+    fi
+    return 0
+}
+
 # Port helpers
 is_port_in_use() {
     local port="$1"
@@ -706,6 +719,7 @@ setup_ip_certificate() {
     done
 
     # Issue certificate with shortlived profile
+    allow_firewall_port "${WebPort}/tcp"
     echo -e "${green}Issuing IP certificate for ${ipv4}...${plain}"
     ~/.acme.sh/acme.sh --set-default-ca --server letsencrypt --force > /dev/null 2>&1
     [[ -n "${XUI_ACME_EMAIL:-}" ]] && ~/.acme.sh/acme.sh --register-account -m "${XUI_ACME_EMAIL}" > /dev/null 2>&1
@@ -870,6 +884,7 @@ ssl_cert_issue() {
         WebPort=80
     fi
     echo -e "${green}Will use port: ${WebPort} to issue certificates. Please make sure this port is open.${plain}"
+    allow_firewall_port "${WebPort}/tcp"
 
     # Stop panel temporarily
     echo -e "${yellow}Stopping panel temporarily...${plain}"
@@ -2012,6 +2027,10 @@ install_x-ui() {
     chmod +x /usr/bin/infinix
     mkdir -p /var/log/infinix
     config_after_install
+    local listen_port
+    for listen_port in $(${xui_folder}/infinix setting -show true | awk '/^(port|subPort): [0-9]+$/ {print $2}'); do
+        allow_firewall_port "${listen_port}/tcp"
+    done
     setup_fail2ban "$fail2ban_mode"
 
     # Etckeeper compatibility
