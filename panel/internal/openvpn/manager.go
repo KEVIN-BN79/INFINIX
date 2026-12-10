@@ -161,6 +161,8 @@ persist-tun
 push "redirect-gateway def1 bypass-dhcp"
 push "dhcp-option DNS 1.1.1.1"
 push "dhcp-option DNS 8.8.8.8"
+push "block-outside-dns"
+push "block-ipv6"
 management mgmt.sock unix
 management-client-auth
 verb 3
