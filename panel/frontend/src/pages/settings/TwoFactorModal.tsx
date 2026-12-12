@@ -46,6 +46,9 @@ export default function TwoFactorModal({
   }, [open, token]);
   const qrValue = totp ? totp.toString() : '';
 
+  // Google Authenticator shows codes as "123 456".
+  const normalizedCode = enteredCode.replace(/\s+/g, '');
+
   const [wasOpen, setWasOpen] = useState(false);
   if (open !== wasOpen) {
     setWasOpen(open);
@@ -59,7 +62,7 @@ export default function TwoFactorModal({
   }
 
   function onOk() {
-    const codeOk = TotpCodeSchema.safeParse(enteredCode);
+    const codeOk = TotpCodeSchema.safeParse(normalizedCode);
     if (!codeOk.success) {
       messageApi.error(
         t(codeOk.error.issues[0]?.message ?? 'pages.settings.security.twoFactorModalError'),
@@ -71,7 +74,7 @@ export default function TwoFactorModal({
       return;
     }
     if (!totp) return;
-    if (totp.generate() === codeOk.data) {
+    if (totp.validate({ token: codeOk.data, window: 1 }) !== null) {
       close(true);
     } else {
       messageApi.error(t('pages.settings.security.twoFactorModalError'));
@@ -102,7 +105,7 @@ export default function TwoFactorModal({
           <Button
             key="ok"
             type="primary"
-            disabled={!TotpCodeSchema.safeParse(enteredCode).success}
+            disabled={!TotpCodeSchema.safeParse(normalizedCode).success}
             onClick={onOk}
           >
             {t('confirm')}
