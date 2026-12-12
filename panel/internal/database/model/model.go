@@ -47,7 +47,16 @@ type User struct {
 	Username   string `json:"username"`
 	Password   string `json:"password"`
 	LoginEpoch int64  `json:"-" gorm:"default:0"`
+	// Role is "admin" (everything) or "sales" (plans and orders only).
+	Role string `json:"role" gorm:"default:admin"`
+	// TwoFactorToken is a sales admin's own TOTP secret; the main admin's lives in the settings.
+	TwoFactorToken string `json:"-"`
 }
+
+const (
+	UserRoleAdmin = "admin"
+	UserRoleSales = "sales"
+)
 
 // Inbound represents an Xray inbound configuration with traffic statistics and settings.
 type Inbound struct {
@@ -1821,6 +1830,26 @@ func MergeClientRecord(existing *ClientRecord, incoming *ClientRecord) []ClientM
 		existing.UpdatedAt = incoming.UpdatedAt
 	}
 	return conflicts
+}
+
+// SupportThread is one customer's conversation with the admins, kept in the
+// panel so any admin channel can answer it. Closed threads are pruned after a month.
+type SupportThread struct {
+	Id        int    `json:"id" gorm:"primaryKey;autoIncrement"`
+	TgUserID  int64  `json:"tgUserId" gorm:"index"`
+	TgName    string `json:"tgName"`
+	Status    string `json:"status" gorm:"index"` // open | closed
+	CreatedAt int64  `json:"createdAt"`
+	UpdatedAt int64  `json:"updatedAt"`
+}
+
+// SupportMessage is one line of a thread; at most 100 are kept per thread.
+type SupportMessage struct {
+	Id        int    `json:"id" gorm:"primaryKey;autoIncrement"`
+	ThreadID  int    `json:"threadId" gorm:"index"`
+	FromAdmin bool   `json:"fromAdmin"`
+	Text      string `json:"text"`
+	CreatedAt int64  `json:"createdAt"`
 }
 
 // ShopPlan is a package the Telegram bot sells; Kind picks which protocols the

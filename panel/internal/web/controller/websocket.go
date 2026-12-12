@@ -82,7 +82,8 @@ func NewWebSocketController(svc *panel.WebSocketService) *WebSocketController {
 // HandleWebSocket authenticates the request, upgrades the HTTP connection, and
 // hands ownership of the connection off to the service.
 func (w *WebSocketController) HandleWebSocket(c *gin.Context) {
-	if !session.IsLogin(c) {
+	// The live feed carries server and traffic data a sales admin must not see.
+	if user := session.GetLoginUser(c); user == nil || session.IsSales(user) {
 		logger.Warningf("Unauthorized WebSocket connection attempt from %s", getRemoteIp(c))
 		c.AbortWithStatus(http.StatusUnauthorized)
 		return

@@ -109,6 +109,11 @@ func sessionEpochMatches(cookieVal any, userEpoch int64) bool {
 	return got == userEpoch
 }
 
+// IsSales reports a sales admin, who may open only the plans and orders pages.
+func IsSales(u *model.User) bool {
+	return u != nil && u.Role == model.UserRoleSales
+}
+
 func IsLogin(c *gin.Context) bool {
 	return GetLoginUser(c) != nil
 }

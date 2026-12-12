@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ComponentType, CSSProperties } from 'react';
 import { useLocation, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useQuery } from '@tanstack/react-query';
 import { Drawer, Layout, Menu, Tooltip } from 'antd';
 import type { MenuProps } from 'antd';
 import {
@@ -177,7 +178,22 @@ export default function AppSidebar() {
     [t],
   );
 
-  const navItems = useMemo(() => tabs.filter((tab) => tab.key !== LOGOUT_KEY), [tabs]);
+  // A sales admin sees only the shop; the server refuses everything else anyway.
+  const { data: role } = useQuery({
+    queryKey: ['panel', 'role'],
+    queryFn: async () => {
+      const msg = await HttpUtil.get<{ role: string }>('/panel/api/shop/me', undefined, { silent: true });
+      return msg?.obj?.role ?? 'admin';
+    },
+    staleTime: Infinity,
+  });
+  const navItems = useMemo(
+    () =>
+      tabs.filter(
+        (tab) => tab.key !== LOGOUT_KEY && (role !== 'sales' || tab.key === '/shop'),
+      ),
+    [tabs, role],
+  );
   const utilItems = useMemo(() => tabs.filter((tab) => tab.key === LOGOUT_KEY), [tabs]);
 
   const settingsChildren = useMemo<NonNullable<MenuProps['items']>>(() => {

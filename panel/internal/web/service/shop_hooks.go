@@ -32,6 +32,18 @@ func SetShopDeliverer(fn func(model.ShopOrder)) {
 	shopHooks.Unlock()
 }
 
+var shopStateAnnouncers sync.Map // name -> func(open bool)
+
+// RegisterShopStateAnnouncer adds (or replaces, by name) a listener told when sales open or close.
+func RegisterShopStateAnnouncer(name string, fn func(open bool)) { shopStateAnnouncers.Store(name, fn) }
+
+func announceShopState(open bool) {
+	shopStateAnnouncers.Range(func(_, fn any) bool {
+		go fn.(func(bool))(open)
+		return true
+	})
+}
+
 func announceShopOrder(order model.ShopOrder) {
 	shopHooks.RLock()
 	defer shopHooks.RUnlock()

@@ -78,7 +78,8 @@ func (a *APIController) checkAPIAuth(c *gin.Context) {
 		c.Next()
 		return
 	}
-	if !session.IsLogin(c) {
+	user := session.GetLoginUser(c)
+	if user == nil {
 		// A presented Bearer token is not an anonymous scan: return 401 so
 		// callers can distinguish a bad/disabled token from a wrong base path
 		// (NoRoute still 404s). XHR keeps 401; bare unauthenticated stays 404.
@@ -90,7 +91,23 @@ func (a *APIController) checkAPIAuth(c *gin.Context) {
 		}
 		return
 	}
+	if session.IsSales(user) && !salesAPIAllowed(relAPIPath(c.FullPath()), c.Request.Method) {
+		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"success": false, "msg": "forbidden"})
+		return
+	}
 	c.Next()
+}
+
+// salesAPIAllowed is the whole API a sales admin has: plans, orders, and the
+// inbound names a plan picks from. Payment details and everything else stay admin-only.
+func salesAPIAllowed(rel, method string) bool {
+	switch rel {
+	case "/shop/plans", "/shop/orders", "/shop/config", "/shop/me", "/inbounds/options":
+		return method == http.MethodGet
+	case "/shop/plans/save", "/shop/plans/:id/del", "/shop/enabled":
+		return method == http.MethodPost
+	}
+	return false
 }
 
 // monitorScopeAllow exposes only status/metrics routes without sensitive data.
@@ -252,6 +269,8 @@ func (a *APIController) initRouter(g *gin.RouterGroup, router http.Handler) {
 
 	// Telegram shop — plans and payment details the bot sells with
 	NewShopController(api)
+	NewMigrationController(api)
+	NewSalesAdminController(api)
 
 	// REALITY watch — spare targets and automatic replacement per REALITY inbound
 	NewRealityWatchController(api.Group("/realityWatch"))

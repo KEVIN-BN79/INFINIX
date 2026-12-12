@@ -4,6 +4,7 @@ package controller
 
 import (
 	"net/http"
+	"strings"
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/locale"
@@ -17,7 +18,12 @@ type BaseController struct{}
 
 // checkLogin is a middleware that verifies user authentication and handles unauthorized access.
 func (a *BaseController) checkLogin(c *gin.Context) {
-	if !session.IsLogin(c) {
+	user := session.GetLoginUser(c)
+	if session.IsSales(user) && !salesPageAllowed(c) {
+		denySalesPage(c)
+		return
+	}
+	if user == nil {
 		if isAjax(c) {
 			pureJsonMsg(c, http.StatusUnauthorized, false, I18nWeb(c, "pages.login.loginAgain"))
 		} else {
@@ -28,6 +34,27 @@ func (a *BaseController) checkLogin(c *gin.Context) {
 	} else {
 		c.Next()
 	}
+}
+
+// salesPageAllowed is the panel pages a sales admin may open: the shop and what it needs to start.
+func salesPageAllowed(c *gin.Context) bool {
+	basePath := strings.TrimRight(c.GetString("base_path"), "/")
+	switch strings.TrimPrefix(strings.TrimRight(c.Request.URL.Path, "/"), basePath+"/panel") {
+	case "/shop", "/csrf-token":
+		return true
+	}
+	return false
+}
+
+// denySalesPage sends a sales admin to the shop page, or refuses a background request.
+func denySalesPage(c *gin.Context) {
+	if isAjax(c) || c.Request.Method != http.MethodGet {
+		pureJsonMsg(c, http.StatusForbidden, false, "forbidden")
+	} else {
+		c.Header("Cache-Control", "no-store")
+		c.Redirect(http.StatusTemporaryRedirect, strings.TrimRight(c.GetString("base_path"), "/")+"/panel/shop")
+	}
+	c.Abort()
 }
 
 // I18nWeb retrieves an internationalized message for the web interface based on the current locale.

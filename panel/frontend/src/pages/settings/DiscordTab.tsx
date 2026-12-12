@@ -130,6 +130,19 @@ export default function DiscordTab({ allSetting, updateSetting }: DiscordTabProp
                 />
               </SettingListItem>
 
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.discordSalesIds')}
+                description={t('pages.settings.discordSalesIdsDesc')}
+              >
+                <Input
+                  value={allSetting.discordSalesIds}
+                  placeholder="e.g. 123456789012345678"
+                  onChange={(e) => updateSetting({ discordSalesIds: e.target.value })}
+                  style={{ width: '100%' }}
+                />
+              </SettingListItem>
+
               <SettingListItem paddings="small" title={t('pages.settings.discordBotLanguage')}>
                 <Select
                   value={allSetting.discordLang}

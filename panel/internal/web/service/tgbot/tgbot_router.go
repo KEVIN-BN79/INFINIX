@@ -113,6 +113,19 @@ func (t *Tgbot) OnReceive() {
 
 		h.HandleMessage(func(ctx *th.Context, message telego.Message) error {
 			defer recoverBotPanic()
+			go runBotHandler(func() {
+				t := t.forUser(message.From.ID)
+				userStateMgr.clear(messageActor(message))
+				if !sentForChat(&message) {
+					t.openMenu(message.Chat.ID, message.From.ID)
+				}
+				t.deleteIncoming(&message)
+			})
+			return nil
+		}, t.menuPressed)
+
+		h.HandleMessage(func(ctx *th.Context, message telego.Message) error {
+			defer recoverBotPanic()
 			if !t.isCommandForCurrentBot(&message) {
 				return nil
 			}
@@ -123,6 +136,10 @@ func (t *Tgbot) OnReceive() {
 				userStateMgr.clear(messageActor(message))
 				if isAdmin, ok := t.gateCommand(&message); ok {
 					t.answerCommand(&message, message.Chat.ID, isAdmin)
+					// The menu key sits under the input box from the first /start on.
+					if command, _, _ := tu.ParseCommand(message.Text); command == "start" && !sentForChat(&message) {
+						t.sendMenuKeyboard(message.Chat.ID)
+					}
 				}
 				// The command is litter next to the screen it opens: the bot's answer
 				// is worth keeping. Commands for another bot never reach here.
@@ -150,6 +167,15 @@ func (t *Tgbot) OnReceive() {
 					t.handleLangCallback(&query)
 					return
 				}
+				// Support is open to strangers too (a buyer may need help); admin actions check themselves.
+				if isSupportCallback(query.Data) {
+					t.handleSupportCallback(&query)
+					return
+				}
+				if isMigrationCallback(query.Data) {
+					t.handleMigrationCallback(&query)
+					return
+				}
 				// Strangers buy here, so the shop sits before the member gate.
 				if isShopCallback(query.Data) {
 					t.handleShopCallback(&query)
@@ -170,6 +196,14 @@ func (t *Tgbot) OnReceive() {
 			if userState, exists := userStateMgr.get(actor); exists {
 				if userState == broadcastAwaitingText {
 					t.handleBroadcastInput(&message, actor)
+					return nil
+				}
+				if userState == supportChatState {
+					go runBotHandler(func() { t.handleSupportMessage(&message) })
+					return nil
+				}
+				if strings.HasPrefix(userState, supportReplyState) {
+					go runBotHandler(func() { t.handleSupportReply(&message, userState) })
 					return nil
 				}
 				if strings.HasPrefix(userState, shopReceiptState) {
@@ -290,7 +324,7 @@ func (t *Tgbot) answerCommand(message *telego.Message, chatId int64, isAdmin boo
 		// A stranger learns only its ChatID, which is what an admin needs to bind it.
 		if !isAdmin && (sentForChat(message) || t.levelOf(message.From.ID) == levelStranger) {
 			t.sendNotice(chatId, t.I18nBot("tgbot.answers.askToAddUserId", "TgUserID=="+strconv.FormatInt(message.From.ID, 10)))
-			if !sentForChat(message) && shopOpen() {
+			if !sentForChat(message) && (shopOpen() || isSalesAdmin(message.From.ID)) {
 				t.screenShop(chatId)
 			}
 			return
@@ -315,6 +349,11 @@ func (t *Tgbot) answerCommand(message *telego.Message, chatId int64, isAdmin boo
 			return
 		}
 		t.screenLanguages(chatId)
+		return
+	case "menu":
+		if !sentForChat(message) {
+			t.openMenu(chatId, message.From.ID)
+		}
 		return
 	case "buy":
 		if sentForChat(message) {

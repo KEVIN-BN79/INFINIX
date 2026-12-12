@@ -48,6 +48,7 @@ var (
 
 	botHandler  *th.BotHandler
 	adminIds    []int64
+	salesIds    []int64       // sales admins: shop orders only
 	adminTopics map[int64]int // admin chat -> forum topic (message_thread_id)
 	isRunning   bool
 	hostname    string
@@ -363,9 +364,11 @@ func (t *Tgbot) Start(i18nFS embed.FS) error {
 		logger.Warning("Failed to parse admin ID from Telegram bot chat ID:", err)
 		return err
 	}
+	salesRaw, _ := t.settingService.GetTgBotSalesIds()
 	tgBotMutex.Lock()
 	adminIds = parsedAdminIds
 	adminTopics = parsedAdminTopics
+	salesIds = parseSalesIDs(salesRaw)
 	tgBotMutex.Unlock()
 
 	// Get Telegram bot proxy URL
@@ -424,6 +427,7 @@ func (t *Tgbot) trySetBotCommands(bot *telego.Bot) {
 	err := bot.SetMyCommands(context.Background(), &telego.SetMyCommandsParams{
 		Commands: []telego.BotCommand{
 			{Command: "start", Description: t.I18nBot("tgbot.commands.startDesc")},
+			{Command: "menu", Description: t.I18nBot("tgbot.commands.menuDesc")},
 			{Command: "buy", Description: t.I18nBot("tgbot.commands.buyDesc")},
 			{Command: "lang", Description: t.I18nBot("tgbot.commands.langDesc")},
 		},
@@ -617,6 +621,7 @@ func (t *Tgbot) Stop() {
 	tgBotMutex.Lock()
 	adminIds = nil
 	adminTopics = nil
+	salesIds = nil
 	tgBotMutex.Unlock()
 }
 

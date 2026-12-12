@@ -19958,6 +19958,539 @@
         }
       }
     },
+    "/panel/api/shop/enabled": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Open or close sales without touching payment details; sales admins may call it. Body {\"enabled\": true}.",
+        "operationId": "post_panel_api_shop_enabled",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "enabled": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/migration/status": {
+      "get": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Progress of the running (or last) customer broadcast: running, kind, total, sent.",
+        "operationId": "get_panel_api_migration_status",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/migration/announce": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Close sales and tell every Telegram customer the servers are being changed. Body {\"note\"} is optional extra text.",
+        "operationId": "post_panel_api_migration_announce",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "note": ""
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/migration/restore": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Open sales, resend active configs with their remaining days and tell past buyers service is back. Run on the new server after importing the database.",
+        "operationId": "post_panel_api_migration_restore",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/migration/filter": {
+      "get": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "The filter-check settings ({country, auto}) and the last result.",
+        "operationId": "get_panel_api_migration_filter",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/migration/filter/countries": {
+      "get": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Country codes the check service can probe from.",
+        "operationId": "get_panel_api_migration_filter_countries",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/migration/filter/config": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Set the country and whether to auto-check every 30 minutes. Body {\"country\",\"auto\"}.",
+        "operationId": "post_panel_api_migration_filter_config",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "country": "ir",
+                "auto": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/migration/filter/check": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Probe this server from a country now (about 30 s). Sends the server IP and ports to check-host.net. Body {\"country\"}.",
+        "operationId": "post_panel_api_migration_filter_check",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "country": "ir"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/shop/me": {
+      "get": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Who is signed in: role is \"admin\" or \"sales\". A sales admin sees only plans and orders.",
+        "operationId": "get_panel_api_shop_me",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/salesAdmins": {
+      "get": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "List sales admins (main admin only): id, username and whether they have a 2FA secret.",
+        "operationId": "get_panel_api_salesAdmins",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/salesAdmins/add": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Create a sales admin (main admin only). Body {\"username\",\"password\"} with a password of 8-128 characters. Returns the admin, a one-time 2FA secret and its otpauth URL.",
+        "operationId": "post_panel_api_salesAdmins_add",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "username": "seller",
+                "password": "a-long-password"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/salesAdmins/{id}/del": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Delete a sales admin.",
+        "operationId": "post_panel_api_salesAdmins_id_del",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Sales admin id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/salesAdmins/{id}/password": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Set a new password; the admin is signed out everywhere. Body {\"password\"}.",
+        "operationId": "post_panel_api_salesAdmins_id_password",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Sales admin id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "password": "a-new-long-password"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/panel/api/salesAdmins/{id}/reset2fa": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Issue a new 2FA secret (returned once); the old authenticator stops working and the admin is signed out.",
+        "operationId": "post_panel_api_salesAdmins_id_reset2fa",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Sales admin id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/shop/config": {
       "get": {
         "tags": [

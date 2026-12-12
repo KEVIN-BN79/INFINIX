@@ -9,6 +9,7 @@ import {
   ImportOutlined,
   QuestionCircleOutlined,
   SettingOutlined,
+  CloudSyncOutlined,
   ShoppingCartOutlined,
   SwapOutlined,
   TagsOutlined,
@@ -26,6 +27,7 @@ const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'));
 const XrayPage = lazy(() => import('@/pages/xray/XrayPage'));
 const ApiDocsPage = lazy(() => import('@/pages/api-docs/ApiDocsPage'));
 const ShopPage = lazy(() => import('@/pages/shop/ShopPage'));
+const MigrationPage = lazy(() => import('@/pages/migration/MigrationPage'));
 const HelpPage = lazy(() => import('@/pages/help/HelpPage'));
 
 export interface PanelRoute {
@@ -45,6 +47,7 @@ export const PANEL_ROUTES: PanelRoute[] = [
   { path: '/nodes', titleKey: 'menu.nodes', icon: ClusterOutlined, component: NodesPage },
   { path: '/hosts', titleKey: 'menu.hosts', icon: GlobalOutlined, component: HostsPage },
   { path: '/shop', titleKey: 'menu.shop', icon: ShoppingCartOutlined, component: ShopPage },
+  { path: '/migration', titleKey: 'menu.migration', icon: CloudSyncOutlined, component: MigrationPage },
   { path: '/outbound', titleKey: 'menu.outbounds', icon: ExportOutlined, component: XrayPage },
   { path: '/routing', titleKey: 'menu.routing', icon: SwapOutlined, component: XrayPage },
   { path: '/settings', titleKey: 'menu.settings', icon: SettingOutlined, component: SettingsPage },

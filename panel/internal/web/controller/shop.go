@@ -1,12 +1,14 @@
 package controller
 
 import (
+	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/service"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/session"
 )
 
 // ShopController edits the plans and payment details the Telegram bot sells with.
@@ -21,8 +23,10 @@ func NewShopController(g *gin.RouterGroup) *ShopController {
 	g.POST("/plans/save", a.savePlan)
 	g.POST("/plans/:id/del", a.delPlan)
 	g.GET("/orders", a.orders)
+	g.GET("/me", a.me)
 	g.GET("/config", a.config)
 	g.POST("/config", a.setConfig)
+	g.POST("/enabled", a.setEnabled)
 	return a
 }
 
@@ -58,12 +62,42 @@ func (a *ShopController) orders(c *gin.Context) {
 	jsonObj(c, orders, err)
 }
 
+// me tells the page who is looking, so a sales admin is not shown payment settings.
+func (a *ShopController) me(c *gin.Context) {
+	user := session.GetLoginUser(c)
+	role := model.UserRoleAdmin
+	if session.IsSales(user) {
+		role = model.UserRoleSales
+	}
+	jsonObj(c, gin.H{"role": role}, nil)
+}
+
 func (a *ShopController) config(c *gin.Context) {
 	cfg, err := a.shop.GetConfig()
+	if session.IsSales(session.GetLoginUser(c)) {
+		// Payment addresses are the main admin's alone; a sales admin sees only whether the shop is open.
+		cfg = service.ShopConfig{Enabled: cfg.Enabled}
+	}
 	jsonObj(c, cfg, err)
 }
 
+// setEnabled is open to sales admins too: it only flips the sales switch.
+func (a *ShopController) setEnabled(c *gin.Context) {
+	var body struct {
+		Enabled bool `json:"enabled"`
+	}
+	if err := c.ShouldBindJSON(&body); err != nil {
+		jsonMsg(c, I18nWeb(c, "pages.shop.saveFailed"), err)
+		return
+	}
+	jsonMsg(c, I18nWeb(c, "pages.shop.saved"), a.shop.SetEnabled(body.Enabled))
+}
+
 func (a *ShopController) setConfig(c *gin.Context) {
+	if session.IsSales(session.GetLoginUser(c)) {
+		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"success": false, "msg": "forbidden"})
+		return
+	}
 	var cfg service.ShopConfig
 	if err := c.ShouldBindJSON(&cfg); err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.shop.saveFailed"), err)

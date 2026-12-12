@@ -233,6 +233,7 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 	oldTgEnable, _ := a.settingService.GetTgbotEnabled()
 	oldTgToken, _ := a.settingService.GetTgBotToken()
 	oldTgChatId, _ := a.settingService.GetTgBotChatId()
+	oldTgSalesIds, _ := a.settingService.GetTgBotSalesIds()
 	oldTgAPIServer, _ := a.settingService.GetTgBotAPIServer()
 	oldDiscordEnable, _ := a.settingService.GetDiscordBotEnable()
 	oldDiscordToken, _ := a.settingService.GetDiscordBotToken()
@@ -296,6 +297,7 @@ func (a *SettingController) updateSetting(c *gin.Context) {
 		tgChanged := oldTgEnable != allSetting.TgBotEnable ||
 			(allSetting.TgBotEnable && (oldTgToken != allSetting.TgBotToken ||
 				oldTgChatId != allSetting.TgBotChatId ||
+				oldTgSalesIds != allSetting.TgBotSalesIds ||
 				oldTgAPIServer != allSetting.TgBotAPIServer))
 		if tgChanged {
 			reloadTgbotFunc()

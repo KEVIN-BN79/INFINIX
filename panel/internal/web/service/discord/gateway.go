@@ -401,7 +401,8 @@ func (g *GatewayClient) handleMessage(ctx context.Context, msg MessageCreateData
 	if !strings.HasPrefix(content, "!") && !strings.HasPrefix(content, "/") {
 		return
 	}
-	if !g.isAdmin(msg.Author.ID) {
+	admin := g.isAdmin(msg.Author.ID)
+	if !admin && !g.isSales(msg.Author.ID) {
 		return
 	}
 
@@ -413,6 +414,11 @@ func (g *GatewayClient) handleMessage(ctx context.Context, msg MessageCreateData
 	cmd := strings.ToLower(parts[0])
 	cmd = strings.TrimLeft(cmd, "!/")
 	args := parts[1:]
+
+	// A sales admin handles shop orders and nothing else.
+	if !admin && cmd != "orders" && cmd != "approve" && cmd != "reject" && cmd != "shop" {
+		return
+	}
 
 	switch cmd {
 	case "help", "start":
@@ -435,22 +441,35 @@ func (g *GatewayClient) handleMessage(ctx context.Context, msg MessageCreateData
 		g.sendInbounds(ctx)
 	case "restart":
 		g.restartXray(ctx)
+	case "migrate", "filter":
+		g.migrateCommand(ctx, cmd, args)
+	case "shop":
+		g.shopSwitch(ctx, args)
 	case "orders":
 		g.sendShopOrders(ctx)
 	case "approve":
 		g.decideShopOrder(ctx, args, true)
 	case "reject":
 		g.decideShopOrder(ctx, args, false)
+	case "tickets", "ticket", "reply", "close", "delete":
+		g.supportCommand(ctx, cmd, content, args)
 	}
 }
 
 // isAdmin reports whether a Discord user is listed in discordAdminIds; an empty list admits nobody.
 func (g *GatewayClient) isAdmin(userID string) bool {
 	ids, err := g.settingService.GetDiscordAdminIds()
-	if err != nil {
-		return false
-	}
-	for id := range strings.SplitSeq(ids, ",") {
+	return err == nil && idListHas(ids, userID)
+}
+
+// isSales reports a sales admin (discordSalesIds): orders only.
+func (g *GatewayClient) isSales(userID string) bool {
+	ids, err := g.settingService.GetDiscordSalesIds()
+	return err == nil && idListHas(ids, userID)
+}
+
+func idListHas(list, userID string) bool {
+	for id := range strings.SplitSeq(list, ",") {
 		if id = strings.TrimSpace(id); id != "" && id == userID {
 			return true
 		}
@@ -472,8 +491,13 @@ func (g *GatewayClient) sendHelp(ctx context.Context) {
 			{Name: "!usage <email>", Value: tr("discord.commands.helpUsage"), Inline: false},
 			{Name: "!inbounds", Value: tr("discord.commands.helpInbounds"), Inline: false},
 			{Name: "!restart", Value: tr("discord.commands.helpRestart"), Inline: false},
+			{Name: "!migrate announce|restore / !filter <cc>", Value: tr("discord.migration.help"), Inline: false},
+			{Name: "!shop on|off", Value: tr("discord.commands.helpShop"), Inline: false},
 			{Name: "!orders", Value: tr("discord.commands.helpOrders"), Inline: false},
 			{Name: "!approve <id> / !reject <id>", Value: tr("discord.commands.helpDecide"), Inline: false},
+			{Name: "!tickets / !ticket <id>", Value: tr("discord.support.helpTickets"), Inline: false},
+			{Name: "!reply <id> <text>", Value: tr("discord.support.helpReply"), Inline: false},
+			{Name: "!close <id> / !delete <id>", Value: tr("discord.support.helpClose"), Inline: false},
 			{Name: "!help", Value: tr("discord.commands.helpHelp"), Inline: false},
 		},
 		Footer: &EmbedFooter{Text: tr("discord.footer")},

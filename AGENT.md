@@ -278,6 +278,49 @@ no hash-storage slot), send a receipt, and an admin approves in Telegram or Disc
 and delivers them. New-order announcements
 go to every registered announcer (`RegisterShopAnnouncer`: Discord, WeChat).
 
+Later additions (all hook-based, so the bots never import each other):
+
+- **Plan limit.** `ShopPlan.LimitIP` is the simultaneous-user limit of the created client
+  (enforced for V2Ray, OpenVPN and L2TP) and is shown in the bot's plan text.
+- **Sales on/off.** `ShopService.SetEnabled` flips only `ShopConfig.Enabled`, so sales admins may
+  use it (`POST /shop/enabled`, Telegram `shop:toggle:on|off`, Discord `!shop on|off`). A change
+  is announced through `RegisterShopStateAnnouncer` (Telegram staff, Discord, WeChat).
+- **Roles.** `model.User.Role` is `admin` or `sales`. A sales admin (panel account with its own
+  2FA secret in `User.TwoFactorToken`, managed by `service/panel/sales_admin.go` and
+  `/salesAdmins*`) may only reach `/panel/shop`, plans/orders/config-read and
+  `/inbounds/options`; the whole whitelist is `salesAPIAllowed` in `controller/api.go`, plus
+  `salesPageAllowed` (pages) and the websocket refusal. In the bots, `tgBotSalesIds` /
+  `discordSalesIds` name sales staff who may list, approve and reject orders (Telegram
+  `isShopStaff`, Discord `isSales`: `!orders`, `!approve`, `!reject`, `!shop`).
+- **Support chat.** `service/support.go` + `support_hooks.go` (`SupportThread`,
+  `SupportMessage`; hard caps: 1000 chars, 100 messages per thread, 30 customer messages an
+  hour, 500 open threads, closed threads pruned after 30 days). Customers write in the
+  Telegram bot (`sup:` callbacks, states `support_chat` / `support_reply:<id>`); admins reply,
+  close or delete there or with Discord `!tickets/!ticket/!reply/!close/!delete`; WeChat only
+  announces. Delivery goes through `SetSupportDeliverer`.
+- **Bot languages.** `tgbot_lang.go`: every locale of `internal/web/translation` is selectable
+  per user (`tgUserLangs` setting); the menu key text is matched in all languages.
+
+### 5.11 Migration and filter check
+
+`service/migration.go` + `controller/migration.go` (`/panel/api/migration/*`, panel page
+`/migration`). Moving servers: (1) old panel `POST /migration/announce` closes sales and tells
+every Telegram customer (orders, clients with `tgId`, support threads) that servers are being
+changed; (2) `GET /server/getDb` exports everything (bot tokens and settings included, so the
+bots reconnect by themselves); (3) new panel `POST /server/importDB`; (4) `POST /migration/restore`
+opens sales, resends config + QR + remaining days to customers with an active client and tells
+past buyers service is back. Sending is paced (40 ms), single-flight and capped at 20000
+people; Telegram plugs in with `SetMigrationSender`. Turn the old server's bots off: two
+servers polling one token fight each other.
+
+`service/filter_check.go` asks check-host.net (probe nodes per country) to open TCP
+connections to this server's public IP on the panel port and up to two enabled TCP inbounds.
+All probes failing = blocked. `FilterConfig{country, auto}` lives in the `filterCheckConfig`
+setting; `job.FilterCheckJob` runs every 30 minutes when `auto` is on and calls the
+announcers registered with `RegisterFilterAnnouncer` on a new block (Telegram admins, Discord,
+WeChat). Manual checks: panel page, Telegram maintenance menu, Discord `!filter <cc>`. It sends
+the server IP to a third party, so it only runs when an admin asks or enables auto.
+
 ### 5.4 Background jobs
 
 Registered in `web.go` → `startTask()`; one struct with `Run()` per file in `internal/web/job/`.

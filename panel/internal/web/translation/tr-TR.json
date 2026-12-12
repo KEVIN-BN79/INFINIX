@@ -138,7 +138,8 @@
     "themeLight": "Açık",
     "themeDark": "Koyu",
     "themeUltraDark": "Ultra koyu",
-    "themeSystem": "Sistem"
+    "themeSystem": "Sistem",
+    "migration": "Migration"
   },
   "pages": {
     "login": {
@@ -1935,6 +1936,10 @@
       "discordChannelIdDesc": "Bildirimlerin gönderileceği Discord kanal kimliği",
       "discordAdminIds": "Yönetici Kullanıcı Kimlikleri",
       "discordAdminIdsDesc": "Bot komutlarını çalıştırmasına izin verilen, virgülle ayrılmış Discord kullanıcı kimlikleri. Diğer herkesin mesajları yok sayılır; liste boşsa komutlar kapalıdır.",
+      "discordSalesIds": "Discord sales admin IDs",
+      "discordSalesIdsDesc": "Comma-separated Discord user IDs that may only review orders with !orders, !approve and !reject.",
+      "telegramSalesIds": "Telegram sales admin IDs",
+      "telegramSalesIdsDesc": "Comma-separated Telegram user IDs that may only approve or reject shop orders. New orders are sent to them.",
       "discordEventBusNotify": "Discord Bildirimleri",
       "testDiscord": "Test Bildirimi Gönder",
       "testDiscordDesc": "Bot belirtecinizi ve kanal kimliğinizi doğrulamak için bir test bildirimi gönderin",
@@ -2782,11 +2787,19 @@
       "date": "Date",
       "trafficHint": "Traffic in GB (0 = unlimited)",
       "daysHint": "Days (0 = unlimited)",
-      "limitIp": "IP limit (0 = none)",
+      "limitIp": "Simultaneous users (0 = unlimited)",
       "sortOrder": "Order in the bot",
       "saveFailed": "Could not save",
       "deleted": "Deleted",
       "saved": "Saved",
+      "salesAdmins": "Sales admins",
+      "salesAdminsHint": "A sales admin can open only the shop and plans pages and can neither see nor change payment details. When the panel's two-factor login is on, each sales admin enters the code from their own app.",
+      "addSalesAdmin": "Add sales admin",
+      "username": "Username",
+      "password": "Password (8+ characters)",
+      "reset2fa": "New 2FA key",
+      "twoFactorSecret": "Two-factor key",
+      "twoFactorHint": "You will see this key only once. Add it by hand in an authenticator app (Google Authenticator or similar).",
       "kinds": {
         "v2ray": "V2Ray",
         "openvpn": "OpenVPN",
@@ -2797,7 +2810,10 @@
         "pending": "Waiting",
         "approved": "Approved",
         "rejected": "Rejected"
-      }
+      },
+      "saleStatus": "Sales status",
+      "saleOn": "Sales open",
+      "saleOff": "Sales closed"
     },
     "help": {
       "title": "Panel rehberi",
@@ -2909,6 +2925,32 @@
       "notInstalled": "strongSwan, xl2tpd veya pppd kurulu değil",
       "log": "L2TP günlüğü",
       "inactive": "Bu istemci devre dışı, süresi dolmuş veya trafiği bitmiş; L2TP onu reddeder."
+    },
+    "migration": {
+      "title": "Full panel migration",
+      "intro": "Move the whole panel (users, plans, sales, bots, settings) to a new server in steps. Bots reconnect on the new server with the same tokens; turn the old server's bots off.",
+      "s1": "1. Old server: announce the change",
+      "note": "Extra text for customers (optional)",
+      "announce": "Send notice and close sales",
+      "announceHint": "Every Telegram customer gets a “changing servers” message and sales close.",
+      "s2": "2. Download the full export",
+      "export": "Download full backup",
+      "s3": "3. New server: upload the export",
+      "importBtn": "Upload backup file",
+      "importHint": "The panel restarts after the upload and enabled bots reconnect by themselves.",
+      "s4": "4. New server: announce service restored",
+      "restore": "Resend configs and open sales",
+      "restoreHint": "Active users get their config and remaining days again; past buyers hear service is back; sales open.",
+      "progress": "Broadcast progress",
+      "fTitle": "Filter check",
+      "fCountry": "Country to check from",
+      "fAuto": "Auto-check every 30 min and alert in the bots",
+      "fCheck": "Check now",
+      "fHint": "Uses check-host.net; this server's IP and ports are sent to it.",
+      "fOk": "Reachable",
+      "fBlocked": "Filtered! Replace the server",
+      "fLast": "Last check",
+      "fNone": "Not checked yet"
     }
   },
   "tgbot": {
@@ -2930,7 +2972,7 @@
     "offline": "🔴 Çevrimdışı",
     "online": "🟢 Çevrimiçi",
     "shop": {
-      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "title": "🛒 <b>INFINIX Mağaza</b>\n\n✨ Paketini seç:\n🚀 V2Ray  ·  🔐 OpenVPN  ·  🛡 L2TP",
       "closed": "The shop is closed right now.",
       "noPlans": "No plans are on sale right now.",
       "unavailable": "This plan or payment method is not available. Send /buy to start again.",
@@ -2955,10 +2997,51 @@
       "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
       "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
       "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
-      "kindV2ray": "V2Ray",
-      "kindOpenvpn": "OpenVPN",
-      "kindL2tp": "L2TP",
-      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+      "kindV2ray": "🚀 V2Ray",
+      "kindOpenvpn": "🔐 OpenVPN",
+      "kindL2tp": "🛡 L2TP",
+      "kindAll": "💎 All (V2Ray + OpenVPN + L2TP)",
+      "guideBtn": "📖 Nasıl satın alınır",
+      "buyBtn": "🛒 Paket satın al",
+      "guide": "📖 <b>Nasıl satın alınır</b>\n\n1️⃣ «🛒 Paket satın al» düğmesine dokun veya /buy gönder\n2️⃣ Bir paket seç\n3️⃣ Ödeme yöntemini seç: 💳 kart veya 💵 USDT\n4️⃣ Ödemeyi yap ve dekont fotoğrafını (veya işlem hash'ini) buraya gönder\n5️⃣ Yönetici onaylayınca abonelik bağlantısı ve QR kod buraya gelir 🎉\n6️⃣ Bağlantıyı INFINIX Client (veya uyumlu bir uygulama) içine ekle ya da QR'ı tara\n\n🔐 OpenVPN ve L2TP için kullanıcı adı ve parola aynı mesajdadır.\n❓ Yardım için «💬 Destek».",
+      "subLink": "🔗 <b>Abonelik bağlantısı (kopyalamak için dokun):</b>\n<code>{{ .URL }}</code>\n\n📷 Veya aşağıdaki QR kodu tara.",
+      "ovpnProfile": "📥 OpenVPN profili:\n<code>{{ .URL }}</code>",
+      "qrCaption": "📷 Abonelik QR kodu",
+      "noPending": "✅ No orders are waiting.",
+      "ordersBtn": "🧾 Pending orders",
+      "staffApproved": "✅ Order #{{ .Id }} was approved by {{ .By }}.",
+      "staffRejected": "❌ Order #{{ .Id }} was rejected by {{ .By }}.",
+      "usersLine": "👥 Eşzamanlı kullanıcı: {{ .Users }}",
+      "openBtn": "🟢 Open sales",
+      "closeBtn": "🔴 Close sales",
+      "nowOpen": "🟢 Sales are open.",
+      "nowClosed": "🔴 Sales are closed."
+    },
+    "support": {
+      "button": "💬 Destek",
+      "adminButton": "💬 Destek",
+      "end": "🔚 Sohbeti bitir",
+      "prompt": "💬 <b>Destek ile sohbet</b>\n\nMesajını buraya yaz; yönetici yanıtı bu sohbete gelir.\nÇıkmak için «🏠 Menü»'ye dokun.",
+      "ended": "✅ Sohbet kapatıldı. Tekrar yazmak için «💬 Destek»'e dokun.",
+      "sent": "✅ Mesajın alındı. Yakında yanıtlayacağız.",
+      "rate": "⏳ Çok fazla mesaj; biraz sonra tekrar dene.",
+      "busy": "⏳ Destek şu an meşgul; biraz sonra tekrar dene.",
+      "textOnly": "Lütfen metin mesajı gönder.",
+      "listTitle": "💬 <b>Open chats</b>",
+      "none": "✅ No open chats.",
+      "header": "💬 <b>Chat #{{ .Id }}</b> · {{ .User }} (<code>{{ .TgId }}</code>)\n",
+      "incoming": "💬 <b>New message #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n\n{{ .Text }}",
+      "reply": "↩️ Reply",
+      "close": "🔒 Close",
+      "delete": "🗑 Delete",
+      "replyPrompt": "✍️ Type your reply to chat #{{ .Id }}:",
+      "replySent": "✅ Reply to chat #{{ .Id }} sent.",
+      "replyFailed": "❗ Could not send.",
+      "closed": "🔒 Chat #{{ .Id }} closed.",
+      "deleted": "🗑 Chat #{{ .Id }} deleted.",
+      "notFound": "❗ Chat #{{ .Id }} was not found or is closed.",
+      "answer": "💬 <b>Destek yanıtı:</b>\n\n{{ .Text }}",
+      "closedForUser": "🔒 Destek sohbeti kapatıldı. Başka bir şeye ihtiyacın olursa «💬 Destek»'e dokun."
     },
     "commands": {
       "unknown": "❗ Bilinmeyen komut.",
@@ -2972,6 +3055,8 @@
       "restartFailed": "❗ İşlem hatası.\r\n\r\n<code>Hata: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core çalışmıyor.",
       "startDesc": "Ana menüyü göster",
+      "menuDesc": "Menüyü aç",
+      "menuHint": "👇 Menüyü açmak için istediğin zaman «🏠 Menü» düğmesine dokun.",
       "buyDesc": "Buy a plan",
       "statusOk": "✅ Bot çalışıyor!",
       "langDesc": "Bot dilini değiştir"
@@ -3126,7 +3211,8 @@
       "ResetAllTraffics": "♻️ Tüm Trafikleri Sıfırla",
       "SortedTrafficUsageReport": "📈 Sıralı Trafik Kullanım Raporu",
       "restartXray": "♻️ Restart Xray",
-      "back": "⬅️ Back",
+      "back": "🏠 Menüye dön",
+      "menu": "🏠 Menü",
       "hide": "🙈 Hide",
       "page": "Page {{ .Page }} of {{ .Pages }}",
       "searchInbounds": "🔍 Find inbound…",
@@ -3209,6 +3295,24 @@
     "lang": {
       "choose": "🌐 Dilinizi seçin:",
       "saved": "✅ Dil Türkçe olarak değiştirildi."
+    },
+    "migration": {
+      "announceBtn": "📣 Announce server change",
+      "restoreBtn": "✅ Announce service restored",
+      "filterBtn": "🛰 Check if server is filtered",
+      "confirmAnnounce": "Send the “server change” notice to {{ .Count }} users and close sales. Continue?",
+      "confirmRestore": "Send the “service restored” notice to {{ .Count }} users, resend active configs and open sales. Continue?",
+      "yes": "✅ Yes, send",
+      "started": "📨 Sending to {{ .Count }} people started.",
+      "busy": "⏳ Another broadcast is running.",
+      "filterPick": "Pick the country to check from:",
+      "filterRunning": "⏳ Checking from {{ .Country }} (about 30 s)...",
+      "filterFailed": "❌ The check failed; try again later.",
+      "filterOk": "🟢 Server is reachable from {{ .Country }} ({{ .IP }}).",
+      "filterBlocked": "🚨 Server is FILTERED from {{ .Country }} ({{ .IP }}). Replace the server now!",
+      "moving": "🛠 We are updating and changing servers. Service will be back in this bot soon and your active config will be resent with its remaining days. Sales are paused for now.",
+      "restoredActive": "✅ Service is back. Time left on your plan: {{ .Days }}\\nYour new config:",
+      "restoredIdle": "✅ Service is available again and sales are open."
     }
   },
   "discord": {
@@ -3285,7 +3389,24 @@
       "restartFailed": "❌ Xray yeniden başlatılamadı: {{ .Error }}",
       "restartSuccess": "✅ Xray çekirdeği başarıyla yeniden başlatıldı.",
       "helpOrders": "List shop orders waiting for approval",
-      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram"
+      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram",
+      "helpShop": "Open or close sales: !shop on / !shop off"
+    },
+    "support": {
+      "newTitle": "💬 New support message #{{ .Id }}",
+      "hint": "Reply: !reply {{ .Id }} text · close: !close {{ .Id }} · delete: !delete {{ .Id }}",
+      "from": "From",
+      "none": "✅ No open chats.",
+      "listTitle": "💬 Open support chats",
+      "usage": "Usage: !ticket ID · !reply ID text · !close ID · !delete ID",
+      "replied": "✅ Reply to chat #{{ .Id }} sent.",
+      "closed": "🔒 Chat #{{ .Id }} closed.",
+      "deleted": "🗑 Chat #{{ .Id }} deleted.",
+      "notFound": "❗ Chat #{{ .Id }} was not found or is closed.",
+      "failed": "❗ Failed: {{ .Error }}",
+      "helpTickets": "List open support chats",
+      "helpReply": "Answer a chat; the customer sees it in Telegram",
+      "helpClose": "Close a chat"
     },
     "shop": {
       "newOrder": "🛒 New order #{{ .Id }}",
@@ -3299,7 +3420,19 @@
       "decided": "This order was already approved or rejected.",
       "failed": "❌ Could not decide the order: {{ .Error }}",
       "approved": "✅ Order #{{ .Id }} approved; client {{ .Email }} created and sent to the buyer.",
-      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told."
+      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told.",
+      "stateOpen": "🟢 Sales are open.",
+      "stateClosed": "🔴 Sales are closed."
+    },
+    "migration": {
+      "help": "Announce server change/restore, check filtering",
+      "usage": "Usage: !migrate announce|restore [confirm] , !filter <country code>",
+      "confirm": "This goes to {{ .Count }} people. To confirm send: {{ .Cmd }}",
+      "started": "📨 Sending to {{ .Count }} people started.",
+      "filterRunning": "⏳ Checking from {{ .Country }} ...",
+      "filterFailed": "❌ The check failed.",
+      "filterOk": "🟢 Server is reachable from {{ .Country }} ({{ .IP }}).",
+      "filterBlocked": "🚨 Server is FILTERED from {{ .Country }} ({{ .IP }}). Replace the server now!"
     }
   },
   "email": {

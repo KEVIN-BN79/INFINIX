@@ -99,6 +99,8 @@ func allModels() []any {
 		&model.ClientChangeLog{},
 		&model.ShopPlan{},
 		&model.ShopOrder{},
+		&model.SupportThread{},
+		&model.SupportMessage{},
 	}
 }
 

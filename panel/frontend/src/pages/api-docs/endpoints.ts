@@ -3282,6 +3282,86 @@ export const sections: readonly Section[] = [
         responseSchemaArray: true,
       },
       {
+        method: 'POST',
+        path: '/panel/api/shop/enabled',
+        summary: 'Open or close sales without touching payment details; sales admins may call it. Body {"enabled": true}.',
+        body: '{\n  "enabled": false\n}',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/migration/status',
+        summary: 'Progress of the running (or last) customer broadcast: running, kind, total, sent.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/migration/announce',
+        summary: 'Close sales and tell every Telegram customer the servers are being changed. Body {"note"} is optional extra text.',
+        body: '{\n  "note": ""\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/migration/restore',
+        summary: 'Open sales, resend active configs with their remaining days and tell past buyers service is back. Run on the new server after importing the database.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/migration/filter',
+        summary: 'The filter-check settings ({country, auto}) and the last result.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/migration/filter/countries',
+        summary: 'Country codes the check service can probe from.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/migration/filter/config',
+        summary: 'Set the country and whether to auto-check every 30 minutes. Body {"country","auto"}.',
+        body: '{\n  "country": "ir",\n  "auto": true\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/migration/filter/check',
+        summary: 'Probe this server from a country now (about 30 s). Sends the server IP and ports to check-host.net. Body {"country"}.',
+        body: '{\n  "country": "ir"\n}',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/shop/me',
+        summary: 'Who is signed in: role is "admin" or "sales". A sales admin sees only plans and orders.',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/salesAdmins',
+        summary: 'List sales admins (main admin only): id, username and whether they have a 2FA secret.',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/salesAdmins/add',
+        summary:
+          'Create a sales admin (main admin only). Body {"username","password"} with a password of 8-128 characters. Returns the admin, a one-time 2FA secret and its otpauth URL.',
+        body: '{\n  "username": "seller",\n  "password": "a-long-password"\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/salesAdmins/:id/del',
+        summary: 'Delete a sales admin.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Sales admin id.' }],
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/salesAdmins/:id/password',
+        summary: 'Set a new password; the admin is signed out everywhere. Body {"password"}.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Sales admin id.' }],
+        body: '{\n  "password": "a-new-long-password"\n}',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/salesAdmins/:id/reset2fa',
+        summary: 'Issue a new 2FA secret (returned once); the old authenticator stops working and the admin is signed out.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Sales admin id.' }],
+      },
+      {
         method: 'GET',
         path: '/panel/api/shop/config',
         summary: 'The shop switch and the card number / USDT address customers pay to.',

@@ -29,6 +29,7 @@ func (s *UserService) GetFirstUser() (*model.User, error) {
 
 	user := &model.User{}
 	err := db.Model(model.User{}).
+		Where(mainAdminOnly).
 		First(user).
 		Error
 	if err != nil {
@@ -36,6 +37,9 @@ func (s *UserService) GetFirstUser() (*model.User, error) {
 	}
 	return user, nil
 }
+
+// mainAdminOnly keeps sales admins out of every "the panel's one admin" lookup.
+const mainAdminOnly = "role IS NULL OR role <> 'sales'"
 
 // HasDefaultCredential reports that nobody has chosen the login yet: a database
 // holds no user before the first start, and an older one may still hold admin/admin.
@@ -68,7 +72,8 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 
 	if !crypto.CheckPasswordHash(user.Password, password) {
 		ldapEnabled, _ := s.settingService.GetLdapEnable()
-		if !ldapEnabled {
+		// A sales admin lives only in the panel's own table.
+		if !ldapEnabled || user.Role == model.UserRoleSales {
 			return nil, errors.New("invalid credentials")
 		}
 
@@ -106,10 +111,17 @@ func (s *UserService) CheckUser(username string, password string, twoFactorCode 
 	}
 
 	if twoFactorEnable {
-		twoFactorToken, err := s.settingService.GetTwoFactorToken()
-		if err != nil {
-			logger.Warning("check two factor token err:", err)
-			return nil, err
+		// Two panels, two secrets: a sales admin proves a code from their own app.
+		twoFactorToken := user.TwoFactorToken
+		if user.Role != model.UserRoleSales {
+			twoFactorToken, err = s.settingService.GetTwoFactorToken()
+			if err != nil {
+				logger.Warning("check two factor token err:", err)
+				return nil, err
+			}
+		}
+		if twoFactorToken == "" {
+			return nil, errors.New("invalid 2fa code")
 		}
 
 		if !totp.VerifyWithSkew(twoFactorToken, twoFactorCode, time.Now()) {
@@ -174,8 +186,15 @@ func (s *UserService) UpdateFirstUser(username string, password string) error {
 
 	db := database.GetDB()
 	user := &model.User{}
-	err := db.Model(model.User{}).First(user).Error
+	err := db.Model(model.User{}).Where(mainAdminOnly).First(user).Error
 	if database.IsNotFound(err) {
+		var taken int64
+		if err := db.Model(model.User{}).Where("username = ?", username).Count(&taken).Error; err != nil {
+			return err
+		}
+		if taken > 0 {
+			return errors.New("username is already used")
+		}
 		user.Username = username
 		user.Password = hashedPassword
 		return db.Model(model.User{}).Create(user).Error

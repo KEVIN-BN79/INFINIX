@@ -65,6 +65,24 @@ func (s *ShopService) SetConfig(c ShopConfig) error {
 	return s.settingService.setString(shopConfigKey, string(raw))
 }
 
+// SetEnabled opens or closes sales without touching the payment details, so a sales
+// admin can use it.
+func (s *ShopService) SetEnabled(on bool) error {
+	cfg, err := s.GetConfig()
+	if err != nil {
+		return err
+	}
+	changed := cfg.Enabled != on
+	cfg.Enabled = on
+	if err := s.SetConfig(cfg); err != nil {
+		return err
+	}
+	if changed {
+		announceShopState(on)
+	}
+	return nil
+}
+
 func (s *ShopService) ListPlans(enabledOnly bool) ([]model.ShopPlan, error) {
 	var plans []model.ShopPlan
 	q := database.GetDB().Order("sort_order asc, id asc")

@@ -148,6 +148,17 @@ export default function TelegramTab({ allSetting, updateSetting }: TelegramTabPr
                 />
               </SettingListItem>
 
+              <SettingListItem
+                paddings="small"
+                title={t('pages.settings.telegramSalesIds')}
+                description={t('pages.settings.telegramSalesIdsDesc')}
+              >
+                <Input
+                  value={allSetting.tgBotSalesIds}
+                  onChange={(e) => updateSetting({ tgBotSalesIds: e.target.value })}
+                />
+              </SettingListItem>
+
               <SettingListItem paddings="small" title={t('pages.settings.telegramBotLanguage')}>
                 <Select
                   value={allSetting.tgLang}

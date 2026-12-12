@@ -66,7 +66,12 @@ func (t *Tgbot) screenClientHome(chatID, userID int64, delivery ...screenDeliver
 		}
 		rows = append(rows, tu.InlineKeyboardRow(t.btn("tgbot.buttons.setupGuide", cbClientGuide)))
 	}
-	rows = append(rows, tu.InlineKeyboardRow(t.btn("tgbot.buttons.language", cbLanguages)))
+	if shopOpen() {
+		rows = append(rows, tu.InlineKeyboardRow(
+			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.buyBtn")).WithCallbackData(shopCallbackPrefix+"list"),
+			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.guideBtn")).WithCallbackData(shopCallbackPrefix+"guide")))
+	}
+	rows = append(rows, tu.InlineKeyboardRow(t.supportBtn(), t.btn("tgbot.buttons.language", cbLanguages)))
 	t.renderScreen(chatID, t.rootScreen("main", body.String(), rows...), delivery...)
 }
 

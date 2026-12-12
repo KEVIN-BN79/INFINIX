@@ -94,3 +94,42 @@ func (g *GatewayClient) decideShopOrder(ctx context.Context, args []string, appr
 		_ = g.discordService.SendMessage(ctx, MessagePayload{Content: tr("discord.shop.rejected", "Id=="+strconv.Itoa(order.Id))})
 	}
 }
+
+// shopSwitch opens or closes sales: "!shop on" / "!shop off", or the current state without an argument.
+func (g *GatewayClient) shopSwitch(ctx context.Context, args []string) {
+	tr := translator(g.settingService)
+	shop := &service.ShopService{}
+	if len(args) > 0 {
+		on := strings.EqualFold(args[0], "on")
+		if !on && !strings.EqualFold(args[0], "off") {
+			_ = g.discordService.SendMessage(ctx, MessagePayload{Content: tr("discord.commands.helpShop")})
+			return
+		}
+		if err := shop.SetEnabled(on); err != nil {
+			_ = g.discordService.SendMessage(ctx, MessagePayload{Content: tr("discord.shop.failed", "Error=="+err.Error())})
+			return
+		}
+	}
+	cfg, _ := shop.GetConfig()
+	key := "discord.shop.stateClosed"
+	if cfg.Enabled {
+		key = "discord.shop.stateOpen"
+	}
+	_ = g.discordService.SendMessage(ctx, MessagePayload{Content: tr(key)})
+}
+
+// AnnounceShopState tells the admin channel that sales opened or closed.
+func (s *DiscordService) AnnounceShopState(open bool) {
+	if on, err := s.settingService.GetDiscordBotEnable(); err != nil || !on {
+		return
+	}
+	key := "discord.shop.stateClosed"
+	if open {
+		key = "discord.shop.stateOpen"
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	if err := s.SendMessage(ctx, MessagePayload{Content: translator(s.settingService)(key)}); err != nil {
+		logger.Warning("discord: announce shop state:", err)
+	}
+}

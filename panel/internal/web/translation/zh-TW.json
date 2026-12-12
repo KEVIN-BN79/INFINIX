@@ -138,7 +138,8 @@
     "themeLight": "淺色",
     "themeDark": "深色",
     "themeUltraDark": "極致深色",
-    "themeSystem": "跟隨系統"
+    "themeSystem": "跟隨系統",
+    "migration": "Migration"
   },
   "pages": {
     "login": {
@@ -1935,6 +1936,10 @@
       "discordChannelIdDesc": "接收通知的 Discord 頻道 ID",
       "discordAdminIds": "管理員使用者 ID",
       "discordAdminIdsDesc": "允許執行機器人指令的 Discord 使用者 ID，以英文逗號分隔。其他人的訊息會被忽略，清單為空時指令將被停用。",
+      "discordSalesIds": "Discord sales admin IDs",
+      "discordSalesIdsDesc": "Comma-separated Discord user IDs that may only review orders with !orders, !approve and !reject.",
+      "telegramSalesIds": "Telegram sales admin IDs",
+      "telegramSalesIdsDesc": "Comma-separated Telegram user IDs that may only approve or reject shop orders. New orders are sent to them.",
       "discordEventBusNotify": "Discord 通知",
       "testDiscord": "傳送測試通知",
       "testDiscordDesc": "傳送測試通知以驗證您的機器人權杖與頻道 ID",
@@ -2782,11 +2787,19 @@
       "date": "Date",
       "trafficHint": "Traffic in GB (0 = unlimited)",
       "daysHint": "Days (0 = unlimited)",
-      "limitIp": "IP limit (0 = none)",
+      "limitIp": "Simultaneous users (0 = unlimited)",
       "sortOrder": "Order in the bot",
       "saveFailed": "Could not save",
       "deleted": "Deleted",
       "saved": "Saved",
+      "salesAdmins": "Sales admins",
+      "salesAdminsHint": "A sales admin can open only the shop and plans pages and can neither see nor change payment details. When the panel's two-factor login is on, each sales admin enters the code from their own app.",
+      "addSalesAdmin": "Add sales admin",
+      "username": "Username",
+      "password": "Password (8+ characters)",
+      "reset2fa": "New 2FA key",
+      "twoFactorSecret": "Two-factor key",
+      "twoFactorHint": "You will see this key only once. Add it by hand in an authenticator app (Google Authenticator or similar).",
       "kinds": {
         "v2ray": "V2Ray",
         "openvpn": "OpenVPN",
@@ -2797,7 +2810,10 @@
         "pending": "Waiting",
         "approved": "Approved",
         "rejected": "Rejected"
-      }
+      },
+      "saleStatus": "Sales status",
+      "saleOn": "Sales open",
+      "saleOff": "Sales closed"
     },
     "help": {
       "title": "面板指南",
@@ -2909,6 +2925,32 @@
       "notInstalled": "未安裝 strongSwan、xl2tpd 或 pppd",
       "log": "L2TP 日誌",
       "inactive": "此用戶端已停用、已過期或流量用盡，L2TP 會拒絕它。"
+    },
+    "migration": {
+      "title": "Full panel migration",
+      "intro": "Move the whole panel (users, plans, sales, bots, settings) to a new server in steps. Bots reconnect on the new server with the same tokens; turn the old server's bots off.",
+      "s1": "1. Old server: announce the change",
+      "note": "Extra text for customers (optional)",
+      "announce": "Send notice and close sales",
+      "announceHint": "Every Telegram customer gets a “changing servers” message and sales close.",
+      "s2": "2. Download the full export",
+      "export": "Download full backup",
+      "s3": "3. New server: upload the export",
+      "importBtn": "Upload backup file",
+      "importHint": "The panel restarts after the upload and enabled bots reconnect by themselves.",
+      "s4": "4. New server: announce service restored",
+      "restore": "Resend configs and open sales",
+      "restoreHint": "Active users get their config and remaining days again; past buyers hear service is back; sales open.",
+      "progress": "Broadcast progress",
+      "fTitle": "Filter check",
+      "fCountry": "Country to check from",
+      "fAuto": "Auto-check every 30 min and alert in the bots",
+      "fCheck": "Check now",
+      "fHint": "Uses check-host.net; this server's IP and ports are sent to it.",
+      "fOk": "Reachable",
+      "fBlocked": "Filtered! Replace the server",
+      "fLast": "Last check",
+      "fNone": "Not checked yet"
     }
   },
   "tgbot": {
@@ -2930,7 +2972,7 @@
     "offline": "🔴 離線",
     "online": "🟢 上線",
     "shop": {
-      "title": "🛒 <b>Shop</b>\nChoose a plan:",
+      "title": "🛒 <b>INFINIX 商店</b>\n\n✨ 請選擇方案：\n🚀 V2Ray  ·  🔐 OpenVPN  ·  🛡 L2TP",
       "closed": "The shop is closed right now.",
       "noPlans": "No plans are on sale right now.",
       "unavailable": "This plan or payment method is not available. Send /buy to start again.",
@@ -2955,10 +2997,51 @@
       "approved": "🎉 Payment for order #{{ .Id }} confirmed. Your account <code>{{ .Email }}</code> is active.",
       "rejected": "❌ Order #{{ .Id }} was not confirmed. If you paid, please contact support.",
       "tunnelLogin": "🔐 OpenVPN / L2TP login\nUsername: <code>{{ .User }}</code>\nPassword: <code>{{ .Pass }}</code>",
-      "kindV2ray": "V2Ray",
-      "kindOpenvpn": "OpenVPN",
-      "kindL2tp": "L2TP",
-      "kindAll": "All (V2Ray + OpenVPN + L2TP)"
+      "kindV2ray": "🚀 V2Ray",
+      "kindOpenvpn": "🔐 OpenVPN",
+      "kindL2tp": "🛡 L2TP",
+      "kindAll": "💎 All (V2Ray + OpenVPN + L2TP)",
+      "guideBtn": "📖 購買指南",
+      "buyBtn": "🛒 購買方案",
+      "guide": "📖 <b>購買指南</b>\n\n1️⃣ 點擊「🛒 購買方案」或傳送 /buy\n2️⃣ 選擇方案\n3️⃣ 選擇付款方式：💳 銀行卡或 💵 USDT\n4️⃣ 付款後在此傳送收據圖片（或交易雜湊）\n5️⃣ 管理員確認後，訂閱連結和 QR 碼會傳到這裡 🎉\n6️⃣ 將連結加入 INFINIX Client（或任何相容應用程式），或掃描 QR 碼\n\n🔐 OpenVPN 和 L2TP 的帳號密碼在同一則訊息中。\n❓ 需要協助請點「💬 客服」。",
+      "subLink": "🔗 <b>訂閱連結（點擊複製）：</b>\n<code>{{ .URL }}</code>\n\n📷 或掃描下方 QR 碼。",
+      "ovpnProfile": "📥 OpenVPN 設定檔：\n<code>{{ .URL }}</code>",
+      "qrCaption": "📷 訂閱 QR 碼",
+      "noPending": "✅ No orders are waiting.",
+      "ordersBtn": "🧾 Pending orders",
+      "staffApproved": "✅ Order #{{ .Id }} was approved by {{ .By }}.",
+      "staffRejected": "❌ Order #{{ .Id }} was rejected by {{ .By }}.",
+      "usersLine": "👥 同時上線使用者數：{{ .Users }}",
+      "openBtn": "🟢 Open sales",
+      "closeBtn": "🔴 Close sales",
+      "nowOpen": "🟢 Sales are open.",
+      "nowClosed": "🔴 Sales are closed."
+    },
+    "support": {
+      "button": "💬 客服",
+      "adminButton": "💬 客服",
+      "end": "🔚 結束對話",
+      "prompt": "💬 <b>聯絡客服</b>\n\n請在此輸入訊息，管理員的回覆會出現在本對話中。\n點擊「🏠 選單」離開。",
+      "ended": "✅ 對話已關閉。點擊「💬 客服」可再次留言。",
+      "sent": "✅ 已收到您的訊息，我們會盡快回覆。",
+      "rate": "⏳ 訊息過多，請稍後再試。",
+      "busy": "⏳ 客服忙碌中，請稍後再試。",
+      "textOnly": "請傳送文字訊息。",
+      "listTitle": "💬 <b>Open chats</b>",
+      "none": "✅ No open chats.",
+      "header": "💬 <b>Chat #{{ .Id }}</b> · {{ .User }} (<code>{{ .TgId }}</code>)\n",
+      "incoming": "💬 <b>New message #{{ .Id }}</b>\n👤 {{ .User }} (<code>{{ .TgId }}</code>)\n\n{{ .Text }}",
+      "reply": "↩️ Reply",
+      "close": "🔒 Close",
+      "delete": "🗑 Delete",
+      "replyPrompt": "✍️ Type your reply to chat #{{ .Id }}:",
+      "replySent": "✅ Reply to chat #{{ .Id }} sent.",
+      "replyFailed": "❗ Could not send.",
+      "closed": "🔒 Chat #{{ .Id }} closed.",
+      "deleted": "🗑 Chat #{{ .Id }} deleted.",
+      "notFound": "❗ Chat #{{ .Id }} was not found or is closed.",
+      "answer": "💬 <b>客服回覆：</b>\n\n{{ .Text }}",
+      "closedForUser": "🔒 客服對話已關閉。如需協助請再點「💬 客服」。"
     },
     "commands": {
       "unknown": "❗ 未知命令",
@@ -2972,6 +3055,8 @@
       "restartFailed": "❗ 操作錯誤。\r\n\r\n<code>錯誤: {{ .Error }}</code>.",
       "xrayNotRunning": "❗ Xray Core 未運行。",
       "startDesc": "顯示主選單",
+      "menuDesc": "開啟選單",
+      "menuHint": "👇 隨時點擊「🏠 選單」開啟選單。",
       "buyDesc": "Buy a plan",
       "statusOk": "✅ 機器人運作正常！",
       "langDesc": "變更機器人語言"
@@ -3126,7 +3211,8 @@
       "ResetAllTraffics": "♻️ 重設所有流量",
       "SortedTrafficUsageReport": "📈 排序過的流量使用報告",
       "restartXray": "♻️ Restart Xray",
-      "back": "⬅️ Back",
+      "back": "🏠 返回選單",
+      "menu": "🏠 選單",
       "hide": "🙈 Hide",
       "page": "Page {{ .Page }} of {{ .Pages }}",
       "searchInbounds": "🔍 Find inbound…",
@@ -3209,6 +3295,24 @@
     "lang": {
       "choose": "🌐 請選擇語言：",
       "saved": "✅ 語言已切換為繁體中文。"
+    },
+    "migration": {
+      "announceBtn": "📣 Announce server change",
+      "restoreBtn": "✅ Announce service restored",
+      "filterBtn": "🛰 Check if server is filtered",
+      "confirmAnnounce": "Send the “server change” notice to {{ .Count }} users and close sales. Continue?",
+      "confirmRestore": "Send the “service restored” notice to {{ .Count }} users, resend active configs and open sales. Continue?",
+      "yes": "✅ Yes, send",
+      "started": "📨 Sending to {{ .Count }} people started.",
+      "busy": "⏳ Another broadcast is running.",
+      "filterPick": "Pick the country to check from:",
+      "filterRunning": "⏳ Checking from {{ .Country }} (about 30 s)...",
+      "filterFailed": "❌ The check failed; try again later.",
+      "filterOk": "🟢 Server is reachable from {{ .Country }} ({{ .IP }}).",
+      "filterBlocked": "🚨 Server is FILTERED from {{ .Country }} ({{ .IP }}). Replace the server now!",
+      "moving": "🛠 We are updating and changing servers. Service will be back in this bot soon and your active config will be resent with its remaining days. Sales are paused for now.",
+      "restoredActive": "✅ Service is back. Time left on your plan: {{ .Days }}\\nYour new config:",
+      "restoredIdle": "✅ Service is available again and sales are open."
     }
   },
   "discord": {
@@ -3285,7 +3389,24 @@
       "restartFailed": "❌ 重新啟動 Xray 失敗：{{ .Error }}",
       "restartSuccess": "✅ Xray 核心已成功重新啟動。",
       "helpOrders": "List shop orders waiting for approval",
-      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram"
+      "helpDecide": "Approve or reject a shop order; the buyer gets the result in Telegram",
+      "helpShop": "Open or close sales: !shop on / !shop off"
+    },
+    "support": {
+      "newTitle": "💬 New support message #{{ .Id }}",
+      "hint": "Reply: !reply {{ .Id }} text · close: !close {{ .Id }} · delete: !delete {{ .Id }}",
+      "from": "From",
+      "none": "✅ No open chats.",
+      "listTitle": "💬 Open support chats",
+      "usage": "Usage: !ticket ID · !reply ID text · !close ID · !delete ID",
+      "replied": "✅ Reply to chat #{{ .Id }} sent.",
+      "closed": "🔒 Chat #{{ .Id }} closed.",
+      "deleted": "🗑 Chat #{{ .Id }} deleted.",
+      "notFound": "❗ Chat #{{ .Id }} was not found or is closed.",
+      "failed": "❗ Failed: {{ .Error }}",
+      "helpTickets": "List open support chats",
+      "helpReply": "Answer a chat; the customer sees it in Telegram",
+      "helpClose": "Close a chat"
     },
     "shop": {
       "newOrder": "🛒 New order #{{ .Id }}",
@@ -3299,7 +3420,19 @@
       "decided": "This order was already approved or rejected.",
       "failed": "❌ Could not decide the order: {{ .Error }}",
       "approved": "✅ Order #{{ .Id }} approved; client {{ .Email }} created and sent to the buyer.",
-      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told."
+      "rejected": "❌ Order #{{ .Id }} rejected; the buyer was told.",
+      "stateOpen": "🟢 Sales are open.",
+      "stateClosed": "🔴 Sales are closed."
+    },
+    "migration": {
+      "help": "Announce server change/restore, check filtering",
+      "usage": "Usage: !migrate announce|restore [confirm] , !filter <country code>",
+      "confirm": "This goes to {{ .Count }} people. To confirm send: {{ .Cmd }}",
+      "started": "📨 Sending to {{ .Count }} people started.",
+      "filterRunning": "⏳ Checking from {{ .Country }} ...",
+      "filterFailed": "❌ The check failed.",
+      "filterOk": "🟢 Server is reachable from {{ .Country }} ({{ .IP }}).",
+      "filterBlocked": "🚨 Server is FILTERED from {{ .Country }} ({{ .IP }}). Replace the server now!"
     }
   },
   "email": {

@@ -85,6 +85,7 @@ type AllSetting struct {
 	TgBotProxy      string `json:"tgBotProxy" form:"tgBotProxy"`
 	TgBotAPIServer  string `json:"tgBotAPIServer" form:"tgBotAPIServer"`
 	TgBotChatId     string `json:"tgBotChatId" form:"tgBotChatId"`
+	TgBotSalesIds   string `json:"tgBotSalesIds" form:"tgBotSalesIds"`
 	TgRunTime       string `json:"tgRunTime" form:"tgRunTime"`
 	TgBotBackup     bool   `json:"tgBotBackup" form:"tgBotBackup"`
 	TgCpu           int    `json:"tgCpu" form:"tgCpu" validate:"gte=0,lte=100"`
@@ -120,6 +121,7 @@ type AllSetting struct {
 	DiscordBotToken      string `json:"discordBotToken" form:"discordBotToken"`
 	DiscordChannelId     string `json:"discordChannelId" form:"discordChannelId"`
 	DiscordAdminIds      string `json:"discordAdminIds" form:"discordAdminIds"`
+	DiscordSalesIds      string `json:"discordSalesIds" form:"discordSalesIds"`
 	DiscordRunTime       string `json:"discordRunTime" form:"discordRunTime"`
 	DiscordBotBackup     bool   `json:"discordBotBackup" form:"discordBotBackup"`
 	DiscordCpu           int    `json:"discordCpu" form:"discordCpu" validate:"gte=0,lte=100"`

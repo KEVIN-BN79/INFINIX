@@ -160,6 +160,9 @@ func (t *Tgbot) buildSubscriptionURLs(email string) (string, string, error) {
 		// try panel domain, otherwise OS hostname
 		if d, err := t.settingService.GetWebDomain(); err == nil && d != "" {
 			subDomain = d
+		} else if ip := botServer.PublicIPv4(); ip != "" {
+			// The OS hostname does not resolve for a customer; the public IP does.
+			subDomain = ip
 		} else if hostname != "" {
 			subDomain = hostname
 		} else {

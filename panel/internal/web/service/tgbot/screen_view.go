@@ -46,6 +46,8 @@ func (t *Tgbot) homeRows() [][]telego.InlineKeyboardButton {
 			t.btn("tgbot.buttons.catMaintenance", cbCatMaintenance),
 		),
 		tu.InlineKeyboardRow(
+			tu.InlineKeyboardButton(t.I18nBot("tgbot.support.adminButton")).WithCallbackData(supportCallbackPrefix+"list"),
+			t.btn("tgbot.buttons.language", cbLanguages),
 			t.btn("tgbot.buttons.refresh", cbHome),
 		),
 	}
@@ -76,13 +78,14 @@ func (t *Tgbot) categoryRows(category string) [][]telego.InlineKeyboardButton {
 			home,
 		}
 	case "maintenance":
-		return [][]telego.InlineKeyboardButton{
+		rows := [][]telego.InlineKeyboardButton{
 			tu.InlineKeyboardRow(t.btn("tgbot.buttons.dbBackup", cbBackup)),
 			tu.InlineKeyboardRow(t.btn("tgbot.buttons.getBanLogs", cbBanLogs)),
 			tu.InlineKeyboardRow(t.btn("tgbot.buttons.restartXray", cbRestartXry)),
 			tu.InlineKeyboardRow(t.btn("tgbot.buttons.ResetAllTraffics", cbResetAll)),
-			home,
 		}
+		rows = append(rows, t.migrationRows()...)
+		return append(rows, home)
 	}
 	return [][]telego.InlineKeyboardButton{home}
 }

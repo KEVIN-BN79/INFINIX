@@ -26,6 +26,12 @@ import { setMessageInstance } from '@/utils/messageBus';
 import { useTheme } from '@/hooks/useTheme';
 import { useInboundOptions } from '@/api/queries/useInboundOptions';
 import type { ShopConfig, ShopOrder, ShopPlan } from '@/generated/types';
+
+interface SalesAdmin {
+  id: number;
+  username: string;
+  hasSecret: boolean;
+}
 import AppSidebar from '@/layouts/AppSidebar';
 import { selectTagRender } from '@/components/form/SelectTag';
 import '@/pages/settings/SettingsPage.css';
@@ -69,6 +75,10 @@ export default function ShopPage() {
     usdtAddress: '',
     usdtNetwork: 'TRC20',
   });
+  const [role, setRole] = useState('admin');
+  const [salesAdmins, setSalesAdmins] = useState<SalesAdmin[]>([]);
+  const [newAdmin, setNewAdmin] = useState<{ username: string; password: string } | null>(null);
+  const [secretInfo, setSecretInfo] = useState<{ username: string; secret: string } | null>(null);
   const [plans, setPlans] = useState<ShopPlan[]>([]);
   const [orders, setOrders] = useState<ShopOrder[]>([]);
   const [editing, setEditing] = useState<ShopPlan | null>(null);
@@ -76,6 +86,13 @@ export default function ShopPage() {
 
   const load = useCallback(async () => {
     setLoading(true);
+    const me = await HttpUtil.get<{ role: string }>('/panel/api/shop/me', undefined, { silent: true });
+    const myRole = me?.obj?.role ?? 'admin';
+    setRole(myRole);
+    if (myRole !== 'sales') {
+      const admins = await HttpUtil.get<SalesAdmin[]>('/panel/api/salesAdmins', undefined, { silent: true });
+      if (admins?.success) setSalesAdmins(admins.obj ?? []);
+    }
     const [cfg, planList, orderList] = await Promise.all([
       HttpUtil.get<ShopConfig>('/panel/api/shop/config', undefined, { silent: true }),
       HttpUtil.get<ShopPlan[]>('/panel/api/shop/plans', undefined, { silent: true }),
@@ -105,6 +122,40 @@ export default function ShopPage() {
     }
   }
 
+  async function addSalesAdmin() {
+    if (!newAdmin) return;
+    const msg = await HttpUtil.post<{ secret: string }>('/panel/api/salesAdmins/add', newAdmin, JSON_HEADERS);
+    if (msg?.success && msg.obj) {
+      setSecretInfo({ username: newAdmin.username, secret: msg.obj.secret });
+      setNewAdmin(null);
+      void load();
+    }
+  }
+
+  async function resetSalesTwoFactor(admin: SalesAdmin) {
+    const msg = await HttpUtil.post<{ secret: string }>(`/panel/api/salesAdmins/${admin.id}/reset2fa`);
+    if (msg?.success && msg.obj) {
+      setSecretInfo({ username: admin.username, secret: msg.obj.secret });
+      void load();
+    }
+  }
+
+  async function setSalesPassword(admin: SalesAdmin) {
+    const password = window.prompt(t('pages.shop.password'));
+    if (!password) return;
+    await HttpUtil.post(`/panel/api/salesAdmins/${admin.id}/password`, { password }, JSON_HEADERS);
+  }
+
+  async function deleteSalesAdmin(id: number) {
+    const msg = await HttpUtil.post(`/panel/api/salesAdmins/${id}/del`);
+    if (msg?.success) void load();
+  }
+
+  async function toggleSales(enabled: boolean) {
+    const msg = await HttpUtil.post('/panel/api/shop/enabled', { enabled }, JSON_HEADERS);
+    if (msg?.success) setConfig((c) => ({ ...c, enabled }));
+  }
+
   async function deletePlan(id: number) {
     const msg = await HttpUtil.post(`/panel/api/shop/plans/${id}/del`);
     if (msg?.success) void load();
@@ -129,6 +180,18 @@ export default function ShopPage() {
           <Layout.Content id="content-layout" className="content-area">
             <Row gutter={[16, 12]}>
               <Col span={24}>
+                <Card title={t('pages.shop.saleStatus')}>
+                  <Switch
+                    aria-label={t('pages.shop.saleStatus')}
+                    checked={config.enabled}
+                    checkedChildren={t('pages.shop.saleOn')}
+                    unCheckedChildren={t('pages.shop.saleOff')}
+                    onChange={toggleSales}
+                  />
+                </Card>
+              </Col>
+              {role !== 'sales' && (
+              <Col span={24}>
                 <Card
                   title={t('pages.shop.payment')}
                   extra={
@@ -139,15 +202,6 @@ export default function ShopPage() {
                 >
                   <Form layout="vertical">
                     <Row gutter={16}>
-                      <Col xs={24} md={6}>
-                        <Form.Item label={t('pages.shop.enabled')} htmlFor="shop-enabled">
-                          <Switch
-                            id="shop-enabled"
-                            checked={config.enabled}
-                            onChange={(enabled) => setConfig({ ...config, enabled })}
-                          />
-                        </Form.Item>
-                      </Col>
                       <Col xs={24} md={9}>
                         <Form.Item label={t('pages.shop.cardNumber')} htmlFor="shop-card">
                           <Input
@@ -192,6 +246,52 @@ export default function ShopPage() {
                   </Form>
                 </Card>
               </Col>
+              )}
+              {role !== 'sales' && (
+                <Col span={24}>
+                  <Card
+                    title={t('pages.shop.salesAdmins')}
+                    extra={
+                      <Button
+                        icon={<PlusOutlined aria-hidden />}
+                        onClick={() => setNewAdmin({ username: '', password: '' })}
+                      >
+                        {t('pages.shop.addSalesAdmin')}
+                      </Button>
+                    }
+                  >
+                    <div style={{ opacity: 0.7, marginBottom: 8 }}>{t('pages.shop.salesAdminsHint')}</div>
+                    <Table
+                      size="small"
+                      rowKey="id"
+                      pagination={false}
+                      dataSource={salesAdmins}
+                      columns={[
+                        { title: t('pages.shop.username'), dataIndex: 'username' },
+                        {
+                          title: '',
+                          render: (_: unknown, admin: SalesAdmin) => (
+                            <Space>
+                              <Button size="small" onClick={() => setSalesPassword(admin)}>
+                                {t('pages.shop.password')}
+                              </Button>
+                              <Button size="small" onClick={() => resetSalesTwoFactor(admin)}>
+                                {t('pages.shop.reset2fa')}
+                              </Button>
+                              <Popconfirm
+                                title={t('pages.shop.deleteConfirm')}
+                                onConfirm={() => deleteSalesAdmin(admin.id)}
+                              >
+                                <Button size="small" danger icon={<DeleteOutlined aria-hidden />} />
+                              </Popconfirm>
+                            </Space>
+                          ),
+                        },
+                      ]}
+                    />
+                  </Card>
+                </Col>
+              )}
               <Col span={24}>
                 <Card
                   title={t('pages.shop.plans')}
@@ -390,6 +490,46 @@ export default function ShopPage() {
           </Layout.Content>
         </Layout>
       </Layout>
+      <Modal
+        open={!!newAdmin}
+        title={t('pages.shop.addSalesAdmin')}
+        onCancel={() => setNewAdmin(null)}
+        onOk={addSalesAdmin}
+      >
+        {newAdmin && (
+          <Form layout="vertical">
+            <Form.Item label={t('pages.shop.username')} htmlFor="sales-username">
+              <Input
+                id="sales-username"
+                value={newAdmin.username}
+                onChange={(e) => setNewAdmin({ ...newAdmin, username: e.target.value })}
+              />
+            </Form.Item>
+            <Form.Item label={t('pages.shop.password')} htmlFor="sales-password">
+              <Input.Password
+                id="sales-password"
+                value={newAdmin.password}
+                onChange={(e) => setNewAdmin({ ...newAdmin, password: e.target.value })}
+              />
+            </Form.Item>
+          </Form>
+        )}
+      </Modal>
+      <Modal
+        open={!!secretInfo}
+        title={t('pages.shop.twoFactorSecret')}
+        onCancel={() => setSecretInfo(null)}
+        footer={<Button onClick={() => setSecretInfo(null)}>OK</Button>}
+      >
+        {secretInfo && (
+          <>
+            <p>
+              <b>{secretInfo.username}</b> · {t('pages.shop.twoFactorHint')}
+            </p>
+            <Input.TextArea aria-label={t('pages.shop.twoFactorSecret')} dir="ltr" readOnly autoSize value={secretInfo.secret} />
+          </>
+        )}
+      </Modal>
     </ConfigProvider>
   );
 }

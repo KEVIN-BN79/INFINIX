@@ -33,8 +33,7 @@ func directGeosite(cc string) string {
 	return ""
 }
 
-// xrayDirectRules send each country's domains and IPs to the direct outbound;
-// AsIs routing never resolves a domain for them, so no DNS query leaks.
+// xrayDirectRules send each country's domains and IPs to the direct outbound.
 func xrayDirectRules(countries []string) []any {
 	if len(countries) == 0 {
 		return nil
@@ -53,6 +52,19 @@ func xrayDirectRules(countries []string) []any {
 	}
 }
 
+// directDNSDomains are resolved by the user's own resolver, so a domestic site gets
+// a domestic IP that the geoip rule can match.
+func directDNSDomains(countries []string) []any {
+	var out []any
+	for _, cc := range countries {
+		if g := directGeosite(cc); g != "" {
+			out = append(out, "geosite:"+g)
+		}
+		out = append(out, "domain:"+cc)
+	}
+	return out
+}
+
 // withDirectRules returns template with the rules ahead of its own, leaving the
 // shared template untouched.
 func withDirectRules(template map[string]any, countries []string) map[string]any {
@@ -67,7 +79,19 @@ func withDirectRules(template map[string]any, countries []string) map[string]any
 	}
 	old, _ := routing["rules"].([]any)
 	routing["rules"] = append(rules, old...)
+	// AsIs never resolves a domain, so geoip rules would never match a site such as
+	// digikala.com; IPIfNonMatch resolves only after the domain rules found no match.
+	if ds, _ := routing["domainStrategy"].(string); ds == "" || ds == "AsIs" {
+		routing["domainStrategy"] = "IPIfNonMatch"
+	}
 	out["routing"] = routing
+	if dns, ok := template["dns"].(map[string]any); ok {
+		dns = maps.Clone(dns)
+		servers, _ := dns["servers"].([]any)
+		local := map[string]any{"address": "localhost", "domains": directDNSDomains(countries), "skipFallback": true}
+		dns["servers"] = append([]any{local}, servers...)
+		out["dns"] = dns
+	}
 	return out
 }
 
@@ -78,7 +102,7 @@ func clashDirectRules(countries []string, legacy bool) []any {
 		if g := directGeosite(cc); g != "" && !legacy {
 			rules = append(rules, "GEOSITE,"+g+",DIRECT")
 		}
-		rules = append(rules, "DOMAIN-SUFFIX,"+cc+",DIRECT", "GEOIP,"+strings.ToUpper(cc)+",DIRECT,no-resolve")
+		rules = append(rules, "DOMAIN-SUFFIX,"+cc+",DIRECT", "GEOIP,"+strings.ToUpper(cc)+",DIRECT")
 	}
 	return rules
 }

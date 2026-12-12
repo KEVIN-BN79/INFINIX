@@ -24,6 +24,14 @@ func TestDirectCountriesJSONRules(t *testing.T) {
 	if ip["outboundTag"] != "direct" || !slices.Equal(ip["ip"].([]any), []any{"geoip:ir"}) {
 		t.Fatalf("second rule = %v", ip)
 	}
+	tpl := direct.bakedTemplate()
+	if tpl["routing"].(map[string]any)["domainStrategy"] != "IPIfNonMatch" {
+		t.Fatal("geoip rules need IPIfNonMatch")
+	}
+	srv := tpl["dns"].(map[string]any)["servers"].([]any)[0].(map[string]any)
+	if srv["address"] != "localhost" {
+		t.Fatalf("first dns server = %v", srv)
+	}
 	plainRules := plain.bakedTemplate()["routing"].(map[string]any)["rules"].([]any)
 	if len(plainRules) != len(rules)-2 {
 		t.Fatalf("a service without countries got %d rules, want %d", len(plainRules), len(rules)-2)
@@ -35,8 +43,8 @@ func TestDirectCountriesClashRules(t *testing.T) {
 		legacy bool
 		want   []any
 	}{
-		{false, []any{"GEOSITE,category-ir,DIRECT", "DOMAIN-SUFFIX,ir,DIRECT", "GEOIP,IR,DIRECT,no-resolve", "MATCH,PROXY"}},
-		{true, []any{"DOMAIN-SUFFIX,ir,DIRECT", "GEOIP,IR,DIRECT,no-resolve", "MATCH,PROXY"}},
+		{false, []any{"GEOSITE,category-ir,DIRECT", "DOMAIN-SUFFIX,ir,DIRECT", "GEOIP,IR,DIRECT", "MATCH,PROXY"}},
+		{true, []any{"DOMAIN-SUFFIX,ir,DIRECT", "GEOIP,IR,DIRECT", "MATCH,PROXY"}},
 	} {
 		config := newClashConfig([]map[string]any{{"name": "a"}}, true)
 		mergeClashRules(config, clashDirectRules([]string{"ir"}, tc.legacy))

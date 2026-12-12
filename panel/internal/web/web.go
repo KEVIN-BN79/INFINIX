@@ -396,6 +396,7 @@ func (s *Server) startTask(restartXray bool, loc *time.Location) {
 	_, _ = s.cron.AddJob(cadenceXrayLogPrune, job.NewPruneXrayLogsJob())
 	_, _ = s.cron.AddJob("@hourly", job.NewWarpIpJob())
 	_, _ = s.cron.AddJob(cadenceRealityWatch, job.NewRealityWatchJob())
+	_, _ = s.cron.AddJob("@every 30m", job.NewFilterCheckJob())
 
 	// Inbound traffic reset jobs
 	// Run every hour
@@ -697,6 +698,9 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 	s.bus.Subscribe("wechat-notifier", wechatSub.HandleEvent)
 	controller.SetWechatService(s.wechatService)
 	service.RegisterShopAnnouncer("wechat", s.wechatService.AnnounceShopOrder)
+	service.RegisterSupportAnnouncer("wechat", s.wechatService.AnnounceSupport)
+	service.RegisterShopStateAnnouncer("wechat", s.wechatService.AnnounceShopState)
+	service.RegisterFilterAnnouncer("wechat", s.wechatService.AnnounceFilter)
 	controller.SetReloadWechatFunc(s.reloadWechatJobs)
 
 	// Register discord subscriber (always — it checks discordBotEnable at runtime)
@@ -707,6 +711,9 @@ func (s *Server) start(restartXray bool, startTgBot bool) (err error) {
 	// Wire discord service to controller for test endpoint
 	controller.SetDiscordService(s.discordService)
 	service.RegisterShopAnnouncer("discord", s.discordService.AnnounceShopOrder)
+	service.RegisterSupportAnnouncer("discord", s.discordService.AnnounceSupport)
+	service.RegisterShopStateAnnouncer("discord", s.discordService.AnnounceShopState)
+	service.RegisterFilterAnnouncer("discord", s.discordService.AnnounceFilter)
 
 	serverService := &service.ServerService{}
 	inboundService := &service.InboundService{}

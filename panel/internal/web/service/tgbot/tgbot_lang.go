@@ -126,6 +126,12 @@ func (t *Tgbot) screenLanguages(chatID int64) {
 		}
 		rows = append(rows, row)
 	}
+	// A stranger's way back is the shop: the menu callbacks are closed to strangers.
+	backData := cbHome
+	if t.levelOf(chatID) == levelStranger {
+		backData = shopCallbackPrefix + "list"
+	}
+	rows = append(rows, tu.InlineKeyboardRow(t.btn("tgbot.buttons.back", backData)))
 	t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.lang.choose"), tu.InlineKeyboard(rows...))
 }
 
@@ -148,6 +154,12 @@ func (t *Tgbot) handleLangCallback(query *telego.CallbackQuery) {
 	}
 	u := t.forUser(query.From.ID)
 	u.sendCallbackAnswerTgBot(query.ID, u.I18nBot("tgbot.lang.saved"))
+	// The menu key under the input box and the menu itself switch language at once.
+	if query.Message.GetChat().Type == "private" {
+		u.sendMenuKeyboard(chatID)
+		u.openMenu(chatID, query.From.ID)
+		return
+	}
 	u.SendMsgToTgbot(chatID, u.I18nBot("tgbot.lang.saved"))
 }
 

@@ -3,6 +3,8 @@ package tgbot
 import (
 	"context"
 	"errors"
+	"html"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -45,7 +47,15 @@ func (t *Tgbot) screenShop(chatID int64) {
 	shop := service.ShopService{}
 	cfg, err := shop.GetConfig()
 	if err != nil || !cfg.Enabled || len(cfg.PaymentMethods()) == 0 {
-		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.closed"))
+		var kb []*telego.InlineKeyboardMarkup
+		if isShopStaff(chatID) {
+			kb = append(kb, t.shopToggleKeyboard(cfg.Enabled))
+		}
+		if len(kb) > 0 {
+			t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.closed"), kb[0])
+		} else {
+			t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.closed"))
+		}
 		return
 	}
 	plans, err := shop.ListPlans(true)
@@ -55,12 +65,31 @@ func (t *Tgbot) screenShop(chatID int64) {
 	}
 	rows := make([][]telego.InlineKeyboardButton, 0, len(plans))
 	for _, p := range plans {
-		label := p.Name + " · " + t.shopKindLabel(p.Kind)
+		label := t.shopKindLabel(p.Kind) + " · " + p.Name
 		rows = append(rows, tu.InlineKeyboardRow(tu.InlineKeyboardButton(label).
 			WithCallbackData(shopCallbackPrefix+"plan:"+strconv.Itoa(p.Id))))
 	}
-	rows = append(rows, tu.InlineKeyboardRow(tu.InlineKeyboardButton(t.I18nBot("tgbot.buttons.language")).WithCallbackData(cbLanguages)))
+	if isShopStaff(chatID) {
+		rows = append(rows, tu.InlineKeyboardRow(
+			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.ordersBtn")).WithCallbackData(shopCallbackPrefix+"orders")))
+	}
+	if isShopStaff(chatID) {
+		rows = append(rows, t.shopToggleKeyboard(true).InlineKeyboard...)
+	}
+	rows = append(rows, tu.InlineKeyboardRow(
+		tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.guideBtn")).WithCallbackData(shopCallbackPrefix+"guide"),
+		tu.InlineKeyboardButton(t.I18nBot("tgbot.buttons.language")).WithCallbackData(cbLanguages),
+	), tu.InlineKeyboardRow(t.supportBtn()))
 	t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.title"), tu.InlineKeyboard(rows...))
+}
+
+// shopToggleKeyboard is the staff button that closes the shop when it is open and opens it when closed.
+func (t *Tgbot) shopToggleKeyboard(open bool) *telego.InlineKeyboardMarkup {
+	label, data := t.I18nBot("tgbot.shop.closeBtn"), shopCallbackPrefix+"toggle:off"
+	if !open {
+		label, data = t.I18nBot("tgbot.shop.openBtn"), shopCallbackPrefix+"toggle:on"
+	}
+	return tu.InlineKeyboard(tu.InlineKeyboardRow(tu.InlineKeyboardButton(label).WithCallbackData(data)))
 }
 
 func (t *Tgbot) shopPlanText(p *model.ShopPlan) string {
@@ -71,9 +100,13 @@ func (t *Tgbot) shopPlanText(p *model.ShopPlan) string {
 	if p.Days > 0 {
 		days = t.I18nBot("tgbot.shop.days", "Days=="+strconv.Itoa(p.Days))
 	}
-	return t.I18nBot("tgbot.shop.plan",
+	text := t.I18nBot("tgbot.shop.plan",
 		"Name=="+p.Name, "Kind=="+t.shopKindLabel(p.Kind), "Traffic=="+traffic, "Days=="+days,
 		"Card=="+service.PlanPrice(p, "card"), "Usdt=="+service.PlanPrice(p, "usdt"))
+	if p.LimitIP > 0 {
+		text += "\n" + t.I18nBot("tgbot.shop.usersLine", "Users=="+strconv.Itoa(p.LimitIP))
+	}
+	return text
 }
 
 func (t *Tgbot) handleShopCallback(query *telego.CallbackQuery) {
@@ -84,6 +117,24 @@ func (t *Tgbot) handleShopCallback(query *telego.CallbackQuery) {
 	switch {
 	case parts[0] == "list":
 		t.screenShop(chatID)
+	case parts[0] == "toggle" && len(parts) == 2:
+		if !isShopStaff(chatID) {
+			return
+		}
+		on := parts[1] == "on"
+		if err := shop.SetEnabled(on); err != nil {
+			logger.Warning("tgbot: shop switch:", err)
+			t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.wentWrong"))
+			return
+		}
+		note := t.I18nBot("tgbot.shop.nowClosed")
+		if on {
+			note = t.I18nBot("tgbot.shop.nowOpen")
+		}
+		t.SendMsgToTgbot(chatID, note, t.shopToggleKeyboard(on))
+	case parts[0] == "guide":
+		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.guide"), tu.InlineKeyboard(tu.InlineKeyboardRow(
+			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.buyBtn")).WithCallbackData(shopCallbackPrefix+"list"))))
 	case parts[0] == "plan" && len(parts) == 2:
 		id, _ := strconv.Atoi(parts[1])
 		plan, err := shop.GetPlan(id)
@@ -120,13 +171,22 @@ func (t *Tgbot) handleShopCallback(query *telego.CallbackQuery) {
 			return
 		}
 		userStateMgr.set(callbackActor(query), shopReceiptState+parts[1]+":"+parts[2])
-		t.SendMsgToTgbot(chatID, text)
+		t.SendMsgToTgbot(chatID, text, tu.InlineKeyboard(tu.InlineKeyboardRow(
+			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.back")).WithCallbackData(shopCallbackPrefix+"plan:"+parts[1]))))
 	case (parts[0] == "ok" || parts[0] == "no") && len(parts) == 2:
-		if !checkAdmin(query.From.ID) {
+		if !isShopStaff(query.From.ID) {
 			return
 		}
 		id, _ := strconv.Atoi(parts[1])
-		t.decideShopOrder(chatID, id, parts[0] == "ok")
+		by := strings.TrimSpace(query.From.FirstName + " " + query.From.LastName)
+		if query.From.Username != "" {
+			by += " @" + query.From.Username
+		}
+		t.decideShopOrder(chatID, id, parts[0] == "ok", by)
+	case parts[0] == "orders":
+		if isShopStaff(query.From.ID) {
+			t.screenPendingOrders(chatID)
+		}
 	}
 }
 
@@ -169,6 +229,13 @@ func (t *Tgbot) handleShopReceipt(message *telego.Message, state string) {
 }
 
 func (t *Tgbot) notifyAdminsOfOrder(order *model.ShopOrder) {
+	for _, chat := range shopStaff() {
+		t.sendOrderTo(chat, order)
+	}
+}
+
+// sendOrderTo shows one order, with its receipt, to one staff chat.
+func (t *Tgbot) sendOrderTo(chat int64, order *model.ShopOrder) {
 	method := t.I18nBot("tgbot.shop.payByCard")
 	if order.Method == "usdt" {
 		method = t.I18nBot("tgbot.shop.payByUsdt")
@@ -180,32 +247,34 @@ func (t *Tgbot) notifyAdminsOfOrder(order *model.ShopOrder) {
 	text := t.I18nBot("tgbot.shop.adminOrder", "Id=="+strconv.Itoa(order.Id), "User=="+order.TgName,
 		"TgId=="+strconv.FormatInt(order.TgUserID, 10), "Plan=="+order.PlanName, "Kind=="+t.shopKindLabel(order.Kind),
 		"Amount=="+order.Amount, "Method=="+method, "Receipt=="+receipt)
+	t.sendOrderCard(chat, order, text)
+}
+
+func (t *Tgbot) sendOrderCard(chat int64, order *model.ShopOrder, text string) {
 	id := strconv.Itoa(order.Id)
 	markup := tu.InlineKeyboard(tu.InlineKeyboardRow(
 		tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.approve")).WithCallbackData(shopCallbackPrefix+"ok:"+id),
 		tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.reject")).WithCallbackData(shopCallbackPrefix+"no:"+id),
 	))
-	for _, admin := range adminSnapshot() {
-		if order.ReceiptKind == "text" {
-			t.SendMsgToTgbot(admin, text, markup)
-			continue
-		}
-		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
-		var err error
-		if order.ReceiptKind == "photo" {
-			_, err = liveBot().SendPhoto(ctx, &telego.SendPhotoParams{ChatID: tu.ID(admin), Photo: tu.FileFromID(order.Receipt), Caption: text, ParseMode: "HTML", ReplyMarkup: markup})
-		} else {
-			_, err = liveBot().SendDocument(ctx, &telego.SendDocumentParams{ChatID: tu.ID(admin), Document: tu.FileFromID(order.Receipt), Caption: text, ParseMode: "HTML", ReplyMarkup: markup})
-		}
-		cancel()
-		if err != nil {
-			logger.Warning("shop: sending order to admin failed:", err)
-			t.SendMsgToTgbot(admin, text, markup)
-		}
+	if order.ReceiptKind == "text" || liveBot() == nil {
+		t.SendMsgToTgbot(chat, text, markup)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	var err error
+	if order.ReceiptKind == "photo" {
+		_, err = liveBot().SendPhoto(ctx, &telego.SendPhotoParams{ChatID: tu.ID(chat), Photo: tu.FileFromID(order.Receipt), Caption: text, ParseMode: "HTML", ReplyMarkup: markup})
+	} else {
+		_, err = liveBot().SendDocument(ctx, &telego.SendDocumentParams{ChatID: tu.ID(chat), Document: tu.FileFromID(order.Receipt), Caption: text, ParseMode: "HTML", ReplyMarkup: markup})
+	}
+	if err != nil {
+		logger.Warning("shop: sending order failed:", err)
+		t.SendMsgToTgbot(chat, text, markup)
 	}
 }
 
-func (t *Tgbot) decideShopOrder(chatID int64, id int, approve bool) {
+func (t *Tgbot) decideShopOrder(chatID int64, id int, approve bool, by string) {
 	order, err := (&service.ShopService{}).Decide(id, approve)
 	switch {
 	case errors.Is(err, service.ErrShopOrderDecided):
@@ -221,6 +290,7 @@ func (t *Tgbot) decideShopOrder(chatID int64, id int, approve bool) {
 	} else {
 		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.adminRejected", "Id=="+idText))
 	}
+	t.notifyStaffDecision(order, approve, by, chatID)
 }
 
 // Every bot that decides an order (Telegram, Discord) reaches the buyer through
@@ -236,23 +306,113 @@ func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
 		t.SendMsgToTgbot(order.TgUserID, t.I18nBot("tgbot.shop.rejected", "Id=="+strconv.Itoa(order.Id)))
 		return
 	}
-	t.SendMsgToTgbot(order.TgUserID, t.shopDelivery(order))
+	subURL, _, err := t.buildSubscriptionURLs(order.ClientEmail)
+	if err != nil {
+		subURL = ""
+	}
+	t.SendMsgToTgbot(order.TgUserID, t.shopDelivery(order, subURL))
+	t.sendShopQR(order.TgUserID, subURL)
+}
+
+// sendShopQR sends the subscription link as a QR code the customer can scan
+// from another screen. It follows the text, so a failed picture loses nothing.
+func (t *Tgbot) sendShopQR(chatID int64, subURL string) {
+	bot := liveBot()
+	if subURL == "" || bot == nil {
+		return
+	}
+	code, err := qrPNG(subURL, 512)
+	if err != nil {
+		logger.Warning("shop: QR failed:", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err = bot.SendPhoto(ctx, &telego.SendPhotoParams{
+		ChatID: tu.ID(chatID), Photo: tu.FileFromBytes(code, "qr.png"),
+		Caption: t.I18nBot("tgbot.shop.qrCaption"), ParseMode: "HTML",
+	}); err != nil {
+		logger.Warning("shop: sending QR failed:", err)
+	}
 }
 
 // shopDelivery is the customer's config: the subscription page, which also
 // shows OpenVPN/L2TP details, plus the tunnel login when the plan has one.
-func (t *Tgbot) shopDelivery(order *model.ShopOrder) string {
+func (t *Tgbot) shopDelivery(order *model.ShopOrder, subURL string) string {
 	text := t.I18nBot("tgbot.shop.approved", "Id=="+strconv.Itoa(order.Id), "Email=="+order.ClientEmail)
-	if subURL, _, err := t.buildSubscriptionURLs(order.ClientEmail); err == nil {
-		text += "\n" + t.I18nBot("tgbot.messages.subURL", "URL=="+subURL)
+	if subURL != "" {
+		text += "\n\n" + t.I18nBot("tgbot.shop.subLink", "URL=="+subURL)
 	}
 	if order.Kind != "v2ray" {
 		// Without a server address ClientInfo errs, yet the login it read is still right.
 		if info, _ := (&service.OpenVPNService{}).ClientInfo(order.ClientEmail, ""); info.Username != "" {
-			text += "\n" + t.I18nBot("tgbot.shop.tunnelLogin", "User=="+info.Username, "Pass=="+info.Password)
+			text += "\n\n" + t.I18nBot("tgbot.shop.tunnelLogin", "User=="+info.Username, "Pass=="+info.Password)
+			if subURL != "" {
+				text += "\n" + t.I18nBot("tgbot.shop.ovpnProfile", "URL=="+strings.TrimRight(subURL, "/")+"/openvpn")
+			}
 		} else if l2, _ := (&service.L2TPService{}).ClientInfo(order.ClientEmail, ""); l2.Username != "" {
-			text += "\n" + t.I18nBot("tgbot.shop.tunnelLogin", "User=="+l2.Username, "Pass=="+l2.Password)
+			text += "\n\n" + t.I18nBot("tgbot.shop.tunnelLogin", "User=="+l2.Username, "Pass=="+l2.Password)
 		}
 	}
 	return text
+}
+
+// parseSalesIDs reads the sales admins' Telegram IDs; anything that is not a positive number is skipped.
+func parseSalesIDs(raw string) []int64 {
+	var ids []int64
+	for part := range strings.SplitSeq(raw, ",") {
+		if id, err := strconv.ParseInt(strings.TrimSpace(part), 10, 64); err == nil && id > 0 && !slices.Contains(ids, id) {
+			ids = append(ids, id)
+		}
+	}
+	return ids
+}
+
+func salesSnapshot() []int64 {
+	tgBotMutex.Lock()
+	defer tgBotMutex.Unlock()
+	return slices.Clone(salesIds)
+}
+
+// isSalesAdmin reports a sales admin: they approve and reject orders and nothing else.
+func isSalesAdmin(tgID int64) bool { return slices.Contains(salesSnapshot(), tgID) }
+
+// isShopStaff is who may decide an order: the admins and the sales admins.
+func isShopStaff(tgID int64) bool { return checkAdmin(tgID) || isSalesAdmin(tgID) }
+
+// shopStaff lists every chat that hears about orders, once each.
+func shopStaff() []int64 {
+	staff := adminSnapshot()
+	for _, id := range salesSnapshot() {
+		if !slices.Contains(staff, id) {
+			staff = append(staff, id)
+		}
+	}
+	return staff
+}
+
+// screenPendingOrders shows each waiting order with its approve / reject buttons.
+func (t *Tgbot) screenPendingOrders(chatID int64) {
+	orders, err := (&service.ShopService{}).ListPendingOrders(10)
+	if err != nil || len(orders) == 0 {
+		t.SendMsgToTgbot(chatID, t.I18nBot("tgbot.shop.noPending"))
+		return
+	}
+	for i := range orders {
+		t.sendOrderTo(chatID, &orders[i])
+	}
+}
+
+// notifyStaffDecision tells the other staff who decided an order and how.
+func (t *Tgbot) notifyStaffDecision(order *model.ShopOrder, approve bool, byName string, exceptChat int64) {
+	key := "tgbot.shop.staffRejected"
+	if approve {
+		key = "tgbot.shop.staffApproved"
+	}
+	text := t.I18nBot(key, "Id=="+strconv.Itoa(order.Id), "By=="+html.EscapeString(byName))
+	for _, chat := range shopStaff() {
+		if chat != exceptChat {
+			t.SendMsgToTgbot(chat, text)
+		}
+	}
 }

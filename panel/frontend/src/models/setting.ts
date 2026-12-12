@@ -56,6 +56,7 @@ export class AllSetting {
   tgBotToken = '';
   tgBotAPIServer = '';
   tgBotChatId = '';
+  tgBotSalesIds = '';
   tgRunTime = '@daily';
   tgBotBackup = false;
   tgCpu = 80;
@@ -223,6 +224,7 @@ export class AllSetting {
   discordBotToken = '';
   discordChannelId = '';
   discordAdminIds = '';
+  discordSalesIds = '';
   discordRunTime = '@daily';
   discordBotBackup = false;
   discordCpu = 80;

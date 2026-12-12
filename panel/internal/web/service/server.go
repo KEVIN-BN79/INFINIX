@@ -652,6 +652,17 @@ func (s *ServerService) resolvePublicIPsInBackground() <-chan struct{} {
 	return done
 }
 
+// PublicIPv4 is the server's public IPv4 address, or "" when it is unknown.
+// The first call may wait for the lookup; later calls read the cache.
+func (s *ServerService) PublicIPv4() string {
+	s.resolvePublicIPs()
+	ip, _ := s.publicIPs()
+	if ip == "N/A" {
+		return ""
+	}
+	return ip
+}
+
 func (s *ServerService) publicIPs() (ipv4 string, ipv6 string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

@@ -12,6 +12,7 @@ import (
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/util/wirecodec"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/middleware"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/service"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/service/panel"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/session"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/web/websocket"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/xray"
@@ -140,7 +141,14 @@ func (a *InboundController) getAllInboundLinks(c *gin.Context) {
 // Avoids shipping per-client settings and traffic stats just to fill a dropdown.
 func (a *InboundController) getInboundOptions(c *gin.Context) {
 	user := session.GetLoginUser(c)
-	options, err := a.inboundService.GetInboundOptions(user.Id)
+	ownerID := user.Id
+	if session.IsSales(user) {
+		// Inbounds belong to the main admin; a sales admin only picks names for a plan.
+		if owner, err := (&panel.UserService{}).GetFirstUser(); err == nil {
+			ownerID = owner.Id
+		}
+	}
+	options, err := a.inboundService.GetInboundOptions(ownerID)
 	if err != nil {
 		jsonMsg(c, I18nWeb(c, "pages.inbounds.toasts.obtain"), err)
 		return

@@ -68,7 +68,8 @@ func (a *XUIController) HandleNoRoutePanelSPA(c *gin.Context) bool {
 		return false
 	}
 
-	if !session.IsLogin(c) {
+	user := session.GetLoginUser(c)
+	if user == nil {
 		if isAjax(c) {
 			pureJsonMsg(c, http.StatusUnauthorized, false, I18nWeb(c, "pages.login.loginAgain"))
 		} else {
@@ -76,6 +77,10 @@ func (a *XUIController) HandleNoRoutePanelSPA(c *gin.Context) bool {
 			c.Redirect(http.StatusTemporaryRedirect, c.GetString("base_path"))
 		}
 		c.Abort()
+		return true
+	}
+	if session.IsSales(user) && !salesPageAllowed(c) {
+		denySalesPage(c)
 		return true
 	}
 

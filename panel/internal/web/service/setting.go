@@ -104,6 +104,7 @@ var defaultValueMap = map[string]string{
 	"tgBotProxy":                  "",
 	"tgBotAPIServer":              "",
 	"tgBotChatId":                 "",
+	"tgBotSalesIds":               "",
 	"tgRunTime":                   "@daily",
 	"tgBotBackup":                 "false",
 	"tgCpu":                       "80",
@@ -252,6 +253,8 @@ var defaultValueMap = map[string]string{
 	// Generated per-client OpenVPN logins; not part of AllSetting, never sent to the settings form.
 	openvpnCredentialsKey: "{}",
 	shopConfigKey:         "{}",
+	filterConfigKey:       "{}",
+	filterStateKey:        "{}",
 	"tgUserLangs":         "{}",
 	"devChannelEnable":    "false",
 
@@ -305,6 +308,7 @@ var defaultValueMap = map[string]string{
 	"discordBotToken":      "",
 	"discordChannelId":     "",
 	"discordAdminIds":      "",
+	"discordSalesIds":      "",
 	"discordRunTime":       "@daily",
 	"discordBotBackup":     "false",
 	"discordCpu":           "80",
@@ -1813,6 +1817,16 @@ func (s *SettingService) GetDiscordChannelId() (string, error) {
 
 func (s *SettingService) SetDiscordChannelId(value string) error {
 	return s.setString("discordChannelId", value)
+}
+
+// GetTgBotSalesIds lists the Telegram users who may only handle shop orders.
+func (s *SettingService) GetTgBotSalesIds() (string, error) {
+	return s.getString("tgBotSalesIds")
+}
+
+// GetDiscordSalesIds lists the Discord users who may only handle shop orders.
+func (s *SettingService) GetDiscordSalesIds() (string, error) {
+	return s.getString("discordSalesIds")
 }
 
 func (s *SettingService) GetDiscordAdminIds() (string, error) {
