@@ -18,8 +18,9 @@ All paths below are relative to `panel/` unless they start with `/` (server path
 
 INFINIX Panel is a web panel for running and managing [Xray-core](https://github.com/XTLS/Xray-core)
 servers: inbounds, clients, traffic quotas, expiry dates, subscriptions, multi-node,
-routing, Telegram / Discord bots, email alerts and a REST + MCP API. It is a rebranded
-fork of 3x-ui (GPL-3.0).
+routing, Telegram / Discord / WeChat bots and alerts, email alerts, a Telegram shop and a
+REST + MCP API. It is a rebranded fork of 3x-ui (GPL-3.0). Current version: see
+`internal/config/version` (3.16.3 at the time of writing).
 
 The Go backend is the source of truth. It stores inbounds, clients and settings in a DB,
 renders an Xray JSON config from that state, supervises the Xray child process and exposes
@@ -35,8 +36,15 @@ UI. A second, separate HTTP server hands out **subscription links** to end users
 | Xray-core        | supervised by `internal/xray`     | The proxy engine; a child process                    | per inbound       |
 | mtg-multi        | supervised by `internal/mtproto`  | MTProto proxy, one process per MTProto inbound       | per inbound       |
 | tuic-server      | supervised by `internal/tuic`     | TUIC v5 sidecar + native Go UDP relay metering       | per inbound       |
-| OpenVPN          | `internal/openvpn`                | OpenVPN server managed via its management interface  | per inbound       |
-| L2TP             | `internal/l2tp`                   | strongSwan IKEv1 PSK + xl2tpd + pppd, into Xray      | 1701/500/4500     |
+| OpenVPN          | `internal/openvpn`                | One OpenVPN server (management socket + PKI), driven by `openvpn*` settings | `openvpnPort` (1194) |
+| L2TP             | `internal/l2tp`                   | One strongSwan IKEv1 PSK + xl2tpd + pppd server, driven by `l2tp*` settings | 1701/500/4500     |
+
+OpenVPN and L2TP are **not inbounds**. Each is a single global server switched on by
+settings (`openvpnEnable`, `l2tpEnable`); its users live in the `openvpnClients` /
+`l2tpClients` settings and are matched to panel clients by `service/openvpn.go` and
+`service/l2tp.go`. Their traffic leaves through `openvpnOutbound` / `l2tpOutbound`
+(any Xray outbound, or a V2Ray inbound via `internal/tproxy/`). Reconciled every 10 s by
+`openvpn_job` / `l2tp_job`.
 
 AmneziaWG runs **in-process** (`internal/amneziawgnet/`: amneziawg-go over a gVisor
 userspace netstack) or through the kernel module (`internal/amneziawgkern/`). Its
@@ -47,7 +55,7 @@ panel's routing picks the outbound.
 ### Inbound protocols
 
 `model.Protocol` (`internal/database/model/model.go`): `vmess`, `vless`, `trojan`,
-`shadowsocks`, `wireguard`, `hysteria`, `http`, `mixed`, `tunnel`, `tun`, `mtproto`,
+`shadowsocks`, `wireguard`, `hysteria`, `http`, `mixed`, `tunnel`, `mtproto`,
 `amneziawg`, `tuic`, `masque`. Pseudo-protocols that Xray does not know (for example
 `amneziawg` outbounds) are rewritten into loopback SOCKS bridges at config-generation time.
 
@@ -72,7 +80,8 @@ panel's routing picks the outbound.
   (`mattn/go-sqlite3`) needs a C compiler: `CGO_ENABLED=0` builds fail.
 - robfig/cron/v3 (seconds precision) for background jobs.
 - `xtls/xray-core` imported for config types and the gRPC stats/handler/router API.
-- Telegram bot (`mymmrac/telego`), Discord bot (REST v10 + Gateway v10), SMTP email.
+- Telegram bot (`mymmrac/telego`), Discord bot (REST v10 + Gateway v10), WeChat / WeCom
+  webhook notifier, SMTP email.
 - i18n via `nicksnyder/go-i18n`; gopsutil, go-qrcode, gotp (TOTP 2FA).
 - MCP server on the official go-sdk.
 
@@ -173,7 +182,10 @@ panel/
 │       ├── web.go               initRouter (all routes) + startTask (all cron jobs)
 │       ├── controller/          HTTP handlers, one file per resource
 │       ├── service/             business logic (InboundService, XrayService, NodeService, …)
-│       │   ├── tgbot/ discord/ email/   notifiers
+│       │   ├── tgbot/ discord/ email/ wechat/   notifiers (tgbot/ also runs the shop screens)
+│       │   ├── shop.go          Telegram shop: plans, orders, approve/reject, fulfilment
+│       │   ├── sub_balancer.go  client-side JSON-subscription balancers
+│       │   ├── openvpn.go l2tp.go   settings ↔ server + client mapping
 │       │   ├── integration/     WARP / Nord / PIA providers
 │       │   ├── outbound/        outbound config service
 │       │   └── panel/           admin user, API tokens, WS push
@@ -255,6 +267,17 @@ Periodic resets: `job/periodic_traffic_reset_job.go` keyed off `Inbound.TrafficR
 MTProto quotas live in the sidecar too: a panel-side reset also calls
 `POST /secrets/{name}/reset-quota` on mtg-multi.
 
+### 5.10 Telegram shop
+
+`service/shop.go` (`ShopService`) owns plans, orders and approval; REST under the shop
+controller (`/plans`, `/plans/save`, `/orders`, `/config`). Users buy through the Telegram
+bot (`service/tgbot/tgbot_shop.go`, callback payloads carry raw data because strangers have
+no hash-storage slot), send a receipt, and an admin approves in Telegram or Discord
+(`service/discord/shop.go`). `Approve` / `Reject` claim the order atomically (`claim`), then
+`fulfil` creates the logins the plan `Kind` asks for (`v2ray`, `openvpn`, `l2tp` or `all`)
+and delivers them. New-order announcements
+go to every registered announcer (`RegisterShopAnnouncer`: Discord, WeChat).
+
 ### 5.4 Background jobs
 
 Registered in `web.go` → `startTask()`; one struct with `Run()` per file in `internal/web/job/`.
@@ -270,11 +293,17 @@ Registered in `web.go` → `startTask()`; one struct with `Run()` per file in `i
 | `@every 10s`      | `mtproto_job`, `amneziawg_job`, `tuic_job`, `openvpn_job`, `l2tp_job` | reconcile sidecars / runtimes with enabled inbounds |
 | `@every 5m`       | `outbound_subscription_job`           | refresh outbound provider configs                       |
 | `@every 5m`       | `reap_sync_orphans_job`               | repair expiries, reap sync orphans                      |
-| `@every 10m`      | `clear_logs_job`                      | truncate Xray logs over 64 MiB                          |
-| `@hourly`/`@daily`/`@weekly` | `periodic_traffic_reset_job`, `warp_ip_job`, `clear_logs_job` | resets, WARP IP, log cleanup |
-| configurable      | `ldap_sync_job`, `stats_notify_job`, `discord_notify_job`, `wechat_notify_job` | only when enabled |
+| `@every 10m`      | `PruneXrayLogsJob` (in `clear_logs_job.go`) | truncate Xray access/error logs over 64 MiB       |
+| `@every 10m`      | `reality_watch_job`                   | check watched REALITY targets, replace a dead one       |
+| `@every 5m`       | `remote_routing_job`                  | keep remote Happ / Clash routing URLs warm              |
+| `@every 2m`       | `check_hash_storage`                  | expire Telegram bot callback hashes                     |
+| `@hourly`         | `warp_ip_job`, `periodic_traffic_reset_job("hourly")` | WARP IP rotation, hourly resets         |
+| `@daily`          | `ClearLogsJob`, `periodic_traffic_reset_job("daily")` and `("monthly")` | log cleanup, daily + due monthly resets |
+| `@weekly`         | `periodic_traffic_reset_job("weekly")` | weekly resets                                          |
+| configurable      | `ldap_sync_job` (default `@every 1m`), `stats_notify_job`, `discord_notify_job`, `wechat_notify_job` (default `@daily`) | only when enabled |
 | `@every 1m`       | `check_cpu_usage`, `check_memory_usage` | publish `cpu.high` / `memory.high` when an alarm is set |
-| other             | `reality_watch_job`, `remote_routing_job`, `external_traffic_inform`, `check_hash_storage`, `free_os_memory` | see each file |
+| every N minutes   | `free_os_memory` (`MemoryReleaseJob`) | only when `sys.MemoryReleaseIntervalMinutes() > 0`      |
+| helper            | `external_traffic_inform`, `ip_limit_allowlist`, `tuic_journal` | not cron entries: external traffic POSTs, IP-limit allowlist, TUIC journal parsing |
 
 Change *when* a job runs in `startTask()`; change *what* it does in the job file.
 
@@ -333,6 +362,12 @@ GORM models in `internal/database/model/`, registered for AutoMigrate in
 | `ClientRecord` (`clients`)      | persisted client                    | `Email` (unique), `SubID`, `UUID`, `TotalGB`, `ExpiryTime`, `LimitIP`, `Group`, `Reset` |
 | `ClientGroup` / `ClientInbound` | grouping + client↔inbound join      | `FlowOverride` |
 | `ClientExternalLink`            | extra links on a client             | `Kind`, `Value`, `Remark` |
+| `ClientHwid`                    | registered device ids per client    | HWID limit |
+| `ClientTrafficWindow` / `ClientChangeLog` | usage history + client change log | drive usage charts and merge/audit |
+| `ShopPlan` / `ShopOrder`        | Telegram shop catalogue + orders    | plan price/protocols; order status `pending` → `approved` / `rejected`, receipt |
+| `SubBalancer`                   | JSON-subscription balancer          | read per request by `internal/sub`, no Xray restart |
+| `HostTombstone`                 | deleted-host marker                 | keeps node sync from resurrecting hosts |
+| `TuicTrafficReceipt` / `XrayTrafficReceipt` | traffic dedup receipts  | stop double counting after retries |
 | `Host`                          | subscription host override          | `Address`, `Port`, `Sni`, `Path`, `Security`, `Fingerprint` |
 | `Node`                          | managed child panel                 | `Guid`, `Address`, `Status`, `TlsVerifyMode`, `PinnedCertSha256`, `ConfigDirty` |
 | `NodeClientTraffic`             | per-node traffic baseline           | anti double-count |
@@ -541,7 +576,11 @@ Definition of done: `make verify` passes and the diff is focused (refactors sepa
 | MTProto | `internal/mtproto/manager.go` | `job/mtproto_job.go` |
 | TUIC | `internal/tuic/` | `job/tuic_job.go` |
 | AmneziaWG | `internal/amneziawgnet/`, `internal/amneziawgkern/` | `job/amneziawg_job.go` |
-| OpenVPN / L2TP | `internal/openvpn/`, `internal/l2tp/` | `job/openvpn_job.go`, `job/l2tp_job.go` |
+| OpenVPN / L2TP | `internal/openvpn/`, `internal/l2tp/`, `service/openvpn.go`, `service/l2tp.go` | `job/openvpn_job.go`, `job/l2tp_job.go`, `openvpn*` / `l2tp*` settings |
+| Telegram shop / orders | `service/shop.go`, `service/tgbot/tgbot_shop.go` | `controller/shop.go`, `service/discord/shop.go`, `model.ShopPlan` / `ShopOrder` |
+| Sub balancer | `service/sub_balancer.go`, `controller/sub_balancer.go` | `internal/sub/`, `model.SubBalancer` |
+| WeChat notifications | `service/wechat/`, `service/setting_wechat.go` | `controller/wechat.go`, `job/wechat_notify_job.go` |
+| Settings 2FA modal | `frontend/src/pages/settings/TwoFactorModal.tsx` | `controller/index.go`, `service/panel/user.go` |
 | WARP / Nord / PIA | `service/integration/` | `internal/pia/` |
 | Telegram / Discord / email | `service/tgbot/`, `service/discord/`, `service/email/` | `internal/eventbus/` |
 | CPU / memory alerts | `job/check_cpu_usage.go`, `job/check_memory_usage.go` | `internal/eventbus/` |

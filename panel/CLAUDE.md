@@ -49,6 +49,10 @@ file locations when it can answer in one hop.
   over a gVisor userspace netstack, per-inbound reconcile manager, TCP/UDP
   relay into a loopback per-peer-auth SOCKS5 Xray inbound, port-forward
   listeners, per-peer IPv6 egress aliases.
+- `internal/openvpn/` / `internal/l2tp/` — one global OpenVPN server and one L2TP/IPsec
+  server, driven by the `openvpn*` / `l2tp*` settings (not inbounds); users live in the
+  `openvpnClients` / `l2tpClients` settings. `internal/tproxy/` redirects their traffic
+  into a loopback Xray TPROXY inbound so panel routing picks the exit.
 - `internal/pia/` — PIA WireGuard protocol client (auth, signed server list, `/addKey`).
 - `internal/sub/` — subscription server (raw / JSON / Clash).
 - `internal/eventbus/` — in-process pub/sub (outbound/node health, xray.crash,
@@ -58,9 +62,10 @@ file locations when it can answer in one hop.
 - `internal/web/` — Gin server (embeds `dist/` + `translation/`).
   - `controller/` — panel + REST API handlers; OpenAPI at /panel/api/openapi.json.
   - `service/` — business logic (InboundService, SettingService, XrayService,
-    node sync); subpackages tgbot/, discord/, email/, outbound/, panel/, integration/.
-  - `job/` — 19 cron jobs (traffic, fail2ban IP-limit, node heartbeat/sync, LDAP,
-    CPU/memory watchdogs, …); full table in `docs/architecture.md` §5.4.
+    node sync); subpackages tgbot/, discord/, email/, wechat/, outbound/, panel/,
+    integration/. `shop.go` is the Telegram shop (plans, orders, approval).
+  - `job/` — cron jobs (traffic, fail2ban IP-limit, node heartbeat/sync, OpenVPN/L2TP/
+    sidecar reconcile, LDAP, CPU/memory watchdogs, …); table in `docs/architecture.md` §5.4.
   - `middleware/`, `entity/`, `global/`, `session/` (CSRF), `network/`,
     `runtime/` (master/sub-node over mTLS), `websocket/`.
   - `mcp/` — MCP server at `POST /panel/api/mcp` (official go-sdk, stateless).
