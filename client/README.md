@@ -8,7 +8,7 @@
 
 V2Ray (VLESS + REALITY, VMess, Trojan, Shadowsocks) · OpenVPN · SSH · WireGuard
 
-[**⬇ Download v1.0.0**](https://github.com/KEVIN-BN79/INFINIX/releases/latest) ·
+[**⬇ Download v1.1.0**](https://github.com/KEVIN-BN79/INFINIX/releases/latest) ·
 [Website](https://prinfinix.online) ·
 [فارسی](#فارسی)
 
@@ -30,6 +30,7 @@ V2Ray (VLESS + REALITY, VMess, Trojan, Shadowsocks) · OpenVPN · SSH · WireGua
 - **No IP / DNS leaks** — IPv6 blocked, WebRTC/STUN through the tunnel, DNS over HTTPS inside the client.
 - **Three modes on Windows** — System proxy, Per-app (split tunnelling) and TUN (whole device).
 - **Subscriptions, share links, QR codes, .ovpn and .conf import**, smart location & latency test.
+- **Network tracer** (Windows) — live map and log of every connection, with the rule that routed it: proxy, direct, geo-location, blocked or DNS.
 - **Time & data usage** charts, live speed.
 - **Encrypted settings** on the device; local proxy is password-protected; core updates SHA-256 verified.
 - **6 languages** — English, فارسی, Русский, العربية, 中文, Türkçe (full RTL) · dark & light theme.
@@ -38,11 +39,11 @@ INFINIX Client is a **client**: it does not include servers. Use your own server
 
 ## Download
 
-All files are on the [**Releases page**](https://github.com/KEVIN-BN79/INFINIX/releases/latest).
+Windows: [**v1.1.0**](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.1.0) · Android: [**v1.0.0**](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.0.0).
 
 | Platform | File | Requirements |
 |---|---|---|
-| **Windows** | `InfinixClient-Setup-1.0.0.exe` | Windows 10 / 11 — one installer for 64-bit and 32-bit |
+| **Windows** | `InfinixClient-Setup-1.1.0.exe` | Windows 10 / 11 — one installer for 64-bit and 32-bit |
 | **Android** (most phones) | `InfinixClient-1.0.0-arm64-v8a.apk` | Android 11 or newer |
 | Android (older 32-bit phones) | `InfinixClient-1.0.0-armeabi-v7a.apk` | Android 11 or newer |
 | Android (emulators, Chromebooks) | `InfinixClient-1.0.0-x86_64.apk` | Android 11 or newer |
@@ -51,7 +52,7 @@ SHA-256 checksums are listed in each release. macOS, Linux and iOS versions are 
 
 ## Install on Windows
 
-1. Download **`InfinixClient-Setup-1.0.0.exe`** from the [latest release](https://github.com/KEVIN-BN79/INFINIX/releases/latest).
+1. Download **`InfinixClient-Setup-1.1.0.exe`** from the [latest release](https://github.com/KEVIN-BN79/INFINIX/releases/latest).
 2. Run it. If **Windows SmartScreen** shows *“Windows protected your PC”*, click **More info → Run anyway** (the installer is not code-signed yet).
 3. Follow the installer. It picks the 64-bit or 32-bit version automatically and creates Start-menu and desktop shortcuts.
 4. Open **INFINIX Client**, add a server — paste a share link or subscription URL, scan a QR code, or import a `.ovpn` / `.conf` file — and press the connect button.
@@ -102,6 +103,7 @@ MIT. Bundled third-party engines keep their own licenses (sing-box GPLv3, Xray M
 - **کیل‌سوییچ** و اتصال مجدد خودکار؛ لغو اتصال در هر لحظه
 - **بای‌پس ایران**: سایت‌ها و IPهای داخلی مستقیم، بقیه از کلاینت
 - بدون نشت IP و DNS (مسدود بودن IPv6، عبور WebRTC از تونل، DNS از طریق HTTPS)
+- **ردیاب شبکه** (ویندوز): نقشه و لاگ زنده هر اتصال همراه قانونی که مسیرش را تعیین کرده
 - سه حالت در ویندوز: پراکسی سیستم، برنامه به برنامه و TUN
 - اشتراک، لینک، QR کد، فایل .ovpn و .conf؛ انتخاب هوشمند سرور
 - ۶ زبان و تم روشن و تیره
@@ -109,17 +111,17 @@ MIT. Bundled third-party engines keep their own licenses (sing-box GPLv3, Xray M
 این برنامه **سرور ندارد**؛ سرور یا اشتراک خودتان را اضافه کنید.
 
 ### دانلود
-همه فایل‌ها در صفحه [**Releases**](https://github.com/KEVIN-BN79/INFINIX/releases/latest) هستند.
+ویندوز: [**نسخه 1.1.0**](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.1.0) · اندروید: [**نسخه 1.0.0**](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.0.0)
 
 | پلتفرم | فایل |
 |---|---|
-| ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | `InfinixClient-Setup-1.0.0.exe` |
+| ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | `InfinixClient-Setup-1.1.0.exe` |
 | اندروید — بیشتر گوشی‌ها | `InfinixClient-1.0.0-arm64-v8a.apk` |
 | اندروید — گوشی‌های قدیمی ۳۲ بیتی | `InfinixClient-1.0.0-armeabi-v7a.apk` |
 | اندروید — شبیه‌ساز و کروم‌بوک | `InfinixClient-1.0.0-x86_64.apk` |
 
 ### راهنمای نصب ویندوز
-1. فایل **`InfinixClient-Setup-1.0.0.exe`** را دانلود کنید.
+1. فایل **`InfinixClient-Setup-1.1.0.exe`** را دانلود کنید.
 2. اجرا کنید. اگر پیغام آبی **Windows protected your PC** آمد، روی **More info** و بعد **Run anyway** بزنید (فایل نصب هنوز امضای دیجیتال ندارد).
 3. مراحل نصب را ادامه دهید؛ نسخه ۶۴ یا ۳۲ بیتی خودکار انتخاب می‌شود.
 4. برنامه را باز کنید، سرور اضافه کنید (لینک، اشتراک، QR کد یا فایل .ovpn / .conf) و دکمه اتصال را بزنید.

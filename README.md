@@ -8,7 +8,7 @@
 ### Server management panel + Windows & Android client
 
 ![Panel](https://img.shields.io/badge/Panel-3.16.0-6C5CE7?style=for-the-badge)
-![Client](https://img.shields.io/badge/Client-1.0.0-00B894?style=for-the-badge)
+![Client](https://img.shields.io/badge/Client-Windows_1.1.0_%7C_Android_1.0.0-00B894?style=for-the-badge)
 ![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Electron](https://img.shields.io/badge/Electron-2B2E3A?style=for-the-badge&logo=electron&logoColor=9FEAF9)
@@ -94,16 +94,35 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 
 > 💡 کلاینت سرور ندارد: از سرورهای خودتان (مثلاً ساخته‌شده با پنل اینفینیکس) یا سابسکریپشن ارائه‌دهنده‌تان استفاده کنید.
 
-#### ⬇️ دانلود (نسخه 1.0.0)
+#### 🆕 تازه در ویندوز 1.1.0: ردیاب شبکه
+
+صفحه **ردیاب** زنده نشان می‌دهد هر برنامه به کجا وصل می‌شود، از چه مسیری می‌رود و **کدام قانون** آن مسیر را انتخاب کرده است.
+
+- 🗺️ **نقشه متحرک** اتصال‌ها: از برنامه تا قانون و مقصد
+- 🚦 **مسیر هر اتصال:** پروکسی، مستقیم، مسدود یا DNS
+- 🌍 **نوع قانون:** جغرافیایی (مثل IR)، دامنه، برنامه، شبکه محلی، مسدودی IPv6، محافظ نشت UDP و پیش‌فرض
+- 📋 **لاگ زنده** با زمان، برنامه، مقصد، قانون و حجم؛ همراه فیلتر، جستجو و دکمه توقف
+- 🔒 اطلاعات فقط روی سیستم خودتان می‌ماند و ردیاب فقط وقتی صفحه‌اش باز است کار می‌کند
+
+> جزئیات کامل با هسته sing-box نمایش داده می‌شود؛ هسته Xray فقط مقصد و مسیر را گزارش می‌کند.
+
+🛠️ **بهبودهای دیگر:** لوگوی درست برنامه‌ها، رفع پرپر زدن بخش «برنامه‌هایی که از کلاینت استفاده می‌کنند» و لاگ سبک‌تر با مصرف کمتر CPU.
+
+<p align="center">
+  <img src="screenshots/client/dark-trace-fa.png" width="49%" alt="ردیاب شبکه">
+  <img src="screenshots/client/dark-live-apps.png" width="49%" alt="برنامه‌هایی که از کلاینت استفاده می‌کنند">
+</p>
+
+#### ⬇️ دانلود (ویندوز 1.1.0 · اندروید 1.0.0)
 
 | 💻 سیستم | 📦 فایل |
 |---|---|
-| 🪟 ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | [InfinixClient-Setup-1.0.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-Setup-1.0.0.exe) |
+| 🪟 ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | [InfinixClient-Setup-1.1.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/InfinixClient-Setup-1.1.0.exe) |
 | 🤖 اندروید ۱۱ به بالا — بیشتر گوشی‌ها | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
 | 🤖 اندروید — گوشی‌های قدیمی ۳۲ بیتی | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
 | 🤖 اندروید — شبیه‌ساز و کروم‌بوک | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
 
-🔏 هش فایل‌ها: [SHA256SUMS.txt](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 همه فایل‌ها: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.0.0)
+🔏 هش فایل‌ها: [ویندوز](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/SHA256SUMS.txt) · [اندروید](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 همه فایل‌ها: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
 
 - 🪟 **ویندوز:** فایل نصب را اجرا کنید. هنوز امضای دیجیتال ندارد؛ اگر پیام «Windows protected your PC» آمد، *More info* و بعد *Run anyway* را بزنید.
 - 🤖 **اندروید:** فایل APK را باز کنید و اجازه «نصب برنامه‌های ناشناس» را به مرورگر یا فایل‌منیجر بدهید. بار اول اتصال، درخواست اتصال اندروید را تأیید کنید.
@@ -186,16 +205,35 @@ At the end the installer prints the panel address and login (also saved in `/etc
 
 > 💡 The client does not include servers: use your own servers (for example from INFINIX Panel) or a subscription from your provider.
 
-#### ⬇️ Download (version 1.0.0)
+#### 🆕 New in Windows 1.1.0: Network tracer
+
+The **Tracer** page shows live where every app connects, which way the traffic goes, and **which rule** chose that route.
+
+- 🗺️ **Animated map** of connections: app → rule → destination
+- 🚦 **Route of each connection:** proxy, direct, blocked or DNS
+- 🌍 **Rule type:** geo-location (for example IR), domain, app, local network, IPv6 block, UDP leak guard and default
+- 📋 **Live log** with time, app, destination, rule and data used, plus filters, search and pause
+- 🔒 Everything stays on your computer, and the tracer works only while its page is open
+
+> Full details need the sing-box core; the Xray core reports only the destination and route.
+
+🛠️ **Also improved:** correct app logos, no more flicker in "Apps using the client", and lighter logging that uses less CPU.
+
+<p align="center">
+  <img src="screenshots/client/dark-trace.png" width="49%" alt="Network tracer, dark theme">
+  <img src="screenshots/client/light-trace.png" width="49%" alt="Network tracer, light theme">
+</p>
+
+#### ⬇️ Download (Windows 1.1.0 · Android 1.0.0)
 
 | 💻 Platform | 📦 File |
 |---|---|
-| 🪟 Windows 10 / 11 (64 and 32-bit) | [InfinixClient-Setup-1.0.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-Setup-1.0.0.exe) |
+| 🪟 Windows 10 / 11 (64 and 32-bit) | [InfinixClient-Setup-1.1.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/InfinixClient-Setup-1.1.0.exe) |
 | 🤖 Android 11+ — most phones | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
 | 🤖 Android 11+ — older 32-bit phones | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
 | 🤖 Android 11+ — emulators, Chromebooks | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
 
-🔏 Checksums: [SHA256SUMS.txt](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 All files: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases/tag/v1.0.0)
+🔏 Checksums: [Windows](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/SHA256SUMS.txt) · [Android](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 All files: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
 
 - 🪟 **Windows:** run the installer. It is not code-signed yet: on "Windows protected your PC" choose *More info → Run anyway*.
 - 🤖 **Android:** open the APK and allow "install unknown apps" for your browser or file manager. Accept the connection request the first time you connect.
