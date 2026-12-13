@@ -200,10 +200,11 @@ panel/
 │   └── src/
 │       ├── main.tsx, routes/panelRoutes.tsx   entry + single route list
 │       ├── entries/             login.tsx, subpage.tsx
-│       ├── pages/               inbounds, clients, nodes, hosts, xray, index, settings, groups, sub, api-docs …
+│       ├── pages/               inbounds, clients, nodes, hosts, xray, index, settings, groups, shop, migration, openvpn, traffic-map, sub, api-docs …
 │       ├── api/                 HTTP, QueryProvider, queryKeys, websocket bridge, queries/
 │       ├── schemas/             Zod schemas — source of truth for the xray config model
 │       ├── generated/           GENERATED from Go — never edit
+│       ├── components/shadcn/   shadcn/ui components used by the migrated pages (§11)
 │       ├── components/ lib/ hooks/ layouts/ i18n/ utils/ styles/
 │       └── test/                Vitest, golden fixtures, contract tests
 ├── tools/openapigen/            Go → TS/Zod/JSON-schema generator (StructAllow allowlist)
@@ -266,73 +267,6 @@ reset on a node is queued in `model.NodePendingReset` and replayed until the nod
 Periodic resets: `job/periodic_traffic_reset_job.go` keyed off `Inbound.TrafficReset`.
 MTProto quotas live in the sidecar too: a panel-side reset also calls
 `POST /secrets/{name}/reset-quota` on mtg-multi.
-
-### 5.10 Telegram shop
-
-`service/shop.go` (`ShopService`) owns plans, orders and approval; REST under the shop
-controller (`/plans`, `/plans/save`, `/orders`, `/config`). Users buy through the Telegram
-bot (`service/tgbot/tgbot_shop.go`, callback payloads carry raw data because strangers have
-no hash-storage slot), send a receipt, and an admin approves in Telegram or Discord
-(`service/discord/shop.go`). `Approve` / `Reject` claim the order atomically (`claim`), then
-`fulfil` creates the logins the plan `Kind` asks for (`v2ray`, `openvpn`, `l2tp` or `all`)
-and delivers them. New-order announcements
-go to every registered announcer (`RegisterShopAnnouncer`: Discord, WeChat).
-
-Later additions (all hook-based, so the bots never import each other):
-
-- **Plan limit.** `ShopPlan.LimitIP` is the simultaneous-user limit of the created client
-  (enforced for V2Ray, OpenVPN and L2TP) and is shown in the bot's plan text.
-- **Sales on/off.** `ShopService.SetEnabled` flips only `ShopConfig.Enabled`, so sales admins may
-  use it (`POST /shop/enabled`, Telegram `shop:toggle:on|off`, Discord `!shop on|off`). A change
-  is announced through `RegisterShopStateAnnouncer` (Telegram staff, Discord, WeChat).
-- **Roles.** `model.User.Role` is `admin` or `sales`. A sales admin (panel account with its own
-  2FA secret in `User.TwoFactorToken`, managed by `service/panel/sales_admin.go` and
-  `/salesAdmins*`) may only reach `/panel/shop`, plans/orders/config-read and
-  `/inbounds/options`; the whole whitelist is `salesAPIAllowed` in `controller/api.go`, plus
-  `salesPageAllowed` (pages) and the websocket refusal. In the bots, `tgBotSalesIds` /
-  `discordSalesIds` name sales staff who may list, approve and reject orders (Telegram
-  `isShopStaff`, Discord `isSales`: `!orders`, `!approve`, `!reject`, `!shop`).
-- **Support chat.** `service/support.go` + `support_hooks.go` (`SupportThread`,
-  `SupportMessage`; hard caps: 1000 chars, 100 messages per thread, 30 customer messages an
-  hour, 500 open threads, closed threads pruned after 30 days). Customers write in the
-  Telegram bot (`sup:` callbacks, states `support_chat` / `support_reply:<id>`); admins reply,
-  close or delete there or with Discord `!tickets/!ticket/!reply/!close/!delete`; WeChat only
-  announces. Delivery goes through `SetSupportDeliverer`.
-- **Bot languages.** `tgbot_lang.go`: every locale of `internal/web/translation` is selectable
-  per user (`tgUserLangs` setting); the menu key text is matched in all languages.
-
-**Latest additions (shop delivery, orders in panel, PKI in backup).**
-- Delivery (`tgbot_shop.go` `sendShopOutcome`): v2ray/all = one photo message, QR first and the delivery text as its caption (<=1024 runes, else text then QR); `all` = a single subscription link that holds every service; `openvpn` = text (link + login) then the `.ovpn` file, no QR; `l2tp` = link only, no QR/login. Account creation is per plan kind (`shop.go` `fulfil`).
-- Subscription link host (`buildSubscriptionURLs`): subDomain, webDomain, domain read from the sub cert, from the web cert, then public IP. Port/path always the sub's, never the panel's base path.
-- Panel can approve/reject orders: `POST /panel/api/shop/orders/:id/decide {approve}` (admin and sales; whitelisted in `salesAPIAllowed`), same `ShopService.Decide` the bots use.
-- OpenVPN CA is mirrored into setting `openvpnPki` (`openvpn.PKILoad/PKISave`, wired in `service/openvpn_pki_store.go`); the stored copy wins on `EnsurePKI`, so a DB backup/migration keeps customers' profiles valid.
-- OpenVPN/L2TP pages re-read settings + clients every 10 s (bots add users behind the page's back).
-- Help page has a "migration" section (`pages.help.sections.migration`).
-- Customer bot menu: one row per bought config (`screenClientHome`); tapping opens `screenClientLinks`, or `screenTunnelInfo` (`screen_client_tunnel.go`) for OpenVPN/L2TP-only configs (login/PSK in `<code>`, `.ovpn` file). "Get one" and invite-link buttons are gone. Every config screen has a one-tap copy button (`copySubRow`, Telegram `copy_text`).
-- Sales reopen: `ShopService.setEnabled(true, true)` also notices past buyers (`MigrationReopened`); migration restore passes false (own notice).
-- Filter freeze (`service/filter_freeze.go`): a blocked check snapshots usage and sets `filterFreeze`; `disableInvalidClients` skips while `IsFrozen()`; `Unfreeze` (on migration restore or when the block lifts) adds the elapsed days (ceil) and used bytes back, also for clients with no inbound. State lives in the DB so it travels with a backup.
-- Direct countries: plain subscriptions now carry a Happ/INCY `Routing` header built by `happDirectRouting` (JSON/Clash already had rules).
-- Panel: order approve/reject buttons post JSON to `/shop/orders/:id/decide`; shop and migration pages restyled (rounded status tags, step cards).
-
-### 5.11 Migration and filter check
-
-`service/migration.go` + `controller/migration.go` (`/panel/api/migration/*`, panel page
-`/migration`). Moving servers: (1) old panel `POST /migration/announce` closes sales and tells
-every Telegram customer (orders, clients with `tgId`, support threads) that servers are being
-changed; (2) `GET /server/getDb` exports everything (bot tokens and settings included, so the
-bots reconnect by themselves); (3) new panel `POST /server/importDB`; (4) `POST /migration/restore`
-opens sales, resends config + QR + remaining days to customers with an active client and tells
-past buyers service is back. Sending is paced (40 ms), single-flight and capped at 20000
-people; Telegram plugs in with `SetMigrationSender`. Turn the old server's bots off: two
-servers polling one token fight each other.
-
-`service/filter_check.go` asks check-host.net (probe nodes per country) to open TCP
-connections to this server's public IP on the panel port and up to two enabled TCP inbounds.
-All probes failing = blocked. `FilterConfig{country, auto}` lives in the `filterCheckConfig`
-setting; `job.FilterCheckJob` runs every 30 minutes when `auto` is on and calls the
-announcers registered with `RegisterFilterAnnouncer` on a new block (Telegram admins, Discord,
-WeChat). Manual checks: panel page, Telegram maintenance menu, Discord `!filter <cc>`. It sends
-the server IP to a third party, so it only runs when an admin asks or enables auto.
 
 ### 5.4 Background jobs
 
@@ -403,6 +337,82 @@ every client's FakeTLS secret (`[secrets]`), per-client ad-tags (`[secret-ad-tag
 per-client quota/expiry (`[secret-limits]`, from `totalGB` / `expiryTime`). Edits are
 hot-applied through its management API (`PUT /secrets`, bearer token); older binaries fall
 back to a process restart.
+
+### 5.10 Telegram shop
+
+`service/shop.go` (`ShopService`) owns plans, orders and approval; REST under the shop
+controller (`/plans`, `/plans/save`, `/orders`, `/config`). Users buy through the Telegram
+bot (`service/tgbot/tgbot_shop.go`, callback payloads carry raw data because strangers have
+no hash-storage slot), send a receipt, and an admin approves in Telegram or Discord
+(`service/discord/shop.go`). `Approve` / `Reject` claim the order atomically (`claim`), then
+`fulfil` creates the logins the plan `Kind` asks for (`v2ray`, `openvpn`, `l2tp` or `all`)
+and delivers them. New-order announcements
+go to every registered announcer (`RegisterShopAnnouncer`: Discord, WeChat).
+
+Later additions (all hook-based, so the bots never import each other):
+
+- **Plan limit.** `ShopPlan.LimitIP` is the simultaneous-user limit of the created client
+  (enforced for V2Ray, OpenVPN and L2TP) and is shown in the bot's plan text.
+- **Sales on/off.** `ShopService.SetEnabled` flips only `ShopConfig.Enabled`, so sales admins may
+  use it (`POST /shop/enabled`, Telegram `shop:toggle:on|off`, Discord `!shop on|off`). A change
+  is announced through `RegisterShopStateAnnouncer` (Telegram staff, Discord, WeChat).
+- **Roles.** `model.User.Role` is `admin` or `sales`. A sales admin (panel account with its own
+  2FA secret in `User.TwoFactorToken`, managed by `service/panel/sales_admin.go` and
+  `/salesAdmins*`) may only reach `/panel/shop`, plans/orders/config-read and
+  `/inbounds/options`; the whole whitelist is `salesAPIAllowed` in `controller/api.go`, plus
+  `salesPageAllowed` (pages) and the websocket refusal. In the bots, `tgBotSalesIds` /
+  `discordSalesIds` name sales staff who may list, approve and reject orders (Telegram
+  `isShopStaff`, Discord `isSales`: `!orders`, `!approve`, `!reject`, `!shop`).
+- **Support chat.** `service/support.go` + `support_hooks.go` (`SupportThread`,
+  `SupportMessage`; hard caps: 1000 chars, 100 messages per thread, 30 customer messages an
+  hour, 500 open threads, closed threads pruned after 30 days). Customers write in the
+  Telegram bot (`sup:` callbacks, states `support_chat` / `support_reply:<id>`); admins reply,
+  close or delete there or with Discord `!tickets/!ticket/!reply/!close/!delete`; WeChat only
+  announces. Delivery goes through `SetSupportDeliverer`.
+- **Bot languages.** `tgbot_lang.go`: every locale of `internal/web/translation` is selectable
+  per user (`tgUserLangs` setting); the menu key text is matched in all languages.
+
+**Delivery, panel orders, PKI in backups:**
+
+- Delivery (`tgbot_shop.go` `sendShopOutcome`): v2ray/all = one photo message, QR first and the delivery text as its caption (<=1024 runes, else text then QR); `all` = a single subscription link that holds every service; `openvpn` = text (link + login) then the `.ovpn` file, no QR; `l2tp` = link only, no QR/login. Account creation is per plan kind (`shop.go` `fulfil`).
+- Subscription link host (`buildSubscriptionURLs`): subDomain, webDomain, domain read from the sub cert, from the web cert, then public IP. Port/path always the sub's, never the panel's base path.
+- Panel can approve/reject orders: `POST /panel/api/shop/orders/:id/decide {approve}` (admin and sales; whitelisted in `salesAPIAllowed`), same `ShopService.Decide` the bots use.
+- OpenVPN CA is mirrored into setting `openvpnPki` (`openvpn.PKILoad/PKISave`, wired in `service/openvpn_pki_store.go`); the stored copy wins on `EnsurePKI`, so a DB backup/migration keeps customers' profiles valid.
+- OpenVPN/L2TP pages re-read settings + clients on open and every 30 s while nothing is unsaved (bots add users behind the page's back); the server status refreshes every 10 s.
+- Help page has a "migration" section (`pages.help.sections.migration`).
+- Customer bot menu: one row per bought config (`screenClientHome`); tapping opens `screenClientLinks`, or `screenTunnelInfo` (`screen_client_tunnel.go`) for OpenVPN/L2TP-only configs (login/PSK in `<code>`, `.ovpn` file). "Get one" and invite-link buttons are gone. Every config screen has a one-tap copy button (`copySubRow`, Telegram `copy_text`).
+- Sales reopen: `ShopService.setEnabled(true, true)` also notices past buyers (`MigrationReopened`); migration restore passes false (own notice).
+- Filter freeze (`service/filter_freeze.go`): a blocked check snapshots usage and sets `filterFreeze`; `disableInvalidClients` skips while `IsFrozen()`; `Unfreeze` (on migration restore or when the block lifts) adds the elapsed days (ceil) and used bytes back, also for clients with no inbound. State lives in the DB so it travels with a backup.
+- Direct countries (`internal/sub/direct_countries.go`): a plain link cannot carry routing, so with a country chosen the normal link serves JSON to the apps in `directJSONUserAgent` and Clash YAML to Clash apps, even when those formats are off. Happ/INCY get a `Routing` header from `happDirectRouting`.
+
+### 5.11 Migration and filter check
+
+`service/migration.go` + `controller/migration.go` (`/panel/api/migration/*`, panel page
+`/migration`). Moving servers: (1) old panel `POST /migration/announce` closes sales and tells
+every Telegram customer (orders, clients with `tgId`, support threads) that servers are being
+changed; (2) `GET /server/getDb` exports everything (bot tokens and settings included, so the
+bots reconnect by themselves); (3) new panel `POST /server/importDB`; (4) `POST /migration/restore`
+opens sales, resends config + QR + remaining days to customers with an active client and tells
+past buyers service is back. Sending is paced (40 ms), single-flight and capped at 20000
+people; Telegram plugs in with `SetMigrationSender`. Turn the old server's bots off: two
+servers polling one token fight each other.
+
+`service/filter_check.go` asks check-host.net (probe nodes per country) to open TCP
+connections to this server's public IP on the panel port and up to two enabled TCP inbounds.
+All probes failing = blocked. `FilterConfig{country, auto}` lives in the `filterCheckConfig`
+setting; `job.FilterCheckJob` runs every 30 minutes when `auto` is on and calls the
+announcers registered with `RegisterFilterAnnouncer` on a new block (Telegram admins, Discord,
+WeChat). Manual checks: panel page, Telegram maintenance menu, Discord `!filter <cc>`. It sends
+the server IP to a third party, so it only runs when an admin asks or enables auto.
+
+### 5.12 Traffic map
+
+Panel page `/traffic-map` (`frontend/src/pages/traffic-map/`): inbounds → this server → its
+destination servers on a canvas, plus a table of the last 200 samples with the busiest clients.
+It is frontend-only: `useTrafficMap.ts` reads the existing `traffic` WebSocket event and
+`topology.ts` (pure, tested by `src/test/traffic-topology.test.ts`) builds the graph. Xray
+reports no inbound-to-outbound pairs, so every line goes through the server card. A client
+marked `~` was active on several inbounds in one poll: its size is the total.
 
 ---
 
@@ -587,7 +597,18 @@ Definition of done: `make verify` passes and the diff is focused (refactors sepa
 
 ## 11. Frontend conventions
 
-- shadcn components (`src/components/shadcn`, `tw:` Tailwind prefix) on migrated pages, Ant Design 6 on the rest. Function components + hooks.
+- **Two UI layers, one palette.** Sidebar, login, dashboard, clients, traffic map, shop, migration
+  and OpenVPN/L2TP use shadcn components from `src/components/shadcn`. Every other page, and the
+  large edit forms, stay on Ant Design 6. New screens use shadcn. Function components + hooks.
+- Tailwind 4 classes carry the `tw:` prefix (`tw:flex`) and there is no preflight; the small reset
+  in `styles/shadcn.css` only touches elements with `data-slot`. Use logical utilities
+  (`tw:ms-2`, `tw:text-start`), never left/right ones.
+- Colours live once, in `styles/infinix.css` (light, dark, ultra-dark). `--ix-*` variables and the
+  Ant Design tokens in `hooks/useTheme.tsx` map to them: change a colour there, not per page.
+- Ant Design injects an unlayered `a { color }`, so a link styled with Tailwind needs `!` on its
+  colour.
+- `subpage.html` (the end users' page) must not import `src/components/shadcn` or `radix-ui`: it is
+  opened on slow networks. `DirectionRoot` is therefore mounted by `main.tsx` and `login.tsx` only.
 - Form state: React Hook Form (`useForm` + `FormField` from `@/components/form/rhf`,
   `FormProvider`), per-field `rules={{ validate: rhfZodValidate(Schema.shape.field) }}`.
   AntD `<Form>` is only a layout wrapper (except FinalMask / Sniffing / Sockopt islands in
@@ -642,6 +663,9 @@ Definition of done: `make verify` passes and the diff is focused (refactors sepa
 | CPU / memory alerts | `job/check_cpu_usage.go`, `job/check_memory_usage.go` | `internal/eventbus/` |
 | Dead tunnel auto-restart | `internal/tunnelmonitor/` | `XUI_TUNNEL_HEALTH_*` |
 | DB migration / new column | `internal/database/db.go`, `migrate_data.go` | `model/model.go` |
+| Live traffic map | `frontend/src/pages/traffic-map/topology.ts`, `useTrafficMap.ts` | `job/xray_traffic_job.go` (the `traffic` event) |
+| Panel colours / theme | `frontend/src/styles/infinix.css`, `frontend/src/hooks/useTheme.tsx` | `frontend/src/styles/shadcn.css` |
+| Migration / filter check | `service/migration.go`, `service/filter_check.go`, `service/filter_freeze.go` | `controller/migration.go`, `frontend/src/pages/migration/` |
 | Cron schedule | `web.go` → `startTask()` | `job/*.go` |
 | Env vars / paths | `internal/config/config.go` | — |
 | Frontend screen | `frontend/src/pages/<area>/`, `routes/panelRoutes.tsx` | `frontend/src/api/queries/` |
