@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"html"
+	"net/url"
 	"slices"
 	"strconv"
 	"strings"
@@ -312,6 +313,14 @@ func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
 		subURL = ""
 	}
 	text := t.shopDelivery(order, subURL)
+	if order.Kind == "openvpn" || order.Kind == "l2tp" {
+		// A tunnel-only plan has nothing to scan: the login, then the .ovpn file.
+		t.SendMsgToTgbot(order.TgUserID, text)
+		if order.Kind == "openvpn" {
+			t.sendOvpnFile(order, subURL)
+		}
+		return
+	}
 	// One message: the QR is the picture and the delivery is its caption. Telegram caps a
 	// caption at 1024 characters; a longer delivery goes as text followed by the QR.
 	if subURL != "" && utf8.RuneCountInString(text) <= 1024 && t.sendShopQR(order.TgUserID, subURL, text) {
@@ -319,6 +328,28 @@ func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
 	}
 	t.SendMsgToTgbot(order.TgUserID, text)
 	t.sendShopQR(order.TgUserID, subURL, "")
+}
+
+// sendOvpnFile sends the customer's OpenVPN profile as a file, addressed to the
+// host the subscription link names.
+func (t *Tgbot) sendOvpnFile(order *model.ShopOrder, subURL string) {
+	bot := liveBot()
+	u, err := url.Parse(subURL)
+	if bot == nil || err != nil || u.Hostname() == "" {
+		return
+	}
+	info, err := (&service.OpenVPNService{}).ClientInfo(order.ClientEmail, u.Hostname())
+	if err != nil || info.Profile == "" {
+		logger.Warning("shop: OpenVPN profile unavailable:", err)
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+	defer cancel()
+	if _, err = bot.SendDocument(ctx, &telego.SendDocumentParams{
+		ChatID: tu.ID(order.TgUserID), Document: tu.FileFromBytes([]byte(info.Profile), info.FileName),
+	}); err != nil {
+		logger.Warning("shop: sending OpenVPN profile failed:", err)
+	}
 }
 
 // sendShopQR sends the subscription link as a QR code the customer can scan
