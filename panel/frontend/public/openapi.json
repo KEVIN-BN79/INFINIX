@@ -19958,6 +19958,60 @@
         }
       }
     },
+    "/panel/api/shop/orders/{id}/decide": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Approve or reject a pending order (sales admins may call it); approving creates the client and delivers it to the buyer. Body {\"approve\": true}.",
+        "operationId": "post_panel_api_shop_orders_id_decide",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Order id.",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object"
+              },
+              "example": {
+                "approve": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/shop/enabled": {
       "post": {
         "tags": [
