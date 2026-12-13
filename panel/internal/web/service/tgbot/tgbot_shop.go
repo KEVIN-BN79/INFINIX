@@ -343,6 +343,13 @@ func (t *Tgbot) shopDelivery(order *model.ShopOrder, subURL string) string {
 	if subURL != "" {
 		text += "\n\n" + t.I18nBot("tgbot.shop.subLink", "URL=="+subURL)
 	}
+	if order.Kind == "all" {
+		// The subscription page already holds every service of the plan, with logins.
+		if subURL != "" {
+			text += "\n\n" + t.I18nBot("tgbot.shop.allInLink")
+		}
+		return text
+	}
 	if order.Kind != "v2ray" {
 		// Without a server address ClientInfo errs, yet the login it read is still right.
 		if info, _ := (&service.OpenVPNService{}).ClientInfo(order.ClientEmail, ""); info.Username != "" {

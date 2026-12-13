@@ -3015,7 +3015,8 @@
       "openBtn": "🟢 Open sales",
       "closeBtn": "🔴 Close sales",
       "nowOpen": "🟢 Sales are open.",
-      "nowClosed": "🔴 Sales are closed."
+      "nowClosed": "🔴 Sales are closed.",
+      "allInLink": "📦 Every service (V2Ray, OpenVPN and L2TP) with its login is inside this one link; open it in a browser."
     },
     "support": {
       "button": "💬 Підтримка",
