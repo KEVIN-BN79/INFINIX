@@ -126,7 +126,9 @@ func (t *Tgbot) screenOneLink(chatID int64, email string, index int) {
 	sc.qrPicture = qrSheetPicture([]subscriptionQRCode{{content: link, kind: "link", app: index + 1}})
 	sc.qrSource = link
 	if sc.qrPicture == nil {
-		t.sendNotice(chatID, t.I18nBot("tgbot.answers.errorOperation"))
+		// A link too long for any QR code (long REALITY/ECH parameters) is still a usable
+		// link: show it as text instead of failing the button.
+		t.renderScreen(chatID, t.newScreen("links", body, rows...))
 		return
 	}
 	t.renderScreen(chatID, sc)

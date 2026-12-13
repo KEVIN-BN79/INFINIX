@@ -202,3 +202,20 @@ func TestGetOneOpensASingleLinkAndRefusesAStaleIndex(t *testing.T) {
 		t.Errorf("a stale index replaced the screen with %q", sc.qrSource)
 	}
 }
+
+// A link too long for any QR code must still reach the customer, as text.
+func TestGetOneShowsTextWhenTheLinkIsTooLongForAQR(t *testing.T) {
+	tb, calls := newScreenTgbot(t, false)
+	initReportDB(t)
+	setTestAdmins(t)
+	seedLinkedClient(t, 4343, "long@x", strings.Repeat("R", 6000))
+
+	tapClientLinks(t, tb, 4343, "client_one_link")
+	sc, ok := tb.screens().get(4343)
+	if ok && sc.qrPicture != nil {
+		t.Fatalf("an unencodable link still got a QR picture: %v", methods(calls()))
+	}
+	if !ok || sc.kind != "links" {
+		t.Fatalf("the link was not shown as a text screen: ok=%v kind=%q methods=%v", ok, sc.kind, methods(calls()))
+	}
+}

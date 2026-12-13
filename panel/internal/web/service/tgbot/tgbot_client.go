@@ -1,10 +1,14 @@
 package tgbot
 
 import (
+	"crypto/x509"
+	"encoding/pem"
 	"errors"
 	"fmt"
 	"html"
+	"net"
 	"net/url"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
@@ -160,6 +164,10 @@ func (t *Tgbot) buildSubscriptionURLs(email string) (string, string, error) {
 		// try panel domain, otherwise OS hostname
 		if d, err := t.settingService.GetWebDomain(); err == nil && d != "" {
 			subDomain = d
+		} else if d := t.certDomain(subCertFile); d != "" {
+			subDomain = d
+		} else if webCert, _ := t.settingService.GetCertFile(); t.certDomain(webCert) != "" {
+			subDomain = t.certDomain(webCert)
 		} else if ip := botServer.PublicIPv4(); ip != "" {
 			// The OS hostname does not resolve for a customer; the public IP does.
 			subDomain = ip
@@ -217,6 +225,34 @@ func (t *Tgbot) buildSubscriptionURLs(email string) (string, string, error) {
 		subJsonURL = ""
 	}
 	return subURL, subJsonURL, nil
+}
+
+// certDomain is the host name a certificate file was issued for, so a link built for the
+// customer carries the domain the certificate covers instead of the server's bare IP.
+// Wildcards, IPs and unreadable files give "".
+func (t *Tgbot) certDomain(certFile string) string {
+	if certFile == "" {
+		return ""
+	}
+	raw, err := os.ReadFile(certFile)
+	if err != nil {
+		return ""
+	}
+	block, _ := pem.Decode(raw)
+	if block == nil {
+		return ""
+	}
+	cert, err := x509.ParseCertificate(block.Bytes)
+	if err != nil {
+		return ""
+	}
+	names := append([]string{cert.Subject.CommonName}, cert.DNSNames...)
+	for _, n := range names {
+		if n != "" && !strings.HasPrefix(n, "*") && net.ParseIP(n) == nil && strings.Contains(n, ".") {
+			return n
+		}
+	}
+	return ""
 }
 
 // clientSubLinks builds the subscription's links in-process for the host subURL
