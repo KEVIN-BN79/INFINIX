@@ -67,12 +67,12 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 
 | ⌨️ دستور | 🎯 کار |
 |---|---|
-| `infinix` | منوی مدیریت (پورت، رمز، SSL، فایروال، BBR و …) |
-| `infinix start` / `stop` / `restart` / `status` | کنترل سرویس |
-| `infinix settings` | نمایش آدرس پنل، پورت و نام کاربری |
-| `infinix log` | لاگ‌های پنل |
-| `infinix update` | آپدیت به آخرین نسخه، اطلاعات حفظ می‌شود |
-| `infinix uninstall` | ⚠️ حذف پنل **همراه دیتابیس** |
+| `infinix‎` | منوی مدیریت (پورت، رمز، SSL، فایروال، BBR و …) |
+| `infinix start / stop / restart / status‎` | کنترل سرویس |
+| `infinix settings‎` | نمایش آدرس پنل، پورت و نام کاربری |
+| `infinix log‎` | لاگ‌های پنل |
+| `infinix update‎` | آپدیت به آخرین نسخه، اطلاعات حفظ می‌شود |
+| `infinix uninstall‎` | ⚠️ حذف پنل **همراه دیتابیس** |
 
 📘 راهنمای کامل نصب، نصب خودکار و همه دستورها: [`panel/README.md`](panel/README.md)
 
