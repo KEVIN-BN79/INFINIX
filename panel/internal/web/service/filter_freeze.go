@@ -124,19 +124,33 @@ func (s *FilterCheckService) Unfreeze() error {
 	if err := db.Find(&traffics).Error; err != nil {
 		return err
 	}
+	// BulkAdjust rewrites each inbound's settings once per call, so clients are grouped by
+	// the bytes they used, rounded up to 64 MiB in their favour: a handful of calls, not one each.
+	const bucket = 64 << 20
+	groups := map[int64][]string{}
+	oldTotal := map[string]int64{}
+	extraOf := map[string]int64{}
 	for _, t := range traffics {
 		before, had := snap.Used[t.Email]
 		if !had || t.Total <= 0 {
 			continue
 		}
 		if extra := t.Up + t.Down - before; extra > 0 {
-			if _, _, err := clients.BulkAdjust(inbounds, []string{t.Email}, 0, extra, "", nil, ""); err != nil {
-				logger.Warning("unfreeze: traffic of", t.Email, err)
-			}
-			// Same for a client with no inbound: BulkAdjust skips it.
-			db.Model(&xray.ClientTraffic{}).Where("email = ? AND total = ?", t.Email, t.Total).Update("total", t.Total+extra)
-			db.Model(&model.ClientRecord{}).Where("email = ? AND total_gb = ?", t.Email, t.Total).Update("total_gb", t.Total+extra)
+			extra = (extra + bucket - 1) / bucket * bucket
+			groups[extra] = append(groups[extra], t.Email)
+			oldTotal[t.Email], extraOf[t.Email] = t.Total, extra
 		}
+	}
+	for extra, emails := range groups {
+		if _, _, err := clients.BulkAdjust(inbounds, emails, 0, extra, "", nil, ""); err != nil {
+			logger.Warning("unfreeze: traffic of", len(emails), "clients:", err)
+		}
+	}
+	// A client with no inbound is skipped by BulkAdjust: shift its two rows here. The guard on
+	// the old total keeps a client BulkAdjust already raised from counting twice.
+	for email, old := range oldTotal {
+		db.Model(&xray.ClientTraffic{}).Where("email = ? AND total = ?", email, old).Update("total", old+extraOf[email])
+		db.Model(&model.ClientRecord{}).Where("email = ? AND total_gb = ?", email, old).Update("total_gb", old+extraOf[email])
 	}
 	if err := (&SettingService{}).setString(freezeKey, ""); err != nil {
 		return err

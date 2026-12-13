@@ -1,34 +1,42 @@
-import { lazy, useMemo, useState } from 'react';
-import { useTranslation } from 'react-i18next';
-import { useQueryClient } from '@tanstack/react-query';
-import { Button, Card, Input, Modal, Space, Table, Tag, Tooltip } from 'antd';
-import { useNavigate } from 'react-router';
-import type { ColumnsType } from 'antd/es/table';
+import { lazy, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import {
+  keepPreviousData,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { Button, Card, Input, Modal, Space, Table, Tag, Tooltip } from "antd";
+import { useNavigate } from "react-router";
+import type { ColumnsType } from "antd/es/table";
 import {
   DeleteOutlined,
   EditOutlined,
   KeyOutlined,
   QrcodeOutlined,
   UserAddOutlined,
-} from '@ant-design/icons';
+} from "@ant-design/icons";
 
-import { HttpUtil, IntlUtil } from '@/utils';
-import { keys } from '@/api/queryKeys';
-import { useClientRecords } from '@/api/queries/useClientOptions';
-import { useDatepicker } from '@/hooks/useDatepicker';
-import { useClients } from '@/hooks/useClients';
-import { useInboundOptions } from '@/api/queries/useInboundOptions';
-import { LazyMount } from '@/components/utility';
-import ClientTrafficCell from '@/components/clients/ClientTrafficCell';
-import type { ClientRecord, InboundOption } from '@/schemas/client';
-import type { TunnelKind } from '@/pages/openvpn/tunnel';
+import { HttpUtil, IntlUtil } from "@/utils";
+import { keys } from "@/api/queryKeys";
+import { useDatepicker } from "@/hooks/useDatepicker";
+import { useClients } from "@/hooks/useClients";
+import { useInboundOptions } from "@/api/queries/useInboundOptions";
+import { LazyMount } from "@/components/utility";
+import ClientTrafficCell from "@/components/clients/ClientTrafficCell";
+import type { ClientRecord, InboundOption } from "@/schemas/client";
+import type { TunnelKind } from "@/pages/openvpn/tunnel";
 
-const ClientFormModal = lazy(() => import('@/pages/clients/ClientFormModal'));
-const ClientQrModal = lazy(() => import('@/pages/clients/ClientQrModal'));
-const TunnelLoginModal = lazy(() => import('@/pages/openvpn/TunnelLoginModal'));
-const KIND_LABEL: Record<TunnelKind, string> = { openvpn: 'OpenVPN', l2tp: 'L2TP' };
+const ClientFormModal = lazy(() => import("@/pages/clients/ClientFormModal"));
+const ClientQrModal = lazy(() => import("@/pages/clients/ClientQrModal"));
+const TunnelLoginModal = lazy(() => import("@/pages/openvpn/TunnelLoginModal"));
+const KIND_LABEL: Record<TunnelKind, string> = {
+  openvpn: "OpenVPN",
+  l2tp: "L2TP",
+};
 const NO_INBOUND_OPTIONS: InboundOption[] = [];
-const JSON_HEADERS = { headers: { 'Content-Type': 'application/json' } } as const;
+const JSON_HEADERS = {
+  headers: { "Content-Type": "application/json" },
+} as const;
 
 interface TunnelUsersProps {
   kind: TunnelKind;
@@ -39,11 +47,10 @@ interface TunnelUsersProps {
 }
 
 /** The clients of one tunnel server, and "add user" for an OpenVPN/L2TP-only client. */
-export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersProps) {
+export default function TunnelUsers({ kind, otherEmails }: TunnelUsersProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { datepicker } = useDatepicker();
-  const { data: records = [], isFetching } = useClientRecords();
   const [formOpen, setFormOpen] = useState(false);
   const { subSettings } = useClients({ list: false });
   const { data: inbounds = NO_INBOUND_OPTIONS } = useInboundOptions();
@@ -53,7 +60,34 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
   );
   const [qrClient, setQrClient] = useState<ClientRecord | null>(null);
   const [loginEmail, setLoginEmail] = useState<string | null>(null);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(20);
+  // The server pages the list, so thousands of users never load at once.
+  const { data: pageData, isFetching } = useQuery({
+    queryKey: [...keys.clients.all(), "tunnel", kind, page, pageSize, query],
+    queryFn: async () => {
+      const qs = new URLSearchParams({
+        kind,
+        page: String(page),
+        pageSize: String(pageSize),
+        search: query,
+      });
+      const msg = await HttpUtil.get(
+        `/panel/api/clients/tunnel?${qs}`,
+        undefined,
+        { silent: true },
+      );
+      if (!msg?.success) throw new Error(msg?.msg || "Failed to load users");
+      return (msg.obj ?? { items: [], total: 0 }) as {
+        items: ClientRecord[];
+        total: number;
+      };
+    },
+    placeholderData: keepPreviousData,
+    staleTime: 10_000,
+  });
+  const rows = pageData?.items ?? [];
   const navigate = useNavigate();
   const [modal, modalContextHolder] = Modal.useModal();
 
@@ -65,13 +99,15 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
   async function removeHere(email: string) {
     const msg = await HttpUtil.post(`/panel/api/setting/${kind}ClientSet`, {
       email,
-      enabled: 'false',
+      enabled: "false",
     });
     if (msg?.success) await refresh();
   }
 
   async function removeEverywhere(email: string) {
-    const msg = await HttpUtil.post(`/panel/api/clients/del/${encodeURIComponent(email)}`);
+    const msg = await HttpUtil.post(
+      `/panel/api/clients/del/${encodeURIComponent(email)}`,
+    );
     if (msg?.success) await refresh();
   }
 
@@ -84,25 +120,28 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
         silent: true,
       },
     );
-    const inboundIds = (full?.obj as { inboundIds?: number[] } | null)?.inboundIds ?? [];
+    const inboundIds =
+      (full?.obj as { inboundIds?: number[] } | null)?.inboundIds ?? [];
     const lower = r.email.toLowerCase();
-    const shared = inboundIds.length > 0 || otherEmails.some((e) => e.toLowerCase() === lower);
+    const shared =
+      inboundIds.length > 0 ||
+      otherEmails.some((e) => e.toLowerCase() === lower);
     if (!shared) {
       modal.confirm({
-        title: t('pages.clients.deleteConfirmTitle', { email: r.email }),
-        content: t('pages.clients.deleteConfirmContent'),
-        okText: t('delete'),
-        okType: 'danger',
-        cancelText: t('cancel'),
+        title: t("pages.clients.deleteConfirmTitle", { email: r.email }),
+        content: t("pages.clients.deleteConfirmContent"),
+        okText: t("delete"),
+        okType: "danger",
+        cancelText: t("cancel"),
         onOk: () => removeEverywhere(r.email),
       });
       return;
     }
     const instance = modal.confirm({
-      title: t('pages.clients.deleteConfirmTitle', { email: r.email }),
-      content: t('pages.openvpn.deleteShared', { kind: KIND_LABEL[kind] }),
-      okText: t('pages.openvpn.removeHere', { kind: KIND_LABEL[kind] }),
-      cancelText: t('cancel'),
+      title: t("pages.clients.deleteConfirmTitle", { email: r.email }),
+      content: t("pages.openvpn.deleteShared", { kind: KIND_LABEL[kind] }),
+      okText: t("pages.openvpn.removeHere", { kind: KIND_LABEL[kind] }),
+      cancelText: t("cancel"),
       onOk: () => removeHere(r.email),
       footer: (_, { OkBtn, CancelBtn }) => (
         <>
@@ -114,7 +153,7 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
               await removeEverywhere(r.email);
             }}
           >
-            {t('pages.openvpn.deleteEverywhere')}
+            {t("pages.openvpn.deleteEverywhere")}
           </Button>
           <OkBtn />
         </>
@@ -122,20 +161,11 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
     });
   }
 
-  const rows = useMemo(() => {
-    const allowed = new Set(emails.map((e) => e.toLowerCase()));
-    const needle = query.trim().toLowerCase();
-    return records.filter((r) => {
-      const email = r.email.toLowerCase();
-      return allowed.has(email) && (!needle || email.includes(needle));
-    });
-  }, [records, emails, query]);
-
   const columns: ColumnsType<ClientRecord> = [
-    { title: t('pages.clients.email'), dataIndex: 'email', key: 'email' },
+    { title: t("pages.clients.email"), dataIndex: "email", key: "email" },
     {
-      title: t('pages.clients.traffic'),
-      key: 'traffic',
+      title: t("pages.clients.traffic"),
+      key: "traffic",
       width: 260,
       render: (_v, r) => (
         <ClientTrafficCell
@@ -148,46 +178,48 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
       ),
     },
     {
-      title: t('pages.clients.expiryTime'),
-      key: 'expiryTime',
+      title: t("pages.clients.expiryTime"),
+      key: "expiryTime",
       render: (_v, r) =>
-        (r.expiryTime ?? 0) > 0 ? IntlUtil.formatDate(r.expiryTime ?? 0, datepicker) : '∞',
+        (r.expiryTime ?? 0) > 0
+          ? IntlUtil.formatDate(r.expiryTime ?? 0, datepicker)
+          : "∞",
     },
     {
-      title: t('status'),
-      key: 'enable',
+      title: t("status"),
+      key: "enable",
       render: (_v, r) =>
         r.enable ? (
-          <Tag color="success">{t('enabled')}</Tag>
+          <Tag color="success">{t("enabled")}</Tag>
         ) : (
-          <Tag color="error">{t('disabled')}</Tag>
+          <Tag color="error">{t("disabled")}</Tag>
         ),
     },
     {
-      title: t('subscription.title'),
-      key: 'sub',
+      title: t("subscription.title"),
+      key: "sub",
       render: (_v, r) => (
         <Space size={0}>
-          <Tooltip title={t('qrCode')}>
+          <Tooltip title={t("qrCode")}>
             <Button
               type="text"
-              aria-label={`${t('qrCode')} ${r.email}`}
+              aria-label={`${t("qrCode")} ${r.email}`}
               icon={<QrcodeOutlined aria-hidden />}
               onClick={() => setQrClient(r)}
             />
           </Tooltip>
-          <Tooltip title={t('pages.openvpn.changeLogin')}>
+          <Tooltip title={t("pages.openvpn.changeLogin")}>
             <Button
               type="text"
-              aria-label={`${t('pages.openvpn.changeLogin')} ${r.email}`}
+              aria-label={`${t("pages.openvpn.changeLogin")} ${r.email}`}
               icon={<KeyOutlined aria-hidden />}
               onClick={() => setLoginEmail(r.email)}
             />
           </Tooltip>
-          <Tooltip title={t('edit')}>
+          <Tooltip title={t("edit")}>
             <Button
               type="text"
-              aria-label={`${t('edit')} ${r.email}`}
+              aria-label={`${t("edit")} ${r.email}`}
               icon={<EditOutlined aria-hidden />}
               onClick={() =>
                 navigate(
@@ -196,11 +228,11 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
               }
             />
           </Tooltip>
-          <Tooltip title={t('delete')}>
+          <Tooltip title={t("delete")}>
             <Button
               type="text"
               danger
-              aria-label={`${t('delete')} ${r.email}`}
+              aria-label={`${t("delete")} ${r.email}`}
               icon={<DeleteOutlined aria-hidden />}
               onClick={() => void onDelete(r)}
             />
@@ -211,29 +243,36 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
   ];
 
   async function save(payload: unknown) {
-    const msg = await HttpUtil.post('/panel/api/clients/add', payload, JSON_HEADERS);
+    const msg = await HttpUtil.post(
+      "/panel/api/clients/add",
+      payload,
+      JSON_HEADERS,
+    );
     if (msg?.success) await refresh();
     return msg;
   }
 
   return (
     <Card
-      title={t('pages.openvpn.users')}
+      title={t("pages.openvpn.users")}
       extra={
         <Space wrap>
           <Input.Search
             allowClear
-            aria-label={t('search')}
-            placeholder={t('search')}
+            aria-label={t("search")}
+            placeholder={t("search")}
             style={{ width: 200 }}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
           />
           <Button
             type="primary"
             icon={<UserAddOutlined aria-hidden />}
             onClick={() => setFormOpen(true)}
           >
-            {t('pages.openvpn.addUser')}
+            {t("pages.openvpn.addUser")}
           </Button>
         </Space>
       }
@@ -245,13 +284,19 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
         columns={columns}
         dataSource={rows}
         pagination={{
-          defaultPageSize: 20,
+          current: page,
+          pageSize,
+          total: pageData?.total ?? 0,
           pageSizeOptions: [20, 50, 100],
           showSizeChanger: true,
           showTotal: (n) => `${n}`,
           hideOnSinglePage: true,
+          onChange: (p, size) => {
+            setPage(p);
+            setPageSize(size);
+          },
         }}
-        scroll={{ x: 'max-content' }}
+        scroll={{ x: "max-content" }}
       />
       <LazyMount when={formOpen}>
         <ClientFormModal
@@ -266,7 +311,11 @@ export default function TunnelUsers({ kind, emails, otherEmails }: TunnelUsersPr
       </LazyMount>
       {modalContextHolder}
       <LazyMount when={loginEmail !== null}>
-        <TunnelLoginModal kind={kind} email={loginEmail} onClose={() => setLoginEmail(null)} />
+        <TunnelLoginModal
+          kind={kind}
+          email={loginEmail}
+          onClose={() => setLoginEmail(null)}
+        />
       </LazyMount>
       <LazyMount when={qrClient !== null}>
         <ClientQrModal

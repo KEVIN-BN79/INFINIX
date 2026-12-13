@@ -54,6 +54,7 @@ func NewClientController(g *gin.RouterGroup) *ClientController {
 func (a *ClientController) initRouter(g *gin.RouterGroup) {
 	g.GET("/list", a.list)
 	g.GET("/list/paged", a.listPaged)
+	g.GET("/tunnel", a.tunnelPage)
 	g.GET("/attachCandidates", a.attachCandidates)
 	g.GET("/get", a.get)
 	g.GET("/get/:email", a.get)
@@ -125,6 +126,13 @@ func (a *ClientController) renewalPreview(c *gin.Context) {
 	}
 	preview, err := a.clientService.PreviewRenewal(request, &a.settingService)
 	jsonObj(c, preview, err)
+}
+
+func (a *ClientController) tunnelPage(c *gin.Context) {
+	page, _ := strconv.Atoi(c.Query("page"))
+	size, _ := strconv.Atoi(c.Query("pageSize"))
+	res, err := a.clientService.ListTunnelPage(c.Query("kind"), page, size, c.Query("search"))
+	jsonObj(c, res, err)
 }
 
 func (a *ClientController) listPaged(c *gin.Context) {

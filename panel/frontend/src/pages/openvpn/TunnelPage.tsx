@@ -55,7 +55,7 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
   const [status, setStatus] = useState<TunnelStatus | null>(null);
   const queryClient = useQueryClient();
   // The bots add tunnel users behind this page's back, and the settings cache never
-  // goes stale on its own: re-read the user list on open and every 10 s while nothing is unsaved.
+  // goes stale on its own: re-read the user list on open and every 30 s while nothing is unsaved.
   const idle = useRef(true);
   useEffect(() => {
     idle.current = saveDisabled;
@@ -66,7 +66,7 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
       if (idle.current) void queryClient.invalidateQueries({ queryKey: keys.settings.all() });
     };
     refresh();
-    const id = window.setInterval(refresh, 10_000);
+    const id = window.setInterval(refresh, 30_000);
     return () => window.clearInterval(id);
   }, [queryClient]);
 

@@ -19958,6 +19958,36 @@
         }
       }
     },
+    "/panel/api/clients/tunnel": {
+      "get": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "One page of the clients allowed on an OpenVPN or L2TP server: ?kind=openvpn|l2tp&page=1&pageSize=20&search=. Returns {items, total}.",
+        "operationId": "get_panel_api_clients_tunnel",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/shop/orders/{id}/decide": {
       "post": {
         "tags": [

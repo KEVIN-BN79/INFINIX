@@ -186,6 +186,12 @@ func (s *ClientService) List() ([]ClientWithAttachments, error) {
 	if err := db.Order("id ASC").Find(&rows).Error; err != nil {
 		return nil, err
 	}
+	return s.withAttachments(rows)
+}
+
+// withAttachments adds each record's inbound ids and traffic row.
+func (s *ClientService) withAttachments(rows []model.ClientRecord) ([]ClientWithAttachments, error) {
+	db := database.GetDB()
 	if len(rows) == 0 {
 		return []ClientWithAttachments{}, nil
 	}

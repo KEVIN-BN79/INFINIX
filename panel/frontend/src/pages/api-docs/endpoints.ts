@@ -3282,6 +3282,11 @@ export const sections: readonly Section[] = [
         responseSchemaArray: true,
       },
       {
+        method: 'GET',
+        path: '/panel/api/clients/tunnel',
+        summary: 'One page of the clients allowed on an OpenVPN or L2TP server: ?kind=openvpn|l2tp&page=1&pageSize=20&search=. Returns {items, total}.',
+      },
+      {
         method: 'POST',
         path: '/panel/api/shop/orders/:id/decide',
         summary: 'Approve or reject a pending order (sales admins may call it); approving creates the client and delivers it to the buyer. Body {"approve": true}.',

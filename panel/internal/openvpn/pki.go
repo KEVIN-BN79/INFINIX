@@ -18,6 +18,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/config"
@@ -107,13 +108,22 @@ func savePKIToStore(dir string) {
 	PKISave(cur)
 }
 
+var pkiSynced sync.Map
+
 // EnsurePKI creates the CA, server certificate and tls-crypt key once.
 func EnsurePKI(dir string) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
-	syncPKIFromStore(dir)
-	defer savePKIToStore(dir)
+	// The store is read and written once per process and directory: every profile download
+	// goes through here, and a database read per request does not scale.
+	if _, done := pkiSynced.Load(dir); !done {
+		syncPKIFromStore(dir)
+		defer func() {
+			savePKIToStore(dir)
+			pkiSynced.Store(dir, true)
+		}()
+	}
 	caCrt, caKey := filepath.Join(dir, "ca.crt"), filepath.Join(dir, "ca.key")
 	if !fileExists(caCrt) || !fileExists(caKey) {
 		key, der, err := newKey()

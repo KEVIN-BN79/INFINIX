@@ -325,7 +325,8 @@ type SettingService struct{}
 func (s *SettingService) GetAllSetting() (*entity.AllSetting, error) {
 	db := database.GetDB()
 	settings := make([]*model.Setting, 0)
-	err := db.Model(model.Setting{}).Not("key = ?", "xrayTemplateConfig").Find(&settings).Error
+	// The freeze snapshot grows with the client count and the PKI holds keys: neither is a panel setting.
+	err := db.Model(model.Setting{}).Not("key IN ?", []string{"xrayTemplateConfig", freezeKey, openvpnPkiKey}).Find(&settings).Error
 	if err != nil {
 		return nil, err
 	}
