@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 import {
   Alert,
@@ -19,6 +20,7 @@ import { HttpUtil } from '@/utils';
 import { setMessageInstance } from '@/utils/messageBus';
 import { useTheme } from '@/hooks/useTheme';
 import { useAllSettings } from '@/api/queries/useAllSettings';
+import { keys } from '@/api/queryKeys';
 import { AllSettingSchema } from '@/schemas/setting';
 import AppSidebar from '@/layouts/AppSidebar';
 import OpenVPNTab from '@/pages/settings/OpenVPNTab';
@@ -51,6 +53,22 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
 
   const { allSetting, updateSetting, fetched, spinning, saveDisabled, saveAll } = useAllSettings();
   const [status, setStatus] = useState<TunnelStatus | null>(null);
+  const queryClient = useQueryClient();
+  // The bots add tunnel users behind this page's back, and the settings cache never
+  // goes stale on its own: re-read the user list on open and every 10 s while nothing is unsaved.
+  const idle = useRef(true);
+  useEffect(() => {
+    idle.current = saveDisabled;
+  }, [saveDisabled]);
+  useEffect(() => {
+    const refresh = () => {
+      void queryClient.invalidateQueries({ queryKey: keys.clients.all() });
+      if (idle.current) void queryClient.invalidateQueries({ queryKey: keys.settings.all() });
+    };
+    refresh();
+    const id = window.setInterval(refresh, 10_000);
+    return () => window.clearInterval(id);
+  }, [queryClient]);
 
   const loadStatus = useCallback(async () => {
     const msg = (await HttpUtil.post(`/panel/api/setting/${kind}Status`, undefined, {
