@@ -3244,7 +3244,8 @@
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
       "guideLinux": "🐧 Linux",
-      "language": "🌐 語言"
+      "language": "🌐 語言",
+      "copySub": "📋 Copy subscription link"
     },
     "answers": {
       "broadcastStarted": "🚀 群發已開始。",

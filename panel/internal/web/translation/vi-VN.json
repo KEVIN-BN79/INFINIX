@@ -3244,7 +3244,8 @@
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
       "guideLinux": "🐧 Linux",
-      "language": "🌐 Ngôn ngữ"
+      "language": "🌐 Ngôn ngữ",
+      "copySub": "📋 Copy subscription link"
     },
     "answers": {
       "broadcastStarted": "🚀 Đã bắt đầu phát tin.",

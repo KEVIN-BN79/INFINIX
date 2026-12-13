@@ -42,10 +42,20 @@ func (t *Tgbot) screenTunnelInfo(chatID int64, email, subURL string) bool {
 	} else {
 		return false
 	}
-	rows := [][]telego.InlineKeyboardButton{t.backRow()}
+	rows := [][]telego.InlineKeyboardButton{t.copySubRow(subURL), t.backRow()}
 	t.renderScreen(chatID, t.newScreen("links", strings.TrimSpace(body), rows...))
 	if sendFile {
 		t.sendOvpnFile(chatID, email, subURL)
 	}
 	return true
+}
+
+// copySubRow is a one-tap "copy the subscription link" button: Telegram copies the text
+// itself and tells the user it was copied. It is empty for a link Telegram refuses (over 256).
+func (t *Tgbot) copySubRow(subURL string) []telego.InlineKeyboardButton {
+	if subURL == "" || len(subURL) > 256 {
+		return nil
+	}
+	btn := telego.InlineKeyboardButton{Text: t.I18nBot("tgbot.buttons.copySub"), CopyText: &telego.CopyTextButton{Text: subURL}}
+	return []telego.InlineKeyboardButton{btn}
 }

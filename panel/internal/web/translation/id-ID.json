@@ -3244,7 +3244,8 @@
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
       "guideLinux": "🐧 Linux",
-      "language": "🌐 Bahasa"
+      "language": "🌐 Bahasa",
+      "copySub": "📋 Copy subscription link"
     },
     "answers": {
       "broadcastStarted": "🚀 Siaran dimulai.",

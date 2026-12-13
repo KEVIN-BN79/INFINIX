@@ -3244,7 +3244,8 @@
       "guideWindows": "🪟 ويندوز",
       "guideMacos": "💻 ماك",
       "guideLinux": "🐧 لينكس",
-      "language": "🌐 اللغة"
+      "language": "🌐 اللغة",
+      "copySub": "📋 Copy subscription link"
     },
     "answers": {
       "broadcastStarted": "🚀 بدأ البث.",

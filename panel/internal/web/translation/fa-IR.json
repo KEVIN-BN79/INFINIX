@@ -3244,7 +3244,8 @@
       "guideWindows": "🪟 ویندوز",
       "guideMacos": "💻 مک",
       "guideLinux": "🐧 لینوکس",
-      "language": "🌐 زبان"
+      "language": "🌐 زبان",
+      "copySub": "📋 کپی لینک اشتراک"
     },
     "answers": {
       "broadcastStarted": "🚀 ارسال گروهی آغاز شد.",

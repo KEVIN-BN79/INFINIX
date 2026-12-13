@@ -3244,7 +3244,8 @@
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
       "guideLinux": "🐧 Linux",
-      "language": "🌐 Язык"
+      "language": "🌐 Язык",
+      "copySub": "📋 Copy subscription link"
     },
     "answers": {
       "broadcastStarted": "🚀 Рассылка запущена.",

@@ -219,3 +219,16 @@ func TestGetOneShowsTextWhenTheLinkIsTooLongForAQR(t *testing.T) {
 		t.Fatalf("the link was not shown as a text screen: ok=%v kind=%q methods=%v", ok, sc.kind, methods(calls()))
 	}
 }
+
+// The subscription screen offers a one-tap copy button carrying the link itself.
+func TestClientLinksOfferACopyButton(t *testing.T) {
+	tb, _ := newScreenTgbot(t, false)
+	initReportDB(t)
+	setTestAdmins(t)
+	seedLinkedClient(t, 4545, "copy@x", "One")
+
+	tb.screenClientLinks(4545, "copy@x")
+	if markup := screenMarkup(t, tb, 4545); !strings.Contains(markup, `"copy_text"`) || !strings.Contains(markup, "sub-copy@x") {
+		t.Fatalf("no copy button with the link: %s", markup)
+	}
+}

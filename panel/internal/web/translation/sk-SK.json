@@ -3244,7 +3244,8 @@
       "guideWindows": "🪟 Windows",
       "guideMacos": "💻 macOS",
       "guideLinux": "🐧 Linux",
-      "language": "🌐 Jazyk"
+      "language": "🌐 Jazyk",
+      "copySub": "📋 Copy subscription link"
     },
     "answers": {
       "broadcastStarted": "🚀 Hromadné odosielanie sa začalo.",

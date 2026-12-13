@@ -3,6 +3,7 @@ package tgbot
 import (
 	"context"
 	"errors"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -123,6 +124,7 @@ func stripWayOut(rows [][]telego.InlineKeyboardButton) [][]telego.InlineKeyboard
 func (t *Tgbot) newScreen(kind, body string, rows ...[]telego.InlineKeyboardButton) *screen {
 	// One header builder for every screen, so none can open as a dead end.
 	// Terminal callbacks beyond "home" are registered by the caller.
+	rows = slices.DeleteFunc(slices.Clone(rows), func(r []telego.InlineKeyboardButton) bool { return len(r) == 0 })
 	rows = t.ensureWayOut(rows)
 	header := ""
 	if crumb := t.breadcrumb(kind); crumb != "" {
