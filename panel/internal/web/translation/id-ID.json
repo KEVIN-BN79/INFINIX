@@ -139,7 +139,8 @@
     "themeDark": "Gelap",
     "themeUltraDark": "Gelap Ultra",
     "themeSystem": "Sistem",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "Peta Trafik"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "Server tujuan",
+      "thisServer": "Server ini",
+      "internet": "Internet",
+      "noTunnel": "Tidak ada tunnel dari server ini",
+      "more": "+{count} lainnya",
+      "pause": "Jeda",
+      "resume": "Lanjutkan",
+      "statsOff": "Statistik outbound nonaktif",
+      "statsOffDesc": "Server tujuan tidak menampilkan trafik sampai Anda mengaktifkan kedua statistik outbound lalu menyimpannya. Menyimpan akan memulai ulang Xray sehingga koneksi aktif terputus sesaat.",
+      "openStats": "Buka pengaturan Xray",
+      "liveLog": "Trafik langsung",
+      "tunnel": "Tunnel",
+      "direction": "Arah",
+      "destination": "Tujuan"
     }
   },
   "tgbot": {

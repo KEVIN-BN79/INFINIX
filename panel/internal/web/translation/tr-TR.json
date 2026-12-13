@@ -139,7 +139,8 @@
     "themeDark": "Koyu",
     "themeUltraDark": "Ultra koyu",
     "themeSystem": "Sistem",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "Trafik Haritası"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "Hedef sunucular",
+      "thisServer": "Bu sunucu",
+      "internet": "İnternet",
+      "noTunnel": "Bu sunucudan tünel yok",
+      "more": "+{count} daha",
+      "pause": "Duraklat",
+      "resume": "Sürdür",
+      "statsOff": "Giden istatistikleri kapalı",
+      "statsOffDesc": "Her iki giden istatistiğini açıp kaydedene kadar hedef sunucularda trafik görünmez. Kaydetmek Xray'i yeniden başlatır ve etkin bağlantılar bir an kesilir.",
+      "openStats": "Xray ayarlarını aç",
+      "liveLog": "Canlı trafik",
+      "tunnel": "Tünel",
+      "direction": "Yön",
+      "destination": "Hedef"
     }
   },
   "tgbot": {

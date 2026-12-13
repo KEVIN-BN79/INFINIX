@@ -139,7 +139,8 @@
     "themeDark": "Темна",
     "themeUltraDark": "Ультратемна",
     "themeSystem": "Системна",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "Карта трафіку"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "Сервери призначення",
+      "thisServer": "Цей сервер",
+      "internet": "Інтернет",
+      "noTunnel": "Немає тунелю з цього сервера",
+      "more": "ще {count}",
+      "pause": "Пауза",
+      "resume": "Продовжити",
+      "statsOff": "Статистику вихідних вимкнено",
+      "statsOffDesc": "Трафік серверів призначення не видно, доки ви не ввімкнете обидві статистики вихідних і не збережете. Збереження перезапускає Xray, активні з'єднання на мить перервуться.",
+      "openStats": "Відкрити налаштування Xray",
+      "liveLog": "Трафік наживо",
+      "tunnel": "Тунель",
+      "direction": "Напрямок",
+      "destination": "Призначення"
     }
   },
   "tgbot": {

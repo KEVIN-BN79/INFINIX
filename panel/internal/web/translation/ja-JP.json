@@ -139,7 +139,8 @@
     "themeDark": "ダーク",
     "themeUltraDark": "ウルトラダーク",
     "themeSystem": "システム",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "トラフィックマップ"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "宛先サーバー",
+      "thisServer": "このサーバー",
+      "internet": "インターネット",
+      "noTunnel": "このサーバーからのトンネルなし",
+      "more": "他 {count} 件",
+      "pause": "一時停止",
+      "resume": "再開",
+      "statsOff": "アウトバウンド統計がオフです",
+      "statsOffDesc": "両方のアウトバウンド統計をオンにして保存するまで、宛先サーバーのトラフィックは表示されません。保存すると Xray が再起動し、接続が一瞬切れます。",
+      "openStats": "Xray 設定を開く",
+      "liveLog": "ライブトラフィック",
+      "tunnel": "トンネル",
+      "direction": "方向",
+      "destination": "宛先"
     }
   },
   "tgbot": {

@@ -122,7 +122,7 @@ export async function fetchXrayConfig(): Promise<XrayConfigPayload> {
   return result.data;
 }
 
-async function fetchOutboundsTraffic(): Promise<OutboundTrafficRow[]> {
+export async function fetchOutboundsTraffic(): Promise<OutboundTrafficRow[]> {
   const msg = await HttpUtil.get('/panel/api/xray/getOutboundsTraffic', undefined, {
     silent: true,
   });

@@ -139,7 +139,8 @@
     "themeDark": "داكن",
     "themeUltraDark": "داكن فائق",
     "themeSystem": "النظام",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "خريطة الترافيك"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "خوادم الوجهة",
+      "thisServer": "هذا الخادم",
+      "internet": "الإنترنت",
+      "noTunnel": "لا يوجد نفق من هذا الخادم",
+      "more": "{count} أخرى",
+      "pause": "إيقاف مؤقت",
+      "resume": "استئناف",
+      "statsOff": "إحصائيات الصادر متوقفة",
+      "statsOffDesc": "لن يظهر ترافيك خوادم الوجهة حتى تفعّل إحصائيتي الصادر وتحفظ. الحفظ يعيد تشغيل Xray فتنقطع الاتصالات النشطة للحظة.",
+      "openStats": "فتح إعدادات Xray",
+      "liveLog": "الترافيك المباشر",
+      "tunnel": "النفق",
+      "direction": "الاتجاه",
+      "destination": "الوجهة"
     }
   },
   "tgbot": {

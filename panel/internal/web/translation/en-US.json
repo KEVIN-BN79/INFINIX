@@ -139,7 +139,8 @@
     "themeDark": "Dark",
     "themeUltraDark": "Ultra Dark",
     "themeSystem": "System",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "Traffic Map"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "Destination servers",
+      "thisServer": "This server",
+      "internet": "Internet",
+      "noTunnel": "No tunnel from this server",
+      "more": "+{count} more",
+      "pause": "Pause",
+      "resume": "Resume",
+      "statsOff": "Outbound statistics are off",
+      "statsOffDesc": "Destination servers show no traffic until you turn on both outbound statistics and save. Saving restarts Xray, so active connections drop for a moment.",
+      "openStats": "Open Xray settings",
+      "liveLog": "Live traffic",
+      "tunnel": "Tunnel",
+      "direction": "Direction",
+      "destination": "Destination"
     }
   },
   "tgbot": {

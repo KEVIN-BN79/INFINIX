@@ -139,7 +139,8 @@
     "themeDark": "Tmavá",
     "themeUltraDark": "Ultra tmavá",
     "themeSystem": "Systém",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "Mapa prevádzky"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "Cieľové servery",
+      "thisServer": "Tento server",
+      "internet": "Internet",
+      "noTunnel": "Žiadny tunel z tohto servera",
+      "more": "+{count} ďalších",
+      "pause": "Pozastaviť",
+      "resume": "Pokračovať",
+      "statsOff": "Štatistiky odchádzajúcich sú vypnuté",
+      "statsOffDesc": "Cieľové servery neukážu prevádzku, kým nezapnete obe štatistiky odchádzajúcich a neuložíte ich. Uloženie reštartuje Xray a aktívne spojenia sa na chvíľu prerušia.",
+      "openStats": "Otvoriť nastavenia Xray",
+      "liveLog": "Živá prevádzka",
+      "tunnel": "Tunel",
+      "direction": "Smer",
+      "destination": "Cieľ"
     }
   },
   "tgbot": {

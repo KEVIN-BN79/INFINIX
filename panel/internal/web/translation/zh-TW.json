@@ -139,7 +139,8 @@
     "themeDark": "深色",
     "themeUltraDark": "極致深色",
     "themeSystem": "跟隨系統",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "流量地圖"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "目標伺服器",
+      "thisServer": "本伺服器",
+      "internet": "網際網路",
+      "noTunnel": "本伺服器沒有到此節點的隧道",
+      "more": "還有 {count} 個",
+      "pause": "暫停",
+      "resume": "繼續",
+      "statsOff": "出站統計已關閉",
+      "statsOffDesc": "開啟兩項出站統計並儲存後，才會顯示目標伺服器的流量。儲存會重新啟動 Xray，使用中的連線會短暫中斷。",
+      "openStats": "開啟 Xray 設定",
+      "liveLog": "即時流量",
+      "tunnel": "隧道",
+      "direction": "方向",
+      "destination": "目標"
     }
   },
   "tgbot": {

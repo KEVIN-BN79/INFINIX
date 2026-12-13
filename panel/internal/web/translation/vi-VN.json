@@ -139,7 +139,8 @@
     "themeDark": "Tối",
     "themeUltraDark": "Siêu tối",
     "themeSystem": "Hệ thống",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "Bản đồ lưu lượng"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "Máy chủ đích",
+      "thisServer": "Máy chủ này",
+      "internet": "Internet",
+      "noTunnel": "Không có đường hầm từ máy chủ này",
+      "more": "+{count} mục khác",
+      "pause": "Tạm dừng",
+      "resume": "Tiếp tục",
+      "statsOff": "Thống kê outbound đang tắt",
+      "statsOffDesc": "Máy chủ đích không hiển thị lưu lượng cho đến khi bạn bật cả hai thống kê outbound và lưu. Việc lưu sẽ khởi động lại Xray nên các kết nối đang hoạt động bị ngắt trong giây lát.",
+      "openStats": "Mở cài đặt Xray",
+      "liveLog": "Lưu lượng trực tiếp",
+      "tunnel": "Đường hầm",
+      "direction": "Hướng",
+      "destination": "Đích"
     }
   },
   "tgbot": {

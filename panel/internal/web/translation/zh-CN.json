@@ -139,7 +139,8 @@
     "themeDark": "深色",
     "themeUltraDark": "极致深色",
     "themeSystem": "跟随系统",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "流量地图"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "目标服务器",
+      "thisServer": "本服务器",
+      "internet": "互联网",
+      "noTunnel": "本服务器没有到此节点的隧道",
+      "more": "还有 {count} 个",
+      "pause": "暂停",
+      "resume": "继续",
+      "statsOff": "出站统计已关闭",
+      "statsOffDesc": "开启两项出站统计并保存后，才会显示目标服务器的流量。保存会重启 Xray，活动连接会短暂中断。",
+      "openStats": "打开 Xray 设置",
+      "liveLog": "实时流量",
+      "tunnel": "隧道",
+      "direction": "方向",
+      "destination": "目标"
     }
   },
   "tgbot": {

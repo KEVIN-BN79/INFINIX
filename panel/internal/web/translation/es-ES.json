@@ -139,7 +139,8 @@
     "themeDark": "Oscuro",
     "themeUltraDark": "Ultra oscuro",
     "themeSystem": "Sistema",
-    "migration": "Migration"
+    "migration": "Migration",
+    "trafficMap": "Mapa de tráfico"
   },
   "pages": {
     "login": {
@@ -2960,6 +2961,22 @@
       "fLast": "Last check",
       "fNone": "Not checked yet",
       "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
+    },
+    "trafficMap": {
+      "servers": "Servidores de destino",
+      "thisServer": "Este servidor",
+      "internet": "Internet",
+      "noTunnel": "Sin túnel desde este servidor",
+      "more": "+{count} más",
+      "pause": "Pausar",
+      "resume": "Reanudar",
+      "statsOff": "Las estadísticas de salida están desactivadas",
+      "statsOffDesc": "Los servidores de destino no muestran tráfico hasta que actives ambas estadísticas de salida y guardes. Al guardar se reinicia Xray y las conexiones activas se cortan un momento.",
+      "openStats": "Abrir ajustes de Xray",
+      "liveLog": "Tráfico en vivo",
+      "tunnel": "Túnel",
+      "direction": "Dirección",
+      "destination": "Destino"
     }
   },
   "tgbot": {
