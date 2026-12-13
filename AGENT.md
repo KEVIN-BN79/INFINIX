@@ -308,6 +308,11 @@ Later additions (all hook-based, so the bots never import each other):
 - OpenVPN CA is mirrored into setting `openvpnPki` (`openvpn.PKILoad/PKISave`, wired in `service/openvpn_pki_store.go`); the stored copy wins on `EnsurePKI`, so a DB backup/migration keeps customers' profiles valid.
 - OpenVPN/L2TP pages re-read settings + clients every 10 s (bots add users behind the page's back).
 - Help page has a "migration" section (`pages.help.sections.migration`).
+- Customer bot menu: one row per bought config (`screenClientHome`); tapping opens `screenClientLinks`, or `screenTunnelInfo` (`screen_client_tunnel.go`) for OpenVPN/L2TP-only configs (login/PSK in `<code>`, `.ovpn` file). "Get one" and invite-link buttons are gone. Every config screen has a one-tap copy button (`copySubRow`, Telegram `copy_text`).
+- Sales reopen: `ShopService.setEnabled(true, true)` also notices past buyers (`MigrationReopened`); migration restore passes false (own notice).
+- Filter freeze (`service/filter_freeze.go`): a blocked check snapshots usage and sets `filterFreeze`; `disableInvalidClients` skips while `IsFrozen()`; `Unfreeze` (on migration restore or when the block lifts) adds the elapsed days (ceil) and used bytes back, also for clients with no inbound. State lives in the DB so it travels with a backup.
+- Direct countries: plain subscriptions now carry a Happ/INCY `Routing` header built by `happDirectRouting` (JSON/Clash already had rules).
+- Panel: order approve/reject buttons post JSON to `/shop/orders/:id/decide`; shop and migration pages restyled (rounded status tags, step cards).
 
 ### 5.11 Migration and filter check
 
