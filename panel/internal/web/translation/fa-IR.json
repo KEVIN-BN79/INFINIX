@@ -3024,7 +3024,8 @@
       "closeBtn": "🔴 بستن فروش",
       "nowOpen": "🟢 فروش باز شد.",
       "nowClosed": "🔴 فروش بسته شد.",
-      "allInLink": "📦 V2Ray · OpenVPN · L2TP — همه داخل همین لینک"
+      "allInLink": "📦 V2Ray · OpenVPN · L2TP — همه داخل همین لینک",
+      "l2tpInfo": "🖥 سرور: <code>{{ .Server }}</code>\n🔑 کلید مشترک (PSK): <code>{{ .PSK }}</code>\n👤 نام‌کاربری: <code>{{ .User }}</code>\n🔐 رمزعبور: <code>{{ .Pass }}</code>"
     },
     "support": {
       "button": "💬 پشتیبانی",

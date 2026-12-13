@@ -315,7 +315,7 @@ func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
 	text := t.shopDelivery(order, subURL)
 	if order.Kind == "openvpn" || order.Kind == "l2tp" {
 		// A tunnel-only plan has nothing to scan. OpenVPN: login, then the .ovpn file;
-		// L2TP: the subscription link alone, its page holds the connection details.
+		// L2TP: the link and its connection details.
 		t.SendMsgToTgbot(order.TgUserID, text)
 		if order.Kind == "openvpn" {
 			t.sendOvpnFile(order, subURL)
@@ -400,6 +400,13 @@ func (t *Tgbot) shopDelivery(order *model.ShopOrder, subURL string) string {
 			text += "\n\n" + t.I18nBot("tgbot.shop.tunnelLogin", "User=="+info.Username, "Pass=="+info.Password)
 			if subURL != "" {
 				text += "\n" + t.I18nBot("tgbot.shop.ovpnProfile", "URL=="+strings.TrimRight(subURL, "/")+"/openvpn")
+			}
+		}
+	}
+	if order.Kind == "l2tp" && subURL != "" {
+		if u, err := url.Parse(subURL); err == nil && u.Hostname() != "" {
+			if l2, err := (&service.L2TPService{}).ClientInfo(order.ClientEmail, u.Hostname()); err == nil && l2.Username != "" {
+				text += "\n\n" + t.I18nBot("tgbot.shop.l2tpInfo", "Server=="+l2.Server, "PSK=="+l2.PSK, "User=="+l2.Username, "Pass=="+l2.Password)
 			}
 		}
 	}

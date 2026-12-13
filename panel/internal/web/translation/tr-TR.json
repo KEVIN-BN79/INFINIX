@@ -3024,7 +3024,8 @@
       "closeBtn": "🔴 Close sales",
       "nowOpen": "🟢 Sales are open.",
       "nowClosed": "🔴 Sales are closed.",
-      "allInLink": "📦 V2Ray · OpenVPN · L2TP — all inside this link"
+      "allInLink": "📦 V2Ray · OpenVPN · L2TP — all inside this link",
+      "l2tpInfo": "🖥 Server: <code>{{ .Server }}</code>\n🔑 Pre-shared key (PSK): <code>{{ .PSK }}</code>\n👤 Username: <code>{{ .User }}</code>\n🔐 Password: <code>{{ .Pass }}</code>"
     },
     "support": {
       "button": "💬 Destek",
