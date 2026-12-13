@@ -37,9 +37,17 @@ func recordingTelegram(t *testing.T) func(chat int64) string {
 	var mu sync.Mutex
 	sent := map[int64][]string{}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		body, _ := io.ReadAll(r.Body)
 		var m shopSentMessage
-		_ = json.Unmarshal(body, &m)
+		if strings.HasPrefix(r.Header.Get("Content-Type"), "multipart/") {
+			// A photo upload carries its fields as form values.
+			if r.ParseMultipartForm(8<<20) == nil {
+				m.ChatID, _ = strconv.ParseInt(r.FormValue("chat_id"), 10, 64)
+				m.Caption = r.FormValue("caption")
+			}
+		} else {
+			body, _ := io.ReadAll(r.Body)
+			_ = json.Unmarshal(body, &m)
+		}
 		mu.Lock()
 		sent[m.ChatID] = append(sent[m.ChatID], m.Text+m.Caption)
 		mu.Unlock()

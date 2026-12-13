@@ -4,6 +4,7 @@ import (
 	"html"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/mymmrac/telego"
 	tu "github.com/mymmrac/telego/telegoutil"
@@ -154,8 +155,11 @@ func sendMigrationNotice(kind string, c service.MigrationCustomer, note string) 
 	if subURL != "" {
 		text += "\n\n" + t.I18nBot("tgbot.shop.subLink", "URL=="+subURL)
 	}
+	if subURL != "" && utf8.RuneCountInString(text) <= 1024 && t.sendShopQR(c.TgID, subURL, text) {
+		return
+	}
 	t.SendMsgToTgbot(c.TgID, text)
-	t.sendShopQR(c.TgID, subURL)
+	t.sendShopQR(c.TgID, subURL, "")
 }
 
 func init() {

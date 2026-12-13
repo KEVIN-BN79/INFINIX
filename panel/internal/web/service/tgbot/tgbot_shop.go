@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	"github.com/mymmrac/telego"
 	tu "github.com/mymmrac/telego/telegoutil"
@@ -310,30 +311,41 @@ func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
 	if err != nil {
 		subURL = ""
 	}
-	t.SendMsgToTgbot(order.TgUserID, t.shopDelivery(order, subURL))
-	t.sendShopQR(order.TgUserID, subURL)
+	text := t.shopDelivery(order, subURL)
+	// One message: the QR is the picture and the delivery is its caption. Telegram caps a
+	// caption at 1024 characters; a longer delivery goes as text followed by the QR.
+	if subURL != "" && utf8.RuneCountInString(text) <= 1024 && t.sendShopQR(order.TgUserID, subURL, text) {
+		return
+	}
+	t.SendMsgToTgbot(order.TgUserID, text)
+	t.sendShopQR(order.TgUserID, subURL, "")
 }
 
 // sendShopQR sends the subscription link as a QR code the customer can scan
 // from another screen. It follows the text, so a failed picture loses nothing.
-func (t *Tgbot) sendShopQR(chatID int64, subURL string) {
+func (t *Tgbot) sendShopQR(chatID int64, subURL, caption string) bool {
 	bot := liveBot()
 	if subURL == "" || bot == nil {
-		return
+		return false
 	}
-	code, err := qrPNG(subURL, 512)
+	code, err := qrPNG(subURL, 360)
 	if err != nil {
 		logger.Warning("shop: QR failed:", err)
-		return
+		return false
+	}
+	if caption == "" {
+		caption = t.I18nBot("tgbot.shop.qrCaption")
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	if _, err = bot.SendPhoto(ctx, &telego.SendPhotoParams{
 		ChatID: tu.ID(chatID), Photo: tu.FileFromBytes(code, "qr.png"),
-		Caption: t.I18nBot("tgbot.shop.qrCaption"), ParseMode: "HTML",
+		Caption: caption, ParseMode: "HTML",
 	}); err != nil {
 		logger.Warning("shop: sending QR failed:", err)
+		return false
 	}
+	return true
 }
 
 // shopDelivery is the customer's config: the subscription page, which also
