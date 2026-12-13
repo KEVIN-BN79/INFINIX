@@ -2976,7 +2976,8 @@
       "liveLog": "即時流量",
       "tunnel": "隧道",
       "direction": "方向",
-      "destination": "目標"
+      "destination": "目標",
+      "sharedClient": "~ 此用戶端同時在多個入站上活動。Xray 只回報總量，因此該大小包含所有入站。"
     }
   },
   "tgbot": {

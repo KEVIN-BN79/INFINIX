@@ -2976,7 +2976,8 @@
       "liveLog": "Live traffic",
       "tunnel": "Tunnel",
       "direction": "Direction",
-      "destination": "Destination"
+      "destination": "Destination",
+      "sharedClient": "~ This client was active on several inbounds at once. Xray reports only the total, so the size covers all of them."
     }
   },
   "tgbot": {

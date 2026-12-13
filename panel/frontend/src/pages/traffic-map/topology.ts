@@ -8,6 +8,9 @@ import type { OutboundRow } from '@/pages/xray/outbounds/outbounds-tab-types';
 export const INTERNET = 'internet';
 export const COLUMN_LIMIT = 12;
 const LOG_LIMIT = 200;
+const ROW_CLIENT_LIMIT = 20;
+// Node clients come in an event right after their inbounds; an older row is another poll.
+const NODE_EVENT_GAP_MS = 2000;
 
 // OpenVPN and L2TP are not panel inbounds, but their traffic enters Xray under these tags.
 const TUNNEL_SERVERS: Record<string, string> = { openvpn: 'OpenVPN', l2tp: 'L2TP' };
@@ -35,6 +38,8 @@ export interface TrafficDelta {
 export interface TrafficEvent {
   traffics?: TrafficDelta[] | null;
   nodeTraffics?: TrafficDelta[] | null;
+  clientTraffics?: { email: string; up: number; down: number }[] | null;
+  clientTrafficSource?: string;
 }
 
 export interface MapInbound {
@@ -47,6 +52,7 @@ export interface MapInbound {
   nodeId?: number | null;
   up?: number;
   down?: number;
+  clientStats?: { email: string }[] | null;
 }
 
 export interface MapOutbound {
@@ -70,6 +76,14 @@ export interface FlowItem {
 
 export type LogScope = 'inbound' | 'outbound' | 'node';
 
+export interface LogClient {
+  email: string;
+  up: number;
+  down: number;
+  /** Active on several inbounds in this poll: the bytes are the sum over all of them. */
+  shared: boolean;
+}
+
 export interface LogRow {
   key: string;
   time: number;
@@ -77,7 +91,13 @@ export interface LogRow {
   scope: LogScope;
   up: number;
   down: number;
+  /** The busiest clients; `clientCount` counts all of them. */
+  clients: LogClient[];
+  clientCount: number;
 }
+
+/** Lower-cased client email to the `scope:tag` of every inbound it belongs to. */
+export type ClientTags = Map<string, string[]>;
 
 export interface TopologyInput {
   inbounds: MapInbound[];
@@ -280,15 +300,72 @@ export function applyRates(prev: Rates, event: TrafficEvent): Rates {
   return next;
 }
 
-export function appendLog(prev: LogRow[], event: TrafficEvent, time: number): LogRow[] {
+export function clientTags(inbounds: MapInbound[]): ClientTags {
+  const tags: ClientTags = new Map();
+  for (const ib of inbounds) {
+    if (!ib.tag) continue;
+    const key = `${ib.nodeId != null ? 'node' : 'inbound'}:${ib.tag}`;
+    for (const { email } of ib.clientStats ?? []) {
+      const id = email.toLowerCase();
+      const list = tags.get(id);
+      if (list) list.push(key);
+      else tags.set(id, [key]);
+    }
+  }
+  return tags;
+}
+
+// Xray counts a client over all its inbounds, so it is matched to those active in this poll.
+function withClients(rows: LogRow[], event: TrafficEvent, tags: ClientTags): LogRow[] {
+  const byTag = new Map<string, LogClient[]>(rows.map((row) => [`${row.scope}:${row.tag}`, []]));
+  for (const { email, up, down } of event.clientTraffics ?? []) {
+    if (up + down <= 0) continue;
+    const lists = (tags.get(email.toLowerCase()) ?? []).flatMap((key) => {
+      const list = byTag.get(key);
+      return list ? [list] : [];
+    });
+    for (const list of lists) list.push({ email, up, down, shared: lists.length > 1 });
+  }
+  return rows.map((row) => {
+    const clients = byTag.get(`${row.scope}:${row.tag}`) ?? [];
+    if (clients.length === 0) return row;
+    clients.sort((a, b) => rateSum(b) - rateSum(a));
+    return { ...row, clients: clients.slice(0, ROW_CLIENT_LIMIT), clientCount: clients.length };
+  });
+}
+
+export function appendLog(
+  prev: LogRow[],
+  event: TrafficEvent,
+  time: number,
+  tags: ClientTags,
+): LogRow[] {
+  if (event.clientTrafficSource === 'node') {
+    const isLatest = (row: LogRow) =>
+      row.scope === 'node' && row.clientCount === 0 && time - row.time < NODE_EVENT_GAP_MS;
+    const latest = prev.filter(isLatest);
+    if (latest.length === 0) return prev;
+    const named = new Map(withClients(latest, event, tags).map((row) => [row.key, row]));
+    return prev.map((row) => named.get(row.key) ?? row);
+  }
   const rows: LogRow[] = [];
   const add = (d: TrafficDelta, scope: LogScope) => {
     const up = d.Up || 0;
     const down = d.Down || 0;
     if (up + down <= 0) return;
-    rows.push({ key: `${time}:${scope}:${d.Tag}`, time, tag: d.Tag, scope, up, down });
+    rows.push({
+      key: `${time}:${scope}:${d.Tag}`,
+      time,
+      tag: d.Tag,
+      scope,
+      up,
+      down,
+      clients: [],
+      clientCount: 0,
+    });
   };
   for (const d of event.traffics ?? []) add(d, d.IsInbound === false ? 'outbound' : 'inbound');
   for (const d of event.nodeTraffics ?? []) add(d, 'node');
-  return rows.length > 0 ? [...rows, ...prev].slice(0, LOG_LIMIT) : prev;
+  if (rows.length === 0) return prev;
+  return [...withClients(rows, event, tags), ...prev].slice(0, LOG_LIMIT);
 }

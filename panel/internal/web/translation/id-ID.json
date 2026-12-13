@@ -2976,7 +2976,8 @@
       "liveLog": "Trafik langsung",
       "tunnel": "Tunnel",
       "direction": "Arah",
-      "destination": "Tujuan"
+      "destination": "Tujuan",
+      "sharedClient": "~ Klien ini aktif di beberapa inbound sekaligus. Xray hanya melaporkan totalnya, jadi ukuran ini mencakup semuanya."
     }
   },
   "tgbot": {

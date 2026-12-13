@@ -4,6 +4,7 @@ import {
   applyRates,
   appendLog,
   buildTopology,
+  clientTags,
   hostOf,
   INTERNET,
   type TopologyInput,
@@ -172,16 +173,82 @@ describe('appendLog', () => {
       Up: 1,
       Down: 0,
     }));
-    const first = appendLog([], { traffics: busy }, 1000);
+    const first = appendLog([], { traffics: busy }, 1000, new Map());
     const second = appendLog(
       first,
       { traffics: [...busy, { Tag: 'idle', IsInbound: true, Up: 0, Down: 0 }] },
       6000,
+      new Map(),
     );
     expect(second).toHaveLength(200);
     expect(second[0]).toMatchObject({ time: 6000, tag: 't0', scope: 'outbound', up: 1 });
     expect(second[150].time).toBe(1000);
     expect(second.some((row) => row.tag === 'idle')).toBe(false);
     expect(new Set(second.map((row) => row.key)).size).toBe(200);
+  });
+});
+
+describe('clients in the log', () => {
+  const stats = (...emails: string[]) => emails.map((email) => ({ email }));
+  const tags = clientTags([
+    { id: 1, protocol: 'vless', tag: 'wrt', clientStats: stats('Ali', 'sara') },
+    { id: 2, protocol: 'vless', tag: 'tk', clientStats: stats('sara', 'reza') },
+    { id: 3, protocol: 'vless', tag: 'n-1', nodeId: 7, clientStats: stats('ali') },
+    { id: 4, protocol: 'http', tag: 'plain', clientStats: null },
+  ]);
+  const inbound = (Tag: string) => ({ Tag, IsInbound: true, Up: 10, Down: 10 });
+  const client = (email: string, down: number) => ({ email, up: 0, down });
+
+  it('names the clients of each active inbound, busiest first', () => {
+    const [wrt, direct] = appendLog(
+      [],
+      {
+        traffics: [inbound('wrt'), { Tag: 'direct', IsInbound: false, Up: 1, Down: 1 }],
+        clientTraffics: [client('sara', 5), client('ali', 9), client('reza', 7), client('x', 1)],
+      },
+      1000,
+      tags,
+    );
+    expect(wrt.clients).toEqual([
+      { email: 'ali', up: 0, down: 9, shared: false },
+      { email: 'sara', up: 0, down: 5, shared: false },
+    ]);
+    expect(direct.clients).toEqual([]);
+  });
+
+  it('marks a client whose bytes cannot be split between two active inbounds', () => {
+    const [wrt, tk] = appendLog(
+      [],
+      { traffics: [inbound('wrt'), inbound('tk')], clientTraffics: [client('sara', 5)] },
+      1000,
+      tags,
+    );
+    expect(wrt.clients).toEqual([{ email: 'sara', up: 0, down: 5, shared: true }]);
+    expect(tk.clients).toEqual(wrt.clients);
+  });
+
+  it('adds node clients, which arrive in a second event, to that poll only', () => {
+    const nodeClients = { clientTrafficSource: 'node', clientTraffics: [client('ali', 3)] };
+    let log = appendLog([], { nodeTraffics: [inbound('n-1')] }, 1000, tags);
+    log = appendLog(log, { traffics: [inbound('wrt')] }, 1001, tags);
+    log = appendLog(log, nodeClients, 1002, tags);
+    expect(log.map((row) => [row.tag, row.clients.map((c) => c.email)])).toEqual([
+      ['wrt', []],
+      ['n-1', ['ali']],
+    ]);
+
+    const later = appendLog(
+      log,
+      { ...nodeClients, clientTraffics: [client('ali', 8)] },
+      6002,
+      tags,
+    );
+    expect(later).toBe(log);
+  });
+
+  it('ignores TUIC samples, which cover a different interval', () => {
+    const log = appendLog([], { traffics: [inbound('wrt')] }, 1000, tags);
+    const tuic = { clientTrafficSource: 'tuic', clientTraffics: [client('ali', 3)] };
+    expect(appendLog(log, tuic, 1001, tags)).toBe(log);
   });
 });

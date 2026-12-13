@@ -7,8 +7,8 @@ import { useWebSocket } from '@/hooks/useWebSocket';
 import { fetchOutboundsTraffic, fetchXrayConfig } from '@/hooks/useXraySetting';
 import { fetchSlimInbounds } from '@/pages/inbounds/useInbounds';
 
-import { appendLog, applyRates, buildTopology } from './topology';
-import type { LogRow, MapInbound, MapOutbound, Rates, TrafficEvent } from './topology';
+import { appendLog, applyRates, buildTopology, clientTags } from './topology';
+import type { ClientTags, LogRow, MapInbound, MapOutbound, Rates, TrafficEvent } from './topology';
 
 const NO_RATES: Rates = { local: {}, outbound: {}, node: {} };
 
@@ -36,13 +36,17 @@ export function useTrafficMap(search: string, paused: boolean) {
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
+  const tagsRef = useRef<ClientTags>(new Map());
+  useEffect(() => {
+    tagsRef.current = clientTags((inboundsQuery.data ?? []) as MapInbound[]);
+  }, [inboundsQuery.data]);
 
   const onTraffic = useCallback((payload: unknown) => {
     if (pausedRef.current || !payload || typeof payload !== 'object') return;
     const event = payload as TrafficEvent;
     const now = Date.now();
     setRates((prev) => applyRates(prev, event));
-    setLog((prev) => appendLog(prev, event, now));
+    setLog((prev) => appendLog(prev, event, now, tagsRef.current));
   }, []);
   useWebSocket({ traffic: onTraffic });
 

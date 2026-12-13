@@ -264,6 +264,55 @@
   background: var(--tm-out);
 }
 
+.tm-clients {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: help;
+}
+
+.tm-clients .ant-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  margin: 0;
+}
+
+.tm-clients .ant-tag bdi {
+  overflow: hidden;
+  max-width: 130px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tm-clients .tm-mono {
+  opacity: 0.75;
+}
+
+.tm-no-client {
+  color: var(--ant-color-text-quaternary);
+}
+
+.tm-client-tip {
+  max-height: 260px;
+  overflow-y: auto;
+}
+
+.tm-client-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
 .tm-row-new > td {
   animation: tm-row 1.4s ease-out;
 }

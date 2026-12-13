@@ -2976,7 +2976,8 @@
       "liveLog": "Canlı trafik",
       "tunnel": "Tünel",
       "direction": "Yön",
-      "destination": "Hedef"
+      "destination": "Hedef",
+      "sharedClient": "~ Bu istemci aynı anda birden fazla gelen bağlantıda etkindi. Xray yalnızca toplamı bildirir, bu yüzden boyut hepsini kapsar."
     }
   },
   "tgbot": {

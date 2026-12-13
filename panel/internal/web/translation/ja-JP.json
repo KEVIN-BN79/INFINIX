@@ -2976,7 +2976,8 @@
       "liveLog": "ライブトラフィック",
       "tunnel": "トンネル",
       "direction": "方向",
-      "destination": "宛先"
+      "destination": "宛先",
+      "sharedClient": "~ このクライアントは複数のインバウンドで同時に通信していました。Xray は合計のみを報告するため、サイズはすべての合計です。"
     }
   },
   "tgbot": {

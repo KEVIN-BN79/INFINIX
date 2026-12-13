@@ -2976,7 +2976,8 @@
       "liveLog": "Lưu lượng trực tiếp",
       "tunnel": "Đường hầm",
       "direction": "Hướng",
-      "destination": "Đích"
+      "destination": "Đích",
+      "sharedClient": "~ Người dùng này hoạt động trên nhiều inbound cùng lúc. Xray chỉ báo tổng, nên dung lượng này gồm tất cả."
     }
   },
   "tgbot": {

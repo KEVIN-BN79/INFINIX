@@ -15,6 +15,7 @@ import {
   Spin,
   Table,
   Tag,
+  Tooltip,
 } from 'antd';
 import type { TableColumnsType } from 'antd';
 import {
@@ -42,6 +43,8 @@ import './TrafficMapPage.css';
 
 const DARK_COLORS = { in: '#2dd4d4', out: '#f7b84b', idle: '#4b4a52' };
 const LIGHT_COLORS = { in: '#0b8494', out: '#c2620a', idle: '#c3c0bd' };
+
+const VISIBLE_CLIENTS = 3;
 
 const ICONS: Record<FlowItem['kind'], ReactNode> = {
   inbound: <ImportOutlined aria-hidden />,
@@ -96,6 +99,49 @@ export default function TrafficMapPage() {
     node: t('menu.nodes'),
   };
 
+  const renderClients = (row: LogRow) => {
+    if (row.clientCount === 0) return <span className="tm-no-client">—</span>;
+    const size = (bytes: number) => SizeFormatter.sizeFormat(bytes);
+    return (
+      <Tooltip
+        trigger={['hover', 'focus']}
+        title={
+          <div className="tm-client-tip">
+            {row.clients.map((c) => (
+              <div key={c.email} className="tm-client-line">
+                <bdi>{c.email}</bdi>
+                <span className="tm-mono" dir="ltr">
+                  {`${c.shared ? '~' : ''}↑ ${size(c.up)}  ↓ ${size(c.down)}`}
+                </span>
+              </div>
+            ))}
+            {row.clientCount > row.clients.length && (
+              <div>
+                {t('pages.trafficMap.more', { count: row.clientCount - row.clients.length })}
+              </div>
+            )}
+            {row.clients.some((c) => c.shared) && <div>{t('pages.trafficMap.sharedClient')}</div>}
+          </div>
+        }
+      >
+        <button type="button" className="tm-clients">
+          {row.clients.slice(0, VISIBLE_CLIENTS).map((c) => (
+            <Tag key={c.email}>
+              <bdi>{c.email}</bdi>
+              <span
+                className="tm-mono"
+                dir="ltr"
+              >{`${c.shared ? '~' : ''}${size(rateSum(c))}`}</span>
+            </Tag>
+          ))}
+          {row.clientCount > VISIBLE_CLIENTS && (
+            <span dir="ltr">{`+${row.clientCount - VISIBLE_CLIENTS}`}</span>
+          )}
+        </button>
+      </Tooltip>
+    );
+  };
+
   const columns: TableColumnsType<LogRow> = [
     {
       title: t('pages.clients.time'),
@@ -110,8 +156,14 @@ export default function TrafficMapPage() {
     {
       title: t('pages.trafficMap.tunnel'),
       key: 'tunnel',
+      width: 170,
       ellipsis: true,
       render: (_, row) => <bdi>{labels.get(`${row.scope}:${row.tag}`)?.name}</bdi>,
+    },
+    {
+      title: t('menu.clients'),
+      key: 'clients',
+      render: (_, row) => renderClients(row),
     },
     {
       title: t('pages.trafficMap.direction'),
@@ -124,6 +176,7 @@ export default function TrafficMapPage() {
     {
       title: t('pages.trafficMap.destination'),
       key: 'target',
+      width: 170,
       ellipsis: true,
       render: (_, row) => (
         <bdi>{placeName(labels.get(`${row.scope}:${row.tag}`)?.target ?? '')}</bdi>
@@ -346,7 +399,7 @@ export default function TrafficMapPage() {
                       columns={columns}
                       dataSource={rows}
                       pagination={false}
-                      scroll={{ x: 820, y: 360 }}
+                      scroll={{ x: 1240, y: 360 }}
                       rowClassName={(row) => (row.time === newest ? 'tm-row-new' : '')}
                       locale={{ emptyText: t('noData') }}
                     />

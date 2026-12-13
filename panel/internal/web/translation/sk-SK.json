@@ -2976,7 +2976,8 @@
       "liveLog": "Živá prevádzka",
       "tunnel": "Tunel",
       "direction": "Smer",
-      "destination": "Cieľ"
+      "destination": "Cieľ",
+      "sharedClient": "~ Tento klient bol aktívny na viacerých prichádzajúcich naraz. Xray hlási iba súčet, preto veľkosť zahŕňa všetky."
     }
   },
   "tgbot": {
