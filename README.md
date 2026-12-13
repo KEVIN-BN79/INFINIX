@@ -8,7 +8,7 @@
 ### Server management panel + Windows & Android client
 
 ![Panel](https://img.shields.io/badge/Panel-3.16.0-6C5CE7?style=for-the-badge)
-![Client](https://img.shields.io/badge/Client-Windows_1.1.0_%7C_Android_1.0.0-00B894?style=for-the-badge)
+![Client](https://img.shields.io/badge/Client-Windows_1.2.0_%7C_Android_1.0.0-00B894?style=for-the-badge)
 ![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Electron](https://img.shields.io/badge/Electron-2B2E3A?style=for-the-badge&logo=electron&logoColor=9FEAF9)
@@ -94,7 +94,28 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 
 > 💡 کلاینت سرور ندارد: از سرورهای خودتان (مثلاً ساخته‌شده با پنل اینفینیکس) یا سابسکریپشن ارائه‌دهنده‌تان استفاده کنید.
 
-#### 🆕 تازه در 1.1.0 (فقط ویندوز): ردیاب شبکه
+#### 🆕 تازه در 1.2.0 (فقط ویندوز): قانون برای هر برنامه
+
+> 🪟 **فقط نسخه ویندوز:** این امکانات در اندروید و نسخه‌های دیگر وجود ندارند.
+
+در صفحه ردیاب روی نام هر برنامه بزنید و مسیر آن را انتخاب کنید:
+
+- 🟣 **از کانفیگ:** ترافیک برنامه همیشه از سرور شما رد می‌شود
+- 🟢 **بای‌پس:** برنامه مستقیم و با اینترنت خودتان وصل می‌شود
+- 🔴 **مسدود:** اینترنت برنامه قطع می‌شود؛ با دسترسی مدیر، فایروال ویندوز آن را حتی وقتی کلاینت بسته است نگه می‌دارد
+- 🔁 برنامه مسدود همیشه در لیست می‌ماند، حتی بعد از «پاک کردن» یا باز کردن مجدد کلاینت، تا هر وقت خواستید آزادش کنید
+- 🌐 **همه پروتکل‌ها:** قانون برنامه‌ها و بای‌پس ایران حالا با **OpenVPN** و **وایرگارد** هم کار می‌کند
+- 🛑 **کیل‌سوییچ برای همه پروتکل‌ها:** اگر تونل قطع شود، هیچ برنامه‌ای بدون آن به اینترنت وصل نمی‌شود؛ با «قطع اتصال» آزاد می‌شود
+- 🧭 **ردیاب برای همه پروتکل‌ها:** حالا علاوه بر V2Ray، اتصال‌های **OpenVPN**، **وایرگارد** و **SSH** هم نمایش داده می‌شوند
+
+> اگر یک کانفیگ OpenVPN یا وایرگارد با موتور داخلی کار نکند، موتور رسمی استفاده می‌شود و آنجا بای‌پس در دسترس نیست. در حالت پروکسی سیستم، «از کانفیگ» و «بای‌پس» فقط برای برنامه‌هایی است که از پروکسی ویندوز استفاده می‌کنند؛ برای همه برنامه‌ها TUN را روشن کنید.
+
+<p align="center">
+  <img src="screenshots/client/dark-trace-rules-fa.png" width="49%" alt="قانون برای هر برنامه">
+  <img src="screenshots/client/dark-trace-openvpn.png" width="49%" alt="ردیاب برای OpenVPN">
+</p>
+
+#### 🧭 ردیاب شبکه (از نسخه 1.1.0، فقط ویندوز)
 
 > 🪟 **فقط نسخه ویندوز:** ردیاب شبکه و بهبودهای نسخه 1.1.0 فقط به برنامه ویندوز اضافه شده‌اند و در اندروید و نسخه‌های دیگر وجود ندارند.
 
@@ -115,16 +136,16 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
   <img src="screenshots/client/dark-live-apps.png" width="49%" alt="برنامه‌هایی که از کلاینت استفاده می‌کنند">
 </p>
 
-#### ⬇️ دانلود (ویندوز 1.1.0 · اندروید 1.0.0)
+#### ⬇️ دانلود (ویندوز 1.2.0 · اندروید 1.0.0)
 
 | 💻 سیستم | 📦 فایل |
 |---|---|
-| 🪟 ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | [InfinixClient-Setup-1.1.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/InfinixClient-Setup-1.1.0.exe) |
+| 🪟 ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | [InfinixClient-Setup-1.2.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.0/InfinixClient-Setup-1.2.0.exe) |
 | 🤖 اندروید ۱۱ به بالا — بیشتر گوشی‌ها | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
 | 🤖 اندروید — گوشی‌های قدیمی ۳۲ بیتی | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
 | 🤖 اندروید — شبیه‌ساز و کروم‌بوک | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
 
-🔏 هش فایل‌ها: [ویندوز](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/SHA256SUMS.txt) · [اندروید](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 همه فایل‌ها: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
+🔏 هش فایل‌ها: [ویندوز](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.0/SHA256SUMS.txt) · [اندروید](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 همه فایل‌ها: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
 
 - 🪟 **ویندوز:** فایل نصب را اجرا کنید. هنوز امضای دیجیتال ندارد؛ اگر پیام «Windows protected your PC» آمد، *More info* و بعد *Run anyway* را بزنید.
 - 🤖 **اندروید:** فایل APK را باز کنید و اجازه «نصب برنامه‌های ناشناس» را به مرورگر یا فایل‌منیجر بدهید. بار اول اتصال، درخواست اتصال اندروید را تأیید کنید.
@@ -207,7 +228,28 @@ At the end the installer prints the panel address and login (also saved in `/etc
 
 > 💡 The client does not include servers: use your own servers (for example from INFINIX Panel) or a subscription from your provider.
 
-#### 🆕 New in 1.1.0 (Windows only): Network tracer
+#### 🆕 New in 1.2.0 (Windows only): Per-app rules
+
+> 🪟 **Windows only:** these features are not in the Android app or any other version.
+
+Select an app on the Tracer page and choose its route:
+
+- 🟣 **Through config:** the app always uses your server
+- 🟢 **Bypass:** the app connects directly with your own internet
+- 🔴 **Block:** the app has no internet access; with Administrator rights, Windows Firewall keeps it blocked even while the client is closed
+- 🔁 A blocked app always stays in the list, also after Clear or a restart of the client, so you can release it at any time
+- 🌐 **Every protocol:** per-app rules and Bypass Iran now also work with **OpenVPN** and **WireGuard**
+- 🛑 **Kill switch for every protocol:** if the tunnel drops, no app reaches the internet without it; Disconnect releases it
+- 🧭 **Tracer for every protocol:** besides V2Ray it now shows **OpenVPN**, **WireGuard** and **SSH** connections
+
+> If an OpenVPN or WireGuard config does not work with the built-in engine, the official engine is used, and Bypass is not available there. In system proxy mode, "Through config" and "Bypass" apply only to apps that use the Windows proxy; turn on TUN to cover every app.
+
+<p align="center">
+  <img src="screenshots/client/dark-trace-rules.png" width="49%" alt="Per-app rules, dark theme">
+  <img src="screenshots/client/light-trace-wireguard.png" width="49%" alt="Tracer with WireGuard, light theme">
+</p>
+
+#### 🧭 Network tracer (since 1.1.0, Windows only)
 
 > 🪟 **Windows only:** the network tracer and the other 1.1.0 changes are in the Windows app only. They are not in the Android app or any other version.
 
@@ -228,16 +270,16 @@ The **Tracer** page shows live where every app connects, which way the traffic g
   <img src="screenshots/client/light-trace.png" width="49%" alt="Network tracer, light theme">
 </p>
 
-#### ⬇️ Download (Windows 1.1.0 · Android 1.0.0)
+#### ⬇️ Download (Windows 1.2.0 · Android 1.0.0)
 
 | 💻 Platform | 📦 File |
 |---|---|
-| 🪟 Windows 10 / 11 (64 and 32-bit) | [InfinixClient-Setup-1.1.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/InfinixClient-Setup-1.1.0.exe) |
+| 🪟 Windows 10 / 11 (64 and 32-bit) | [InfinixClient-Setup-1.2.0.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.0/InfinixClient-Setup-1.2.0.exe) |
 | 🤖 Android 11+ — most phones | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
 | 🤖 Android 11+ — older 32-bit phones | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
 | 🤖 Android 11+ — emulators, Chromebooks | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
 
-🔏 Checksums: [Windows](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.1.0/SHA256SUMS.txt) · [Android](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 All files: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
+🔏 Checksums: [Windows](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.0/SHA256SUMS.txt) · [Android](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 All files: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
 
 - 🪟 **Windows:** run the installer. It is not code-signed yet: on "Windows protected your PC" choose *More info → Run anyway*.
 - 🤖 **Android:** open the APK and allow "install unknown apps" for your browser or file manager. Accept the connection request the first time you connect.
