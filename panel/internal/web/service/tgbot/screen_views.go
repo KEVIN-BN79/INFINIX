@@ -46,26 +46,14 @@ func (t *Tgbot) screenClientHome(chatID, userID int64, delivery ...screenDeliver
 	}
 	// One subscription needs no choice (links and QR are right here); several are
 	// one row each. Either way this is the client's top level, so no back button.
+	// One row per bought config: tapping it shows that config's connection details.
 	var rows [][]telego.InlineKeyboardButton
-	if len(traffics) == 1 {
-		rows = append(rows,
-			tu.InlineKeyboardRow(
-				t.btn("tgbot.buttons.links", "client_sub_links"),
-				t.btn("tgbot.buttons.qrCode", "client_qr_links"),
-			),
-			tu.InlineKeyboardRow(
-				t.btn("tgbot.buttons.getOneConfig", "client_one_link"),
-				t.btn("tgbot.buttons.setupGuide", cbClientGuide),
-			),
-		)
-	} else {
-		for _, traffic := range traffics {
-			rows = append(rows, tu.InlineKeyboardRow(
-				t.btn2(traffic.Email, t.encodeQuery("client_sub_links "+traffic.Email)),
-			))
-		}
-		rows = append(rows, tu.InlineKeyboardRow(t.btn("tgbot.buttons.setupGuide", cbClientGuide)))
+	for _, traffic := range traffics {
+		rows = append(rows, tu.InlineKeyboardRow(
+			t.btn2(traffic.Email, t.encodeQuery("client_sub_links "+traffic.Email)),
+		))
 	}
+	rows = append(rows, tu.InlineKeyboardRow(t.btn("tgbot.buttons.setupGuide", cbClientGuide)))
 	if shopOpen() {
 		rows = append(rows, tu.InlineKeyboardRow(
 			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.buyBtn")).WithCallbackData(shopCallbackPrefix+"list"),

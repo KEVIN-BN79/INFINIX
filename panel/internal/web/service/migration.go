@@ -18,6 +18,7 @@ const (
 	// MigrationMoving / MigrationRestored are the two notices a customer can get.
 	MigrationMoving   = "moving"
 	MigrationRestored = "restored"
+	MigrationReopened = "reopened"
 )
 
 // MigrationCustomer is one person to notify. DaysLeft is -1 for an unlimited plan.
@@ -36,6 +37,7 @@ type MigrationStatus struct {
 	Total     int    `json:"total"`
 	Sent      int    `json:"sent"`
 	StartedAt int64  `json:"startedAt"`
+	Frozen    bool   `json:"frozen"`
 }
 
 var migrationState struct {
@@ -56,7 +58,9 @@ type MigrationService struct{}
 func (s *MigrationService) Status() MigrationStatus {
 	migrationState.Lock()
 	defer migrationState.Unlock()
-	return migrationState.st
+	st := migrationState.st
+	st.Frozen = IsFrozen()
+	return st
 }
 
 // Customers returns everyone a notice of this kind goes to.
@@ -137,7 +141,10 @@ func (s *MigrationService) Announce(note string) (int, error) {
 
 // Restore opens sales and tells each customer their service is back.
 func (s *MigrationService) Restore() (int, error) {
-	if err := (&ShopService{}).SetEnabled(true); err != nil {
+	if err := (&FilterCheckService{}).Unfreeze(); err != nil {
+		return 0, err
+	}
+	if err := (&ShopService{}).setEnabled(true, false); err != nil {
 		return 0, err
 	}
 	return s.broadcast(MigrationRestored, "")

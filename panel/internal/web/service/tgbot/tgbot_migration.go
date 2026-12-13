@@ -138,6 +138,11 @@ func sendMigrationNotice(kind string, c service.MigrationCustomer, note string) 
 		t.SendMsgToTgbot(c.TgID, text)
 		return
 	}
+	if kind == service.MigrationReopened {
+		t.SendMsgToTgbot(c.TgID, t.I18nBot("tgbot.shop.reopened"), tu.InlineKeyboard(tu.InlineKeyboardRow(
+			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.buyBtn")).WithCallbackData(shopCallbackPrefix+"list"))))
+		return
+	}
 	if !c.Active {
 		t.SendMsgToTgbot(c.TgID, t.I18nBot("tgbot.migration.restoredIdle"), tu.InlineKeyboard(tu.InlineKeyboardRow(
 			tu.InlineKeyboardButton(t.I18nBot("tgbot.shop.buyBtn")).WithCallbackData(shopCallbackPrefix+"list"))))

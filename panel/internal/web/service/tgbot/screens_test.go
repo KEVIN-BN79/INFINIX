@@ -748,12 +748,12 @@ func TestClientMenuWithOneSubscriptionOpensLinksDirectly(t *testing.T) {
 	markup, _ := json.Marshal(sc.markup)
 	// The client's own top level: its subscription's real actions, right there,
 	// and none of the controls that used to do nothing.
-	for _, want := range []string{"client_sub_links", "client_qr_links"} {
+	for _, want := range []string{"client_sub_links"} {
 		if !strings.Contains(string(markup), want) {
 			t.Errorf("the client's menu lacks %s: %s", want, markup)
 		}
 	}
-	for _, gone := range []string{"client_commands", "client_traffic", "pleaseChoose", "\"home\""} {
+	for _, gone := range []string{"client_one_link", "client_invite_link", "client_commands", "client_traffic", "pleaseChoose", "\"home\""} {
 		if strings.Contains(string(markup), gone) {
 			t.Errorf("the dead or pointless %s control is still offered: %s", gone, markup)
 		}

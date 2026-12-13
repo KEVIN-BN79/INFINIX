@@ -67,7 +67,11 @@ func (s *ShopService) SetConfig(c ShopConfig) error {
 
 // SetEnabled opens or closes sales without touching the payment details, so a sales
 // admin can use it.
-func (s *ShopService) SetEnabled(on bool) error {
+func (s *ShopService) SetEnabled(on bool) error { return s.setEnabled(on, true) }
+
+// setEnabled flips the sales switch. tellCustomers sends past buyers a "sales are open"
+// notice when it opens; the migration restore has its own notice and passes false.
+func (s *ShopService) setEnabled(on, tellCustomers bool) error {
 	cfg, err := s.GetConfig()
 	if err != nil {
 		return err
@@ -79,6 +83,10 @@ func (s *ShopService) SetEnabled(on bool) error {
 	}
 	if changed {
 		announceShopState(on)
+		if on && tellCustomers {
+			// Busy means a broadcast is already running; the customers hear from that one.
+			_, _ = (&MigrationService{}).broadcast(MigrationReopened, "")
+		}
 	}
 	return nil
 }

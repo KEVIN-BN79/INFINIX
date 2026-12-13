@@ -2906,7 +2906,7 @@
         },
         "migration": {
           "title": "Moving to a new server",
-          "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots."
+          "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
         }
       }
     },
@@ -2958,7 +2958,8 @@
       "fOk": "Reachable",
       "fBlocked": "Filtered! Replace the server",
       "fLast": "Last check",
-      "fNone": "Not checked yet"
+      "fNone": "Not checked yet",
+      "frozen": "❄️ The server is blocked: client time and traffic are frozen and given back on \"Reopen sales\"."
     }
   },
   "tgbot": {
@@ -3025,7 +3026,8 @@
       "nowOpen": "🟢 Sales are open.",
       "nowClosed": "🔴 Sales are closed.",
       "allInLink": "📦 V2Ray · OpenVPN · L2TP — all inside this link",
-      "l2tpInfo": "🖥 Server: <code>{{ .Server }}</code>\n🔑 Pre-shared key (PSK): <code>{{ .PSK }}</code>\n👤 Username: <code>{{ .User }}</code>\n🔐 Password: <code>{{ .Pass }}</code>"
+      "l2tpInfo": "🖥 Server: <code>{{ .Server }}</code>\n🔑 Pre-shared key (PSK): <code>{{ .PSK }}</code>\n👤 Username: <code>{{ .User }}</code>\n🔐 Password: <code>{{ .Pass }}</code>",
+      "reopened": "🟢 <b>Sales are open again</b>\nTap below to buy a plan 👇"
     },
     "support": {
       "button": "💬 Suporte",

@@ -110,6 +110,9 @@ func depletedCondWithGlobal(tx *gorm.DB, globalCond string) (string, []any) {
 }
 
 func (s *InboundService) disableInvalidClients(tx *gorm.DB, mutationBatch *trafficMutationBatch) (bool, int64, []int, error) {
+	if IsFrozen() {
+		return false, 0, nil, nil
+	}
 	now := time.Now().UnixMilli()
 	cond, condArgs := depletedCondWithGlobal(tx, depletedClientsScanCond)
 

@@ -318,7 +318,7 @@ func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
 		// L2TP: the link and its connection details.
 		t.SendMsgToTgbot(order.TgUserID, text)
 		if order.Kind == "openvpn" {
-			t.sendOvpnFile(order, subURL)
+			t.sendOvpnFile(order.TgUserID, order.ClientEmail, subURL)
 		}
 		return
 	}
@@ -333,13 +333,13 @@ func (t *Tgbot) sendShopOutcome(order *model.ShopOrder) {
 
 // sendOvpnFile sends the customer's OpenVPN profile as a file, addressed to the
 // host the subscription link names.
-func (t *Tgbot) sendOvpnFile(order *model.ShopOrder, subURL string) {
+func (t *Tgbot) sendOvpnFile(chatID int64, email, subURL string) {
 	bot := liveBot()
 	u, err := url.Parse(subURL)
 	if bot == nil || err != nil || u.Hostname() == "" {
 		return
 	}
-	info, err := (&service.OpenVPNService{}).ClientInfo(order.ClientEmail, u.Hostname())
+	info, err := (&service.OpenVPNService{}).ClientInfo(email, u.Hostname())
 	if err != nil || info.Profile == "" {
 		logger.Warning("shop: OpenVPN profile unavailable:", err)
 		return
@@ -347,7 +347,7 @@ func (t *Tgbot) sendOvpnFile(order *model.ShopOrder, subURL string) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 	if _, err = bot.SendDocument(ctx, &telego.SendDocumentParams{
-		ChatID: tu.ID(order.TgUserID), Document: tu.FileFromBytes([]byte(info.Profile), info.FileName),
+		ChatID: tu.ID(chatID), Document: tu.FileFromBytes([]byte(info.Profile), info.FileName),
 	}); err != nil {
 		logger.Warning("shop: sending OpenVPN profile failed:", err)
 	}

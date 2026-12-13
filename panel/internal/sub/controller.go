@@ -65,6 +65,7 @@ type SUBController struct {
 	subEnableRouting    bool
 	subRoutingRules     string
 	subJsonRoutingRules string
+	directCountries     []string
 	subHideSettings     bool
 	happConfig          HappConfig
 	incyConfig          IncyConfig
@@ -340,6 +341,7 @@ func NewSUBController(g *gin.RouterGroup, options ...SUBControllerOption) *SUBCo
 		subEnableRouting:    config.subEnableRouting,
 		subRoutingRules:     config.subRoutingRules,
 		subJsonRoutingRules: config.subJsonRoutingRules,
+		directCountries:     directCountries,
 		subHideSettings:     config.subHideSettings,
 		happConfig:          config.happConfig,
 		incyConfig:          config.incyConfig,
@@ -1112,6 +1114,11 @@ func (a *SUBController) ApplyCommonHeaders(
 		// Happ/INCY fetch the geo files the baked rules reference through this
 		// header; unlike the documents, it keeps the profile's own DNS servers.
 		rules, remote, routingErr = jsonRoutingHeaderSource(a.subJsonRoutingRules), false, nil
+		if rules == "" {
+			// A plain subscription has no routing of its own: Happ and INCY get the
+			// direct countries through this header.
+			rules = happDirectRouting(a.directCountries)
+		}
 	}
 	// The off values undo a previously pushed setting, so they ride the same
 	// opt-in as every other Happ header rather than reaching every Happ client.

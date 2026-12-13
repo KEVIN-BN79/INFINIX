@@ -66,8 +66,8 @@ func TestCustomerOpensTheSetupGuideFromHome(t *testing.T) {
 	seedClientForTgUser(t, 5353, "second@x")
 
 	tb.screenClientHome(4242, 4242)
-	if markup := screenMarkup(t, tb, 4242); !strings.Contains(markup, `"`+cbClientGuide+`"`) || !strings.Contains(markup, `"client_one_link"`) {
-		t.Errorf("the one-config home lacks Get one or the guide: %s", markup)
+	if markup := screenMarkup(t, tb, 4242); !strings.Contains(markup, `"`+cbClientGuide+`"`) || strings.Contains(markup, `"client_one_link"`) {
+		t.Errorf("the home lacks the guide or still offers Get one: %s", markup)
 	}
 	tb.screenClientHome(5353, 5353)
 	if markup := screenMarkup(t, tb, 5353); !strings.Contains(markup, `"`+cbClientGuide+`"`) {

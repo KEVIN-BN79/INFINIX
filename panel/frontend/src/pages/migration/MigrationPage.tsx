@@ -41,6 +41,7 @@ interface Status {
   kind: string;
   total: number;
   sent: number;
+  frozen: boolean;
 }
 interface FilterResult {
   country: string;
@@ -242,6 +243,18 @@ export default function MigrationPage() {
                   >
                     {t("pages.migration.intro")}
                   </Typography.Paragraph>
+                  {status?.frozen && (
+                    <Tag
+                      color="processing"
+                      style={{
+                        marginTop: 12,
+                        borderRadius: 999,
+                        padding: "4px 14px",
+                      }}
+                    >
+                      {t("pages.migration.frozen")}
+                    </Tag>
+                  )}
                   {status && status.total > 0 && (
                     <div style={{ marginTop: 16 }}>
                       <Typography.Text type="secondary">

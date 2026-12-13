@@ -16,6 +16,7 @@ import (
 
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database"
 	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/database/model"
+	"github.com/KEVIN-BN79/INFINIX/panel/v3/internal/logger"
 )
 
 // The filter check asks check-host.net, whose probe nodes sit in many countries, to open a
@@ -222,6 +223,15 @@ func (s *FilterCheckService) Check(cc string, record bool) (FilterResult, error)
 		prev := s.State()
 		raw, _ := json.Marshal(res)
 		_ = s.settingService.setString(filterStateKey, string(raw))
+		if res.Blocked {
+			if err := s.Freeze(); err != nil {
+				logger.Warning("filter check: freeze failed:", err)
+			}
+		} else if IsFrozen() {
+			if err := s.Unfreeze(); err != nil {
+				logger.Warning("filter check: unfreeze failed:", err)
+			}
+		}
 		if res.Blocked && !(prev.Blocked && prev.Country == cc) {
 			filterHooks.RLock()
 			for _, fn := range filterHooks.announcers {

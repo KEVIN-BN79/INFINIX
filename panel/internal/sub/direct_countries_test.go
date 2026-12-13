@@ -1,7 +1,9 @@
 package sub
 
 import (
+	"encoding/base64"
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -51,5 +53,16 @@ func TestDirectCountriesClashRules(t *testing.T) {
 		if got := config["rules"].([]any); !slices.Equal(got, tc.want) {
 			t.Errorf("legacy=%v rules = %v, want %v", tc.legacy, got, tc.want)
 		}
+	}
+}
+
+func TestHappDirectRoutingCarriesTheCountries(t *testing.T) {
+	if happDirectRouting(nil) != "" {
+		t.Fatal("no country must give no routing")
+	}
+	got := happDirectRouting([]string{"ir"})
+	raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(got, "happ://routing/onadd/"))
+	if err != nil || !strings.Contains(string(raw), `"geoip:ir"`) || !strings.Contains(string(raw), `"geosite:category-ir"`) {
+		t.Fatalf("routing = %q (%v)", raw, err)
 	}
 }

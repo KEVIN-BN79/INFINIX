@@ -1,6 +1,8 @@
 package sub
 
 import (
+	"encoding/base64"
+	"encoding/json"
 	"maps"
 	"slices"
 	"strings"
@@ -112,4 +114,29 @@ func clashDirectRules(countries []string, legacy bool) []any {
 func (s *SubJsonService) SetDirectCountries(countries []string) {
 	s.directCountries = countries
 	s.configJson = withDirectRules(s.configJson, countries)
+}
+
+// happDirectRouting is the Happ/INCY routing deeplink that sends the countries' sites
+// and IPs direct; blank when no country is chosen.
+func happDirectRouting(countries []string) string {
+	if len(countries) == 0 {
+		return ""
+	}
+	var sites, ips []string
+	for _, cc := range countries {
+		if g := directGeosite(cc); g != "" {
+			sites = append(sites, "geosite:"+g)
+		}
+		sites = append(sites, "domain:"+cc)
+		ips = append(ips, "geoip:"+cc)
+	}
+	raw, err := json.Marshal(map[string]any{
+		"Name": "Direct", "GlobalProxy": "true", "DomainStrategy": "IPIfNonMatch",
+		"DirectSites": sites, "DirectIp": ips, "ProxySites": []string{}, "ProxyIp": []string{},
+		"BlockSites": []string{}, "BlockIp": []string{},
+	})
+	if err != nil {
+		return ""
+	}
+	return "happ://routing/onadd/" + base64.StdEncoding.EncodeToString(raw)
 }
