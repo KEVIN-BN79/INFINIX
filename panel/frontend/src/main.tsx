@@ -10,6 +10,7 @@ import '@/styles/page-cards.css';
 import { setupHttp } from '@/api/http-init';
 import { readyI18n } from '@/i18n/react';
 import { AntdRootConfig } from '@/i18n/AntdRootConfig';
+import { DirectionRoot } from '@/components/shadcn/DirectionRoot';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { QueryProvider } from '@/api/QueryProvider';
 import { router } from '@/routes';
@@ -54,7 +55,9 @@ readyI18n().then(() => {
       <AntdRootConfig>
         <ThemeProvider>
           <QueryProvider>
-            <RouterProvider router={router} />
+            <DirectionRoot>
+              <RouterProvider router={router} />
+            </DirectionRoot>
           </QueryProvider>
         </ThemeProvider>
       </AntdRootConfig>,

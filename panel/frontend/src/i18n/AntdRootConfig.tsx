@@ -1,7 +1,6 @@
 import type { ReactNode } from 'react';
 import { QuestionCircleOutlined } from '@ant-design/icons';
 import { ConfigProvider } from 'antd';
-import { Direction } from 'radix-ui';
 import type { ConfigProviderProps } from 'antd/es/config-provider';
 import type { Locale } from 'antd/es/locale';
 
@@ -38,7 +37,7 @@ export function AntdRootConfig({ children }: { children: ReactNode }) {
   const direction = document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr';
   return (
     <ConfigProvider locale={antdLocale} form={FORM_CONFIG} direction={direction}>
-      <Direction.Provider dir={direction}>{children}</Direction.Provider>
+      {children}
     </ConfigProvider>
   );
 }

@@ -7,6 +7,7 @@ import { setupHttp } from '@/api/http-init';
 import { applyDocumentTitle } from '@/utils';
 import { readyI18n } from '@/i18n/react';
 import { AntdRootConfig } from '@/i18n/AntdRootConfig';
+import { DirectionRoot } from '@/components/shadcn/DirectionRoot';
 import { ThemeProvider } from '@/hooks/useTheme';
 import { QueryProvider } from '@/api/QueryProvider';
 import LoginPage from '@/pages/login/LoginPage';
@@ -26,7 +27,9 @@ readyI18n().then(() => {
       <AntdRootConfig>
         <ThemeProvider>
           <QueryProvider>
-            <LoginPage />
+            <DirectionRoot>
+              <LoginPage />
+            </DirectionRoot>
           </QueryProvider>
         </ThemeProvider>
       </AntdRootConfig>,
