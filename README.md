@@ -94,7 +94,9 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 
 > 💡 کلاینت سرور ندارد: از سرورهای خودتان (مثلاً ساخته‌شده با پنل اینفینیکس) یا سابسکریپشن ارائه‌دهنده‌تان استفاده کنید.
 
-#### 🆕 تازه در ویندوز 1.1.0: ردیاب شبکه
+#### 🆕 تازه در 1.1.0 (فقط ویندوز): ردیاب شبکه
+
+> 🪟 **فقط نسخه ویندوز:** ردیاب شبکه و بهبودهای نسخه 1.1.0 فقط به برنامه ویندوز اضافه شده‌اند و در اندروید و نسخه‌های دیگر وجود ندارند.
 
 صفحه **ردیاب** زنده نشان می‌دهد هر برنامه به کجا وصل می‌شود، از چه مسیری می‌رود و **کدام قانون** آن مسیر را انتخاب کرده است.
 
@@ -205,7 +207,9 @@ At the end the installer prints the panel address and login (also saved in `/etc
 
 > 💡 The client does not include servers: use your own servers (for example from INFINIX Panel) or a subscription from your provider.
 
-#### 🆕 New in Windows 1.1.0: Network tracer
+#### 🆕 New in 1.1.0 (Windows only): Network tracer
+
+> 🪟 **Windows only:** the network tracer and the other 1.1.0 changes are in the Windows app only. They are not in the Android app or any other version.
 
 The **Tracer** page shows live where every app connects, which way the traffic goes, and **which rule** chose that route.
 

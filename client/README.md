@@ -30,7 +30,7 @@ V2Ray (VLESS + REALITY, VMess, Trojan, Shadowsocks) · OpenVPN · SSH · WireGua
 - **No IP / DNS leaks** — IPv6 blocked, WebRTC/STUN through the tunnel, DNS over HTTPS inside the client.
 - **Three modes on Windows** — System proxy, Per-app (split tunnelling) and TUN (whole device).
 - **Subscriptions, share links, QR codes, .ovpn and .conf import**, smart location & latency test.
-- **Network tracer** (Windows) — live map and log of every connection, with the rule that routed it: proxy, direct, geo-location, blocked or DNS.
+- **Network tracer** (Windows only) — live map and log of every connection, with the rule that routed it: proxy, direct, geo-location, blocked or DNS.
 - **Time & data usage** charts, live speed.
 - **Encrypted settings** on the device; local proxy is password-protected; core updates SHA-256 verified.
 - **6 languages** — English, فارسی, Русский, العربية, 中文, Türkçe (full RTL) · dark & light theme.
@@ -103,7 +103,7 @@ MIT. Bundled third-party engines keep their own licenses (sing-box GPLv3, Xray M
 - **کیل‌سوییچ** و اتصال مجدد خودکار؛ لغو اتصال در هر لحظه
 - **بای‌پس ایران**: سایت‌ها و IPهای داخلی مستقیم، بقیه از کلاینت
 - بدون نشت IP و DNS (مسدود بودن IPv6، عبور WebRTC از تونل، DNS از طریق HTTPS)
-- **ردیاب شبکه** (ویندوز): نقشه و لاگ زنده هر اتصال همراه قانونی که مسیرش را تعیین کرده
+- **ردیاب شبکه** (فقط ویندوز): نقشه و لاگ زنده هر اتصال همراه قانونی که مسیرش را تعیین کرده
 - سه حالت در ویندوز: پراکسی سیستم، برنامه به برنامه و TUN
 - اشتراک، لینک، QR کد، فایل .ovpn و .conf؛ انتخاب هوشمند سرور
 - ۶ زبان و تم روشن و تیره
