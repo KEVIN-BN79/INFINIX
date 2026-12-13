@@ -459,6 +459,7 @@ reset_webbasepath() {
         return 1
     fi
     echo 'Web Base Path updated successfully.'
+    decoy_sync
     local port cert host="" scheme=http
     port=$("${xui_folder}/infinix" setting -show true 2> /dev/null | awk '/^port: [0-9]+$/ {print $2}')
     cert=$("${xui_folder}/infinix" setting -getCert true 2> /dev/null | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
@@ -604,6 +605,7 @@ set_port() {
             before_show_menu
             return
         fi
+        decoy_sync
         echo -e "The port is set, Please restart the panel now, and use the new port ${green}${port}${plain} to access web panel"
         confirm_restart
     fi
@@ -3966,6 +3968,70 @@ decoy_proxy_location() {
 EOF
 }
 
+# decoy_write_conf <conf> <port> <domain> <cert> <key> writes the nginx server block from the
+# panel's current port and paths; the caller runs nginx -t and reloads.
+decoy_write_conf() {
+    local conf="$1" port="$2" domain="$3" cert="$4" key="$5"
+    local panelPort basePath scheme="http" subPort subPath subJsonPath subClashPath subScheme="http"
+    panelPort=$(decoy_setting port)
+    basePath=$(decoy_setting webBasePath)
+    subPort=$(decoy_setting subPort)
+    subPath=$(decoy_setting subPath)
+    subJsonPath=$(decoy_setting subJsonPath)
+    subClashPath=$(decoy_setting subClashPath)
+    ${xui_folder}/infinix setting -show true 2> /dev/null | grep -q "Panel is secure with SSL" && scheme="https"
+    [[ "$(decoy_setting subTLS)" == "true" ]] && subScheme="https"
+    [[ -n "${panelPort}" && -n "${basePath}" && "${basePath}" != "/" ]] || return 1
+
+    mkdir -p "$(dirname "${conf}")"
+    {
+        echo "map \$http_upgrade \$infinix_decoy_upgrade { default upgrade; '' close; }"
+        echo "server {"
+        echo "    listen ${port} ssl http2;"
+        echo "    listen [::]:${port} ssl http2;"
+        echo "    server_name ${domain};"
+        echo "    server_tokens off;"
+        echo "    ssl_certificate ${cert};"
+        echo "    ssl_certificate_key ${key};"
+        echo "    ssl_protocols TLSv1.2 TLSv1.3;"
+        echo "    root ${decoy_site_dir};"
+        echo "    index index.html;"
+        echo "    error_page 404 /404.html;"
+        decoy_proxy_location "${basePath}" "${scheme}" "${panelPort}" "${domain}"
+        if [[ -n "${subPort}" ]]; then
+            decoy_proxy_location "${subPath}" "${subScheme}" "${subPort}" "${domain}"
+            [[ "${subJsonPath}" != "${subPath}" ]] && decoy_proxy_location "${subJsonPath}" "${subScheme}" "${subPort}" "${domain}"
+            [[ "${subClashPath}" != "${subPath}" && "${subClashPath}" != "${subJsonPath}" ]] && decoy_proxy_location "${subClashPath}" "${subScheme}" "${subPort}" "${domain}"
+        fi
+        echo "    location / { try_files \$uri \$uri/ =404; }"
+        echo "}"
+    } > "${conf}"
+}
+
+# decoy_sync keeps the decoy website pointing at the panel after its web base path, port or
+# subscription paths change; without it the decoy would answer 404 for the new panel address.
+decoy_sync() {
+    local DECOY_CONF="" DECOY_PREV_LISTEN=""
+    [[ -f "${decoy_state_file}" ]] || return 0
+    # shellcheck disable=SC1090
+    source "${decoy_state_file}"
+    [[ -f "${DECOY_CONF}" ]] || return 0
+    local domain port cert key
+    domain=$(awk '$1 == "server_name" {gsub(";", "", $2); print $2; exit}' "${DECOY_CONF}")
+    port=$(awk '$1 == "listen" && $2 ~ /^[0-9]+$/ {print $2; exit}' "${DECOY_CONF}")
+    cert=$(awk '$1 == "ssl_certificate" {gsub(";", "", $2); print $2; exit}' "${DECOY_CONF}")
+    key=$(awk '$1 == "ssl_certificate_key" {gsub(";", "", $2); print $2; exit}' "${DECOY_CONF}")
+    [[ -n "${domain}" && -n "${port}" && -n "${cert}" && -n "${key}" ]] || return 0
+    cp -f "${DECOY_CONF}" "${DECOY_CONF}.bak"
+    if decoy_write_conf "${DECOY_CONF}" "${port}" "${domain}" "${cert}" "${key}" && nginx -t > /dev/null 2>&1; then
+        systemctl reload nginx > /dev/null 2>&1
+        LOGI "Decoy website updated for the new panel settings."
+    else
+        mv -f "${DECOY_CONF}.bak" "${DECOY_CONF}"
+        LOGW "Could not update the decoy website; run 'infinix decoy' to rebuild it."
+    fi
+}
+
 decoy_install() {
     check_install || return 1
     local domain=""
@@ -4006,19 +4072,15 @@ decoy_install() {
         break
     done
 
-    local panelPort basePath scheme="http" subPort subPath subJsonPath subClashPath subScheme="http"
+    local panelPort basePath
     panelPort=$(decoy_setting port)
     basePath=$(decoy_setting webBasePath)
-    subPort=$(decoy_setting subPort)
-    subPath=$(decoy_setting subPath)
-    subJsonPath=$(decoy_setting subJsonPath)
-    subClashPath=$(decoy_setting subClashPath)
-    ${xui_folder}/infinix setting -show true 2> /dev/null | grep -q "Panel is secure with SSL" && scheme="https"
-    [[ "$(decoy_setting subTLS)" == "true" ]] && subScheme="https"
     if [[ -z "${panelPort}" || -z "${basePath}" || "${basePath}" == "/" ]]; then
         LOGE "The panel has no secret web base path; set one first (menu option 8), or the panel would replace the decoy website."
         return 1
     fi
+    local scheme="http"
+    ${xui_folder}/infinix setting -show true 2> /dev/null | grep -q "Panel is secure with SSL" && scheme="https"
 
     decoy_install_nginx || {
         LOGE "Installing nginx failed."
@@ -4028,29 +4090,7 @@ decoy_install() {
 
     local conf
     conf="$(decoy_nginx_conf_dir)/infinix-decoy.conf"
-    mkdir -p "$(dirname "${conf}")"
-    {
-        echo "map \$http_upgrade \$infinix_decoy_upgrade { default upgrade; '' close; }"
-        echo "server {"
-        echo "    listen ${port} ssl http2;"
-        echo "    listen [::]:${port} ssl http2;"
-        echo "    server_name ${domain};"
-        echo "    server_tokens off;"
-        echo "    ssl_certificate ${cert};"
-        echo "    ssl_certificate_key ${key};"
-        echo "    ssl_protocols TLSv1.2 TLSv1.3;"
-        echo "    root ${decoy_site_dir};"
-        echo "    index index.html;"
-        echo "    error_page 404 /404.html;"
-        decoy_proxy_location "${basePath}" "${scheme}" "${panelPort}" "${domain}"
-        if [[ -n "${subPort}" ]]; then
-            decoy_proxy_location "${subPath}" "${subScheme}" "${subPort}" "${domain}"
-            [[ "${subJsonPath}" != "${subPath}" ]] && decoy_proxy_location "${subJsonPath}" "${subScheme}" "${subPort}" "${domain}"
-            [[ "${subClashPath}" != "${subPath}" && "${subClashPath}" != "${subJsonPath}" ]] && decoy_proxy_location "${subClashPath}" "${subScheme}" "${subPort}" "${domain}"
-        fi
-        echo "    location / { try_files \$uri \$uri/ =404; }"
-        echo "}"
-    } > "${conf}"
+    decoy_write_conf "${conf}" "${port}" "${domain}" "${cert}" "${key}" || return 1
 
     if ! grep -qE "include .*(conf\.d|http\.d)" /etc/nginx/nginx.conf 2> /dev/null; then
         LOGW "/etc/nginx/nginx.conf does not include $(dirname "${conf}"); add 'include $(dirname "${conf}")/*.conf;' inside its http block."
