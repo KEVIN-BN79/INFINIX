@@ -104,7 +104,7 @@ func salesAPIAllowed(rel, method string) bool {
 	switch rel {
 	case "/shop/plans", "/shop/orders", "/shop/config", "/shop/me", "/inbounds/options":
 		return method == http.MethodGet
-	case "/shop/plans/save", "/shop/plans/:id/del", "/shop/enabled":
+	case "/shop/plans/save", "/shop/plans/:id/del", "/shop/enabled", "/shop/orders/:id/decide":
 		return method == http.MethodPost
 	}
 	return false

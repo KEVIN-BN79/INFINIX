@@ -23,6 +23,7 @@ func NewShopController(g *gin.RouterGroup) *ShopController {
 	g.POST("/plans/save", a.savePlan)
 	g.POST("/plans/:id/del", a.delPlan)
 	g.GET("/orders", a.orders)
+	g.POST("/orders/:id/decide", a.decideOrder)
 	g.GET("/me", a.me)
 	g.GET("/config", a.config)
 	g.POST("/config", a.setConfig)
@@ -79,6 +80,21 @@ func (a *ShopController) config(c *gin.Context) {
 		cfg = service.ShopConfig{Enabled: cfg.Enabled}
 	}
 	jsonObj(c, cfg, err)
+}
+
+// decideOrder approves or rejects one order; the buyer is told by the same deliverer the bots use.
+func (a *ShopController) decideOrder(c *gin.Context) {
+	id, err := strconv.Atoi(c.Param("id"))
+	var body struct {
+		Approve bool `json:"approve"`
+	}
+	if err == nil {
+		err = c.ShouldBindJSON(&body)
+	}
+	if err == nil {
+		_, err = a.shop.Decide(id, body.Approve)
+	}
+	jsonMsg(c, I18nWeb(c, "pages.shop.saved"), err)
 }
 
 // setEnabled is open to sales admins too: it only flips the sales switch.

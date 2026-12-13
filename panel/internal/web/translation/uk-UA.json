@@ -2813,7 +2813,11 @@
       },
       "saleStatus": "Sales status",
       "saleOn": "Sales open",
-      "saleOff": "Sales closed"
+      "saleOff": "Sales closed",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approveConfirm": "Approve order #{{id}}?",
+      "rejectConfirm": "Reject order #{{id}}?"
     },
     "help": {
       "title": "Посібник з панелі",
@@ -2899,6 +2903,10 @@
         "apiDocs": {
           "title": "Документація API",
           "body": "Усі дії панелі доступні через REST API. Створіть API-токен у налаштуваннях і використовуйте описані ендпоінти та приклади, щоб автоматизувати панель власними інструментами."
+        },
+        "migration": {
+          "title": "Moving to a new server",
+          "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots."
         }
       }
     },

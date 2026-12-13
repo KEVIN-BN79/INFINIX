@@ -104,6 +104,11 @@ export default function ShopPage() {
     setLoading(false);
   }, []);
 
+  async function decide(id: number, approve: boolean) {
+    const msg = await HttpUtil.post(`/panel/api/shop/orders/${id}/decide`, { approve });
+    if (msg?.success) await load();
+  }
+
   useEffect(() => {
     const id = window.setTimeout(load, 0);
     return () => window.clearTimeout(id);
@@ -402,6 +407,31 @@ export default function ShopPage() {
                         ),
                       },
                       { title: t('pages.shop.client'), dataIndex: 'clientEmail' },
+                      {
+                        title: '',
+                        key: 'decide',
+                        render: (_: unknown, o: ShopOrder) =>
+                          o.status === 'pending' && (
+                            <Space>
+                              <Popconfirm
+                                title={t('pages.shop.approveConfirm', { id: o.id })}
+                                onConfirm={() => decide(o.id, true)}
+                              >
+                                <Button size="small" type="primary">
+                                  {t('pages.shop.approve')}
+                                </Button>
+                              </Popconfirm>
+                              <Popconfirm
+                                title={t('pages.shop.rejectConfirm', { id: o.id })}
+                                onConfirm={() => decide(o.id, false)}
+                              >
+                                <Button size="small" danger>
+                                  {t('pages.shop.reject')}
+                                </Button>
+                              </Popconfirm>
+                            </Space>
+                          ),
+                      },
                       {
                         title: t('pages.shop.date'),
                         dataIndex: 'createdAt',

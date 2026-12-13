@@ -27,6 +27,7 @@ export const HELP_SECTIONS = [
   'subscription',
   'telegram',
   'backup',
+  'migration',
   'security',
   'apiDocs',
 ] as const;

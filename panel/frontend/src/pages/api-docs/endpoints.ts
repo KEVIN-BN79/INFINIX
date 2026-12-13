@@ -3283,6 +3283,13 @@ export const sections: readonly Section[] = [
       },
       {
         method: 'POST',
+        path: '/panel/api/shop/orders/:id/decide',
+        summary: 'Approve or reject a pending order (sales admins may call it); approving creates the client and delivers it to the buyer. Body {"approve": true}.',
+        params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Order id.' }],
+        body: '{\n  "approve": true\n}',
+      },
+      {
+        method: 'POST',
         path: '/panel/api/shop/enabled',
         summary: 'Open or close sales without touching payment details; sales admins may call it. Body {"enabled": true}.',
         body: '{\n  "enabled": false\n}',

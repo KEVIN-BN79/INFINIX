@@ -52,11 +52,68 @@ func fileExists(path string) bool {
 	return err == nil
 }
 
+// pkiFiles are the PKI files a customer's profile and the server depend on.
+var pkiFiles = []string{"ca.crt", "ca.key", "server.crt", "server.key", "tc.key"}
+
+// PKILoad and PKISave mirror the PKI into the panel database, so a database backup
+// (and a migration to a new server) keeps the CA: every profile already in a customer's
+// hands stays valid. Nil means no mirror.
+var (
+	PKILoad func() map[string]string
+	PKISave func(map[string]string)
+)
+
+// syncPKIFromStore makes the stored copy authoritative: a restored database brings its CA
+// with it, even onto a server that already generated its own.
+func syncPKIFromStore(dir string) {
+	if PKILoad == nil {
+		return
+	}
+	stored := PKILoad()
+	if stored["ca.crt"] == "" || stored["ca.key"] == "" {
+		return
+	}
+	if cur, err := os.ReadFile(filepath.Join(dir, "ca.crt")); err == nil && string(cur) == stored["ca.crt"] {
+		return
+	}
+	for _, name := range pkiFiles {
+		if body := stored[name]; body != "" {
+			_ = os.WriteFile(filepath.Join(dir, name), []byte(body), 0o600)
+		}
+	}
+}
+
+// savePKIToStore records the PKI files when they differ from the stored copy.
+func savePKIToStore(dir string) {
+	if PKISave == nil {
+		return
+	}
+	cur := map[string]string{}
+	for _, name := range pkiFiles {
+		if raw, err := os.ReadFile(filepath.Join(dir, name)); err == nil {
+			cur[name] = string(raw)
+		}
+	}
+	if PKILoad != nil {
+		old := PKILoad()
+		same := len(old) == len(cur)
+		for k, v := range cur {
+			same = same && old[k] == v
+		}
+		if same {
+			return
+		}
+	}
+	PKISave(cur)
+}
+
 // EnsurePKI creates the CA, server certificate and tls-crypt key once.
 func EnsurePKI(dir string) error {
 	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
 	}
+	syncPKIFromStore(dir)
+	defer savePKIToStore(dir)
 	caCrt, caKey := filepath.Join(dir, "ca.crt"), filepath.Join(dir, "ca.key")
 	if !fileExists(caCrt) || !fileExists(caKey) {
 		key, der, err := newKey()

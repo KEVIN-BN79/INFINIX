@@ -301,6 +301,14 @@ Later additions (all hook-based, so the bots never import each other):
 - **Bot languages.** `tgbot_lang.go`: every locale of `internal/web/translation` is selectable
   per user (`tgUserLangs` setting); the menu key text is matched in all languages.
 
+**Latest additions (shop delivery, orders in panel, PKI in backup).**
+- Delivery (`tgbot_shop.go` `sendShopOutcome`): v2ray/all = one photo message, QR first and the delivery text as its caption (<=1024 runes, else text then QR); `all` = a single subscription link that holds every service; `openvpn` = text (link + login) then the `.ovpn` file, no QR; `l2tp` = link only, no QR/login. Account creation is per plan kind (`shop.go` `fulfil`).
+- Subscription link host (`buildSubscriptionURLs`): subDomain, webDomain, domain read from the sub cert, from the web cert, then public IP. Port/path always the sub's, never the panel's base path.
+- Panel can approve/reject orders: `POST /panel/api/shop/orders/:id/decide {approve}` (admin and sales; whitelisted in `salesAPIAllowed`), same `ShopService.Decide` the bots use.
+- OpenVPN CA is mirrored into setting `openvpnPki` (`openvpn.PKILoad/PKISave`, wired in `service/openvpn_pki_store.go`); the stored copy wins on `EnsurePKI`, so a DB backup/migration keeps customers' profiles valid.
+- OpenVPN/L2TP pages re-read settings + clients every 10 s (bots add users behind the page's back).
+- Help page has a "migration" section (`pages.help.sections.migration`).
+
 ### 5.11 Migration and filter check
 
 `service/migration.go` + `controller/migration.go` (`/panel/api/migration/*`, panel page
