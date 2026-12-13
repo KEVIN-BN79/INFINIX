@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
@@ -203,7 +204,7 @@ const SWAGGER_ONLY_DEPS = [
 ];
 
 export default defineConfig({
-  plugins: [react(), injectBasePathPlugin(), rocketLoaderOptOutPlugin()],
+  plugins: [react(), tailwindcss(), injectBasePathPlugin(), rocketLoaderOptOutPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, 'src'),
@@ -275,6 +276,11 @@ export default defineConfig({
             || id.includes('/node_modules/swagger-client/')
             || SWAGGER_ONLY_DEPS.some((dep) => id.includes(`/node_modules/${dep}/`))
           ) return 'vendor-swagger';
+          if (
+            id.includes('/node_modules/@radix-ui/')
+            || id.includes('/node_modules/radix-ui/')
+            || id.includes('/node_modules/lucide-react/')
+          ) return 'vendor-shadcn';
           if (id.includes('/node_modules/uplot/')) return 'vendor-uplot';
           if (id.includes('dayjs')) return 'vendor-dayjs';
           return 'vendor';

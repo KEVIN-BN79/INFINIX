@@ -294,6 +294,11 @@ html[data-theme='ultra-dark'] .command-palette-modal {
   flex-shrink: 0;
 }
 
+.command-palette-item-icon .lucide {
+  width: 1em;
+  height: 1em;
+}
+
 .command-palette-item-content {
   display: flex;
   flex-direction: column;

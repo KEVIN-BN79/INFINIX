@@ -1,9 +1,9 @@
 import { useMemo } from 'react';
-import { Table } from 'antd';
-import type { ColumnsType } from 'antd/es/table';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { DataTable } from '@/components/shadcn/data-table';
+import type { Column } from '@/components/shadcn/data-table';
 import ClientColumnPicker from '@/pages/clients/ClientColumnPicker';
 import {
   clientColumnOptions,
@@ -17,9 +17,9 @@ interface Row {
 
 function ClientsTable({ hasGroups = true }: { hasGroups?: boolean }) {
   const [hidden, setHidden] = useHiddenClientColumns();
-  const base = useMemo<ColumnsType<Row>>(
+  const base = useMemo<Column<Row>[]>(
     () => [
-      { title: 'Client', key: 'email', dataIndex: 'email' },
+      { title: 'Client', key: 'email', render: (row) => row.email },
       { title: 'Group', key: 'group', hidden: !hasGroups, render: () => 'g' },
       { title: 'Speed', key: 'speed', render: () => '—' },
       { title: 'Remaining', key: 'remaining', render: () => '1 GB' },
@@ -33,11 +33,10 @@ function ClientsTable({ hasGroups = true }: { hasGroups?: boolean }) {
         hidden={hidden}
         onChange={setHidden}
       />
-      <Table<Row>
-        rowKey="email"
+      <DataTable<Row>
+        rowKey={(row) => row.email}
         columns={hideClientColumns(base, hidden)}
-        dataSource={[{ email: 'alice' }]}
-        pagination={false}
+        rows={[{ email: 'alice' }]}
       />
     </>
   );
@@ -48,12 +47,12 @@ function headers(): string[] {
 }
 
 function openPicker(): HTMLElement {
-  fireEvent.click(screen.getByRole('button', { name: /Columns/ }));
-  return document.querySelector('.ant-dropdown') as HTMLElement;
+  fireEvent.keyDown(screen.getByRole('button', { name: /Columns/ }), { key: 'Enter' });
+  return screen.getByRole('menu');
 }
 
 function tick(menu: HTMLElement, label: string) {
-  fireEvent.click(within(menu).getByRole('checkbox', { name: label }));
+  fireEvent.click(within(menu).getByRole('menuitemcheckbox', { name: label }));
 }
 
 afterEach(() => {
@@ -77,7 +76,7 @@ describe('clients column picker', () => {
     tick(menu, 'Speed');
     tick(menu, 'Remaining');
 
-    expect(menu.classList.contains('ant-dropdown-hidden')).toBe(false);
+    expect(menu.isConnected).toBe(true);
     expect(headers()).toEqual(['Client', 'Group']);
   });
 
@@ -86,7 +85,7 @@ describe('clients column picker', () => {
     render(<ClientsTable />);
 
     expect(headers()).toEqual(['Client', 'Group', 'Remaining']);
-    expect(within(openPicker()).queryByRole('checkbox', { name: 'Client' })).toBeNull();
+    expect(within(openPicker()).queryByRole('menuitemcheckbox', { name: 'Client' })).toBeNull();
   });
 
   it('falls back to all columns when the stored value is not valid JSON', () => {
@@ -99,7 +98,7 @@ describe('clients column picker', () => {
     localStorage.setItem('clientsHiddenColumns', JSON.stringify(['group']));
     const noGroups = render(<ClientsTable hasGroups={false} />);
     const menu = openPicker();
-    expect(within(menu).queryByRole('checkbox', { name: 'Group' })).toBeNull();
+    expect(within(menu).queryByRole('menuitemcheckbox', { name: 'Group' })).toBeNull();
     tick(menu, 'Speed');
     noGroups.unmount();
 

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import type { ReactNode } from 'react';
-import type { ColumnsType } from 'antd/es/table';
+
+import type { Column } from '@/components/shadcn/data-table';
 
 const HIDDEN_COLUMNS_KEY = 'clientsHiddenColumns';
 
@@ -31,18 +32,18 @@ export interface ClientColumnOption {
 
 // A column already hidden for its own reason (Group with no groups defined) is
 // not offered: toggling it would do nothing visible.
-export function clientColumnOptions<T>(columns: ColumnsType<T>): ClientColumnOption[] {
+export function clientColumnOptions<T>(columns: readonly Column<T>[]): ClientColumnOption[] {
   return columns.flatMap((column) =>
-    isHideableClientColumn(column.key) && !column.hidden && typeof column.title !== 'function'
+    isHideableClientColumn(column.key) && !column.hidden
       ? [{ key: column.key, label: column.title }]
       : [],
   );
 }
 
 export function hideClientColumns<T>(
-  columns: ColumnsType<T>,
+  columns: readonly Column<T>[],
   hidden: readonly HideableClientColumn[],
-): ColumnsType<T> {
+): Column<T>[] {
   return columns.map((column) =>
     isHideableClientColumn(column.key) && hidden.includes(column.key)
       ? { ...column, hidden: true }

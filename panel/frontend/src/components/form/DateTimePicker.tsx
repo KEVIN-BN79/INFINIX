@@ -35,7 +35,7 @@ const LIGHT_THEME = {
 
 const DARK_THEME = {
   primaryColor: '#4D49FC',
-  backgroundColor: '#19181A',
+  backgroundColor: '#111113',
   borderColor: 'rgba(255, 255, 255, 0.12)',
   hoverColor: 'rgba(77, 73, 252, 0.18)',
   selectedTextColor: '#ffffff',

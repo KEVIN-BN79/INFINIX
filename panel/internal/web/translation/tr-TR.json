@@ -15,6 +15,12 @@
   "copy": "Kopyala",
   "copied": "Kopyalandı",
   "more": "Diğer",
+  "pager": {
+    "label": "Sayfalar",
+    "size": "Sayfa başına satır",
+    "previous": "Önceki sayfa",
+    "next": "Sonraki sayfa"
+  },
   "download": "İndir",
   "regenerate": "Yeniden Oluştur",
   "jsonEditor": "JSON Düzenleyici",

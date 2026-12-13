@@ -182,7 +182,8 @@ Only a genuinely **standalone bundle** (like `login` or `subpage`, reachable wit
 ### Conventions
 
 - **TypeScript strict mode** — all new code in `.ts` / `.tsx`. Run `npm run typecheck` (`tsc --noEmit`) before pushing. The path alias `@/*` resolves to `src/*`.
-- **Ant Design 6** is the only UI kit — no Tailwind, no shadcn. A previous attempt to migrate was rolled back. Small, targeted UX tweaks beat sweeping rewrites; raise broader visual changes for discussion before implementing.
+- The panel is moving from **Ant Design 6** to **shadcn/ui** page by page. The sidebar, login, dashboard, clients, traffic map, shop, migration and OpenVPN/L2TP pages use `src/components/shadcn`; the other pages and the edit forms still use Ant Design. Don't mix both kits for the same control on one page. Raise broader visual changes for discussion before implementing.
+- Tailwind classes carry the `tw:` prefix and there is no preflight: a native element in a shadcn component needs a `data-slot` to get the reset. Use logical classes (`ms`, `pe`, `start`) so RTL works. Colors for both kits live in `src/styles/infinix.css`.
 - **Function components + hooks** everywhere. No class components.
 - **Comments in committed Go/TS/TSX: 2 lines MAX per comment block**, spent on the *why* a name cannot hold — an invariant, an issue number, a non-obvious constraint. Names should carry the meaning; rename rather than annotate. Compiler and tool directives (`//go:build`, `//go:generate`, `//nolint:`) are exempt, and HTML `<!-- ... -->` is fine for template structure.
 - **Persian and Arabic users are first-class.** When writing Persian text in toasts or labels, isolate code identifiers on their own lines so RTL reading flows. (Full RTL layout is not currently wired through AntD `ConfigProvider direction` — only the Jalali date picker is RTL-aware — so treat RTL as an open area, not a solved one.)

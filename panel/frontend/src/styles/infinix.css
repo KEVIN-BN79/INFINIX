@@ -8,24 +8,85 @@
   font-display: swap;
 }
 
+/* One palette for both kits: shadcn reads it through shadcn.css, and useTheme.tsx
+   gives Ant Design the same values. */
+:root {
+  --background: #fafafa;
+  --foreground: #18181b;
+  --card: #ffffff;
+  --card-foreground: #18181b;
+  --popover: #ffffff;
+  --popover-foreground: #18181b;
+  --primary: #4d49fc;
+  --primary-foreground: #ffffff;
+  --primary-text: #4d49fc;
+  --secondary: #f4f4f5;
+  --secondary-foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #62626b;
+  --accent: #f4f4f5;
+  --accent-foreground: #18181b;
+  --destructive: #cf1322;
+  --destructive-foreground: #ffffff;
+  --success: #237804;
+  --warning: #a15c00;
+  --info: #0b6e99;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #4d49fc;
+  --sidebar: #ffffff;
+}
+
+body.dark {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --popover: #18181b;
+  --popover-foreground: #fafafa;
+  --primary: #4d49fc;
+  --primary-text: #9c9aff;
+  --secondary: #27272a;
+  --secondary-foreground: #fafafa;
+  --muted: #1c1c1f;
+  --muted-foreground: #a1a1aa;
+  --accent: #27272a;
+  --accent-foreground: #fafafa;
+  --destructive: #f87171;
+  --destructive-foreground: #18181b;
+  --success: #4ade80;
+  --warning: #fbbf24;
+  --info: #67d4f1;
+  --border: #27272a;
+  --input: #3f3f46;
+  --ring: #807dff;
+  --sidebar: #0c0c0e;
+}
+
+html[data-theme='ultra-dark'] body.dark {
+  --background: #000000;
+  --card: #0a0a0b;
+  --popover: #111113;
+  --muted: #141416;
+  --border: #1f1f23;
+  --sidebar: #000000;
+}
+
 :root {
   --ix-font:
     'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', Roboto,
     'Helvetica Neue', Arial, sans-serif;
-  --ix-accent: #4d49fc;
-  --ix-line: #e7e9ee;
-  --ix-surface: #ffffff;
-  --ix-hover: rgba(15, 23, 42, 0.04);
+  --ix-accent: var(--primary);
+  --ix-line: var(--border);
+  --ix-surface: var(--card);
+  --ix-hover: var(--muted);
   --ix-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
-body.dark {
-  --ix-line: rgba(255, 255, 255, 0.07);
-  --ix-surface: #19181a;
-  --ix-hover: rgba(255, 255, 255, 0.04);
+/* Also paints the gap a hidden scrollbar leaves while a dialog is open. */
+body {
+  background: var(--background);
 }
-html[data-theme='ultra-dark'] body.dark {
-  --ix-surface: #101013;
-}
+
 html[lang='fa-IR'] {
   --ix-font: 'Vazirmatn', Tahoma, sans-serif;
 }
@@ -44,77 +105,6 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-/* ---------- Sidebar: a floating inset panel, not a full-height slab ---------- */
-@media (min-width: 769px) {
-  .ant-sidebar > .ant-layout-sider {
-    top: 12px;
-    height: calc(100vh - 24px);
-    margin-inline-start: 12px;
-    border: 1px solid var(--ix-line);
-    border-radius: 16px;
-    overflow: hidden;
-    background: var(--ix-surface) !important;
-  }
-  .ant-sidebar {
-    flex-basis: calc(var(--sider-rail, 72px) + 12px);
-    width: calc(var(--sider-rail, 72px) + 12px);
-  }
-}
-.ant-sidebar .ant-menu,
-.ant-sidebar .ant-menu-sub {
-  background: transparent !important;
-  border-inline-end: none !important;
-}
-.sider-brand {
-  border-bottom-color: var(--ix-line);
-}
-.brand-logo {
-  box-shadow: none;
-}
-.brand-text {
-  font-weight: 700;
-  letter-spacing: -0.01em;
-}
-.ant-layout-sider .ant-menu-item {
-  position: relative;
-  border-radius: 10px;
-  transition:
-    background-color 0.18s var(--ix-ease),
-    color 0.18s var(--ix-ease);
-}
-.sider-nav .ant-menu-item-selected,
-.sider-utility .ant-menu-item-selected,
-.drawer-menu .ant-menu-item-selected {
-  background: color-mix(in srgb, var(--ant-color-primary) 12%, transparent) !important;
-  color: var(--ant-color-primary) !important;
-  font-weight: 600;
-}
-/* Selected item: a short accent bar on the reading-start edge (flips in RTL). */
-.sider-nav .ant-menu-item-selected::before,
-.drawer-menu .ant-menu-item-selected::before {
-  content: '';
-  position: absolute;
-  inset-inline-start: 0;
-  top: 25%;
-  height: 50%;
-  width: 3px;
-  border-radius: 3px;
-  background: var(--ant-color-primary);
-}
-.sider-utility,
-.drawer-utility {
-  border-top-color: var(--ix-line);
-}
-.drawer-handle {
-  left: auto;
-  inset-inline-start: 12px;
-  background: var(--ix-surface);
-  color: var(--ant-color-text);
-  border: 1px solid var(--ix-line);
-  border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
-}
-
 /* ---------- Page canvas and cards: flat, hairline, no glow ---------- */
 :is(
     .index-page,
@@ -130,7 +120,7 @@ body {
     .sponsors-page
   )
   .ant-card {
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--ix-line);
   box-shadow: none !important;
   background: var(--ix-surface);
@@ -210,9 +200,6 @@ html[lang='ar-EG'] .ant-statistic-title {
     border-color 0.18s var(--ix-ease),
     color 0.18s var(--ix-ease);
 }
-.ant-btn:not(:disabled):hover {
-  transform: translateY(-1px);
-}
 .ant-btn:not(:disabled):active {
   transform: translateY(0) scale(0.98);
 }
@@ -234,7 +221,7 @@ html[lang='ar-EG'] .ant-statistic-title {
   font-weight: 500;
 }
 .ant-modal .ant-modal-content {
-  border-radius: 16px;
+  border-radius: 12px;
   border: 1px solid var(--ix-line);
 }
 :focus-visible {

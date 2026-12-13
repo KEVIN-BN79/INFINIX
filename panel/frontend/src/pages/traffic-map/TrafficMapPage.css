@@ -1,19 +1,7 @@
 .tm-page {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-}
-
-.tm-tools {
-  display: flex;
-  gap: 8px;
-  padding-block: 6px;
-}
-
-.tm-log-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
+  gap: 16px;
 }
 
 .tm-scroll {
@@ -31,10 +19,10 @@
   background-image:
     radial-gradient(
       ellipse 46% 60% at 50% 50%,
-      color-mix(in srgb, var(--ant-color-primary) 13%, transparent),
+      color-mix(in srgb, var(--primary) 13%, transparent),
       transparent
     ),
-    radial-gradient(var(--ant-color-border-secondary) 1px, transparent 1px);
+    radial-gradient(var(--border) 1px, transparent 1px);
   background-size:
     100% 100%,
     22px 22px;
@@ -60,7 +48,7 @@
   margin: 0;
   font-size: 12px;
   font-weight: 600;
-  color: var(--ant-color-text-secondary);
+  color: var(--muted-foreground);
 }
 
 /* ---------- Cards ---------- */
@@ -71,13 +59,10 @@
   display: flex;
   gap: 10px;
   padding: 10px 12px;
-  border: 1px solid var(--ant-color-border);
+  border: 1px solid var(--border);
   border-radius: 12px;
-  background: var(--ant-color-bg-elevated);
-  transition:
-    transform 0.25s var(--ix-ease),
-    border-color 0.4s,
-    box-shadow 0.4s;
+  background: var(--card);
+  transition: border-color 0.4s;
   animation: tm-enter-right 0.5s var(--ix-ease) var(--tm-delay) backwards;
 }
 
@@ -88,11 +73,9 @@
 
 .tm-card.is-active {
   border-color: color-mix(in srgb, var(--tm-color) 50%, transparent);
-  box-shadow: 0 0 22px -8px var(--tm-color);
 }
 
 .tm-card:hover {
-  transform: translateY(-2px);
   border-color: var(--tm-color);
 }
 
@@ -104,8 +87,8 @@
   height: 34px;
   border-radius: 10px;
   font-size: 16px;
-  color: var(--ant-color-text-tertiary);
-  background: var(--ant-color-fill-tertiary);
+  color: var(--muted-foreground);
+  background: var(--muted);
   transition:
     color 0.4s,
     background 0.4s;
@@ -134,7 +117,7 @@
 
 .tm-detail {
   font-size: 12px;
-  color: var(--ant-color-text-tertiary);
+  color: var(--muted-foreground);
 }
 
 .tm-rate {
@@ -145,14 +128,14 @@
   font-size: 12px;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
-  color: var(--ant-color-text-secondary);
+  color: var(--muted-foreground);
 }
 
 .tm-more {
   padding: 4px;
   font-size: 12px;
   text-align: center;
-  color: var(--ant-color-text-tertiary);
+  color: var(--muted-foreground);
 }
 
 .tm-node {
@@ -160,18 +143,18 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--ant-color-text-secondary);
+  color: var(--muted-foreground);
 }
 
 .tm-node-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--ant-color-error);
+  background: var(--destructive);
 }
 
 .is-online > .tm-node-dot {
-  background: var(--ant-color-success);
+  background: var(--success);
   animation: tm-dot 2s ease-out infinite;
 }
 
@@ -189,10 +172,10 @@
   gap: 6px;
   min-width: 190px;
   padding: 18px 16px 14px;
-  border: 1px solid color-mix(in srgb, var(--ant-color-primary) 55%, transparent);
-  border-radius: 18px;
-  background: var(--ant-color-bg-elevated);
-  box-shadow: 0 10px 50px -14px var(--ant-color-primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, transparent);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
   animation: tm-pop 0.5s var(--ix-ease) backwards;
 }
 
@@ -205,7 +188,7 @@
   border-radius: 50%;
   font-size: 24px;
   color: #fff;
-  background: linear-gradient(135deg, #4d49fc, #8b5cf6);
+  background: var(--primary);
 }
 
 .tm-hub.is-active .tm-hub-icon::before,
@@ -213,7 +196,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  border: 2px solid #7c6bff;
+  border: 2px solid var(--primary);
   border-radius: 50%;
   animation: tm-ring 2.4s ease-out infinite;
 }
@@ -227,7 +210,7 @@
   padding-inline-start: 10px;
   border-inline-start: 3px solid var(--tm-in);
   font-size: 12px;
-  color: var(--ant-color-text-tertiary);
+  color: var(--muted-foreground);
 }
 
 .tm-hub-out {
@@ -236,8 +219,16 @@
 
 /* ---------- Live table ---------- */
 
+.tm-cut {
+  display: block;
+  overflow: hidden;
+  max-width: 200px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .tm-mono {
-  font-family: var(--ant-font-family-code);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
   white-space: pre;
 }
@@ -253,7 +244,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: var(--ant-color-primary);
+  background: var(--primary);
 }
 
 .tm-scope-inbound::before {
@@ -279,15 +270,7 @@
   cursor: help;
 }
 
-.tm-clients .ant-tag {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  margin: 0;
-}
-
-.tm-clients .ant-tag bdi {
+.tm-clients bdi {
   overflow: hidden;
   max-width: 130px;
   text-overflow: ellipsis;
@@ -299,7 +282,7 @@
 }
 
 .tm-no-client {
-  color: var(--ant-color-text-quaternary);
+  color: var(--muted-foreground);
 }
 
 .tm-client-tip {
@@ -351,7 +334,7 @@
 
 @keyframes tm-dot {
   from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ant-color-success) 60%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent);
   }
   to {
     box-shadow: 0 0 0 7px transparent;
@@ -361,7 +344,7 @@
 @keyframes tm-row {
   from {
     opacity: 0;
-    background: color-mix(in srgb, var(--ant-color-primary) 22%, transparent);
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
   }
 }
 
@@ -369,10 +352,6 @@
   /* Clears the floating menu button. */
   .traffic-map-page .content-area {
     padding-top: 64px;
-  }
-
-  .tm-tools .ant-input-affix-wrapper {
-    width: 130px;
   }
 }
 

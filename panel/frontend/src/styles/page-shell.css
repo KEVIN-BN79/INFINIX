@@ -8,8 +8,8 @@
 .groups-page,
 .api-docs-page,
 .sponsors-page {
-  --bg-page: #eeeae7;
-  --bg-card: #ffffff;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
   min-height: 100vh;
   background: var(--bg-page);
 }
@@ -24,8 +24,8 @@
 .groups-page.is-dark,
 .api-docs-page.is-dark,
 .sponsors-page.is-dark {
-  --bg-page: #100f10;
-  --bg-card: #19181a;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
 }
 
 .index-page.is-dark.is-ultra,
@@ -38,8 +38,8 @@
 .groups-page.is-dark.is-ultra,
 .api-docs-page.is-dark.is-ultra,
 .sponsors-page.is-dark.is-ultra {
-  --bg-page: #000;
-  --bg-card: #101013;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
 }
 
 .index-page .ant-layout,
@@ -91,6 +91,7 @@
   .inbounds-page .content-area,
   .traffic-map-page .content-area,
   .nodes-page .content-area,
+  .settings-page .content-area,
   .groups-page .content-area {
     padding: 8px;
   }
@@ -201,20 +202,20 @@ body.dark .ant-dropdown-menu-item-divider {
 /* Hosts page shares the standard panel page shell (background, transparent
    layout, content padding, summary-card padding). */
 .hosts-page {
-  --bg-page: #eeeae7;
-  --bg-card: #ffffff;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
   min-height: 100vh;
   background: var(--bg-page);
 }
 
 .hosts-page.is-dark {
-  --bg-page: #100f10;
-  --bg-card: #19181a;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
 }
 
 .hosts-page.is-dark.is-ultra {
-  --bg-page: #000;
-  --bg-card: #101013;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
 }
 
 .hosts-page .ant-layout,
@@ -235,5 +236,12 @@ body.dark .ant-dropdown-menu-item-divider {
   .hosts-page .content-area,
   .hosts-page .summary-card {
     padding: 8px;
+  }
+}
+
+/* Clears the floating menu button, on every page. */
+@media (max-width: 768px) {
+  .ant-layout > .content-shell .content-area {
+    padding-top: 60px;
   }
 }

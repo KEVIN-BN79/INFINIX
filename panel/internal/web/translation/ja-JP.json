@@ -15,6 +15,12 @@
   "copy": "コピー",
   "copied": "コピー済み",
   "more": "もっと",
+  "pager": {
+    "label": "ページ",
+    "size": "1ページの行数",
+    "previous": "前のページ",
+    "next": "次のページ"
+  },
   "download": "ダウンロード",
   "regenerate": "再生成",
   "jsonEditor": "JSON エディター",

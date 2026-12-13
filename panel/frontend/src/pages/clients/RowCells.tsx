@@ -1,18 +1,12 @@
 import { memo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Popover, Space, Tag, Tooltip } from 'antd';
-import {
-  DeleteOutlined,
-  EditOutlined,
-  InfoCircleOutlined,
-  QrcodeOutlined,
-  RetweetOutlined,
-} from '@ant-design/icons';
+import { Info, Pencil, QrCode, RotateCcw, Trash2 } from 'lucide-react';
 
+import { Badge } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import { Popover, PopoverContent, PopoverTrigger, Tooltip } from '@/components/shadcn/overlay';
 import { formatInboundLabel } from '@/lib/inbounds/label';
 import type { InboundOption } from '@/hooks/useClients';
-
-const ICON_BUTTON_STYLE = { fontSize: 16 } as const;
 
 interface ClientRowActionsProps {
   email: string;
@@ -23,9 +17,8 @@ interface ClientRowActionsProps {
   onDelete: (email: string) => void;
 }
 
-// Five Tooltip-wrapped buttons per row, none of which depend on traffic. Left
-// inline they re-ran rc-tooltip's alignment machinery for every visible row on
-// every traffic push — 125 Tooltips on a 25-row page, five seconds apart.
+// Five Tooltip-wrapped buttons per row, none of which depend on traffic, so the
+// memo keeps a traffic push from re-rendering them for every visible row.
 // Keyed on the email rather than the row object, because a push replaces the row
 // object of every client whose counters moved; the page resolves the live row.
 export const ClientRowActions = memo(function ClientRowActions({
@@ -37,77 +30,35 @@ export const ClientRowActions = memo(function ClientRowActions({
   onDelete,
 }: ClientRowActionsProps) {
   const { t } = useTranslation();
+  const actions = [
+    { label: t('pages.clients.qrCode'), icon: QrCode, run: onShowQr },
+    { label: t('pages.clients.clientInfo'), icon: Info, run: onShowInfo },
+    { label: t('pages.inbounds.resetTraffic'), icon: RotateCcw, run: onResetTraffic },
+    { label: t('edit'), icon: Pencil, run: onEdit },
+    { label: t('delete'), icon: Trash2, run: onDelete, destructive: true },
+  ];
   return (
-    <Space size={4}>
-      <Tooltip title={t('pages.clients.qrCode')}>
-        <Button
-          size="small"
-          type="text"
-          style={ICON_BUTTON_STYLE}
-          icon={<QrcodeOutlined aria-hidden />}
-          aria-label={t('pages.clients.qrCode')}
-          onClick={() => onShowQr(email)}
-        />
-      </Tooltip>
-      <Tooltip title={t('pages.clients.clientInfo')}>
-        <Button
-          size="small"
-          type="text"
-          style={ICON_BUTTON_STYLE}
-          icon={<InfoCircleOutlined aria-hidden />}
-          aria-label={t('pages.clients.clientInfo')}
-          onClick={() => onShowInfo(email)}
-        />
-      </Tooltip>
-      <Tooltip title={t('pages.inbounds.resetTraffic')}>
-        <Button
-          size="small"
-          type="text"
-          style={ICON_BUTTON_STYLE}
-          icon={<RetweetOutlined aria-hidden />}
-          aria-label={t('pages.inbounds.resetTraffic')}
-          onClick={() => onResetTraffic(email)}
-        />
-      </Tooltip>
-      <Tooltip title={t('edit')}>
-        <Button
-          size="small"
-          type="text"
-          style={ICON_BUTTON_STYLE}
-          icon={<EditOutlined aria-hidden />}
-          aria-label={t('edit')}
-          onClick={() => onEdit(email)}
-        />
-      </Tooltip>
-      <Tooltip title={t('delete')}>
-        <Button
-          size="small"
-          type="text"
-          danger
-          style={ICON_BUTTON_STYLE}
-          icon={<DeleteOutlined aria-hidden />}
-          aria-label={t('delete')}
-          onClick={() => onDelete(email)}
-        />
-      </Tooltip>
-    </Space>
+    <div data-slot="row-actions" className="tw:flex tw:items-center">
+      {actions.map(({ label, icon: Icon, run, destructive }) => (
+        <Tooltip key={label} content={label}>
+          <Button
+            variant={destructive ? 'ghost-destructive' : 'ghost'}
+            size="icon-sm"
+            aria-label={label}
+            onClick={() => run(email)}
+          >
+            <Icon aria-hidden />
+          </Button>
+        </Tooltip>
+      ))}
+    </div>
   );
 });
-
-const CHIP_STYLE = { margin: 2 } as const;
-const OVERFLOW_CHIP_STYLE = { margin: 2, cursor: 'pointer' } as const;
-const OVERFLOW_LIST_STYLE = {
-  display: 'flex',
-  flexDirection: 'column' as const,
-  gap: 4,
-  maxWidth: 280,
-  maxHeight: 280,
-  overflowY: 'auto' as const,
-};
 
 interface ClientInboundChipsProps {
   ids: number[];
   inboundsById: Record<number, InboundOption>;
+  /** CSS colour of the dot that marks each protocol. */
   protocolColors: Record<string, string>;
   chipLimit: number;
 }
@@ -122,35 +73,45 @@ export const ClientInboundChips = memo(function ClientInboundChips({
 }: ClientInboundChipsProps) {
   if (ids.length === 0) return <span className="cell-empty">—</span>;
 
-  const label = (id: number) => {
-    const ib = inboundsById[id];
-    return formatInboundLabel(ib?.tag, ib?.remark);
-  };
   const chip = (id: number) => {
-    const proto = (inboundsById[id]?.protocol || '').toLowerCase();
+    const inbound = inboundsById[id];
+    const label = formatInboundLabel(inbound?.tag, inbound?.remark);
+    const color = protocolColors[(inbound?.protocol || '').toLowerCase()];
     return (
-      <Tooltip key={id} title={label(id)}>
-        <Tag color={protocolColors[proto] ?? 'default'} style={CHIP_STYLE}>
-          {label(id)}
-        </Tag>
+      <Tooltip key={id} content={label}>
+        <Badge variant="outline" className="tw:max-w-44">
+          <span
+            data-slot="protocol-dot"
+            className="tw:size-1.5 tw:shrink-0 tw:rounded-full tw:bg-muted-foreground"
+            style={color ? { background: color } : undefined}
+          />
+          <bdi className="tw:truncate">{label}</bdi>
+        </Badge>
       </Tooltip>
     );
   };
 
-  const visible = ids.slice(0, chipLimit);
   const overflow = ids.slice(chipLimit);
   return (
     <>
-      {visible.map(chip)}
+      {ids.slice(0, chipLimit).map(chip)}
       {overflow.length > 0 && (
-        <Popover
-          trigger="click"
-          placement="bottomRight"
-          content={<div style={OVERFLOW_LIST_STYLE}>{overflow.map(chip)}</div>}
-        >
-          <Tag color="default" style={OVERFLOW_CHIP_STYLE}>
-            +{overflow.length}
-          </Tag>
+        <Popover>
+          <PopoverTrigger asChild>
+            <button
+              type="button"
+              data-slot="chip-overflow"
+              className="tw:cursor-pointer tw:rounded-sm tw:border tw:border-border tw:bg-secondary tw:px-2 tw:py-0.5 tw:text-xs tw:font-medium"
+            >
+              +{overflow.length}
+            </button>
+          </PopoverTrigger>
+          <PopoverContent
+            align="end"
+            className="tw:flex tw:max-h-72 tw:max-w-72 tw:flex-col tw:items-start tw:gap-1 tw:overflow-y-auto"
+          >
+            {overflow.map(chip)}
+          </PopoverContent>
         </Popover>
       )}
     </>

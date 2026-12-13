@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Alert, Card, theme } from 'antd';
-import { ArrowDownOutlined, ArrowUpOutlined } from '@ant-design/icons';
+import { theme } from 'antd';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 
 import { SizeFormatter } from '@/utils';
+import { Alert } from '@/components/shadcn/alert';
+import { Card } from '@/components/shadcn/card';
 import { Sparkline } from '@/components/viz';
 import type { Status } from '@/models/status';
 import { mean, peak } from './useOverviewHistory';
@@ -44,14 +46,15 @@ export default function ThroughputCard({
   );
 
   return (
-    <Card hoverable className="ov-wide-card" styles={{ body: { padding: 0 } }}>
+    <Card className="ov-wide-card">
       {!available && (
         <Alert
-          type="warning"
-          showIcon
+          tone="warning"
+          className="tw:m-4 tw:mb-0"
           title={t('pages.settings.networkTrafficUnavailable')}
-          description={status.networkInterface?.error}
-        />
+        >
+          {status.networkInterface?.error}
+        </Alert>
       )}
       {status.networkInterface?.name && available && (
         <div className="ov-sub" style={{ padding: '8px 16px 0' }}>
@@ -62,30 +65,29 @@ export default function ThroughputCard({
         <div>
           <div className="ov-kicker">{t('pages.index.overallSpeed')}</div>
           <div className="ov-sub">
-            {`${t('pages.index.throughputSub')} · ${t('pages.index.peak')} ${SizeFormatter.speedFormat(peak(down))}`}
+            {`${t('pages.index.throughputSub')} · ${t('pages.index.peak')} `}
+            <bdi dir="ltr">{SizeFormatter.speedFormat(peak(down))}</bdi>
           </div>
         </div>
         <div className="ov-wide-legend">
           <div className="ov-legend-label">
-            <ArrowUpOutlined aria-hidden style={{ color: accent }} />
+            <ArrowUp aria-hidden size={14} style={{ color: accent }} />
             {t('pages.index.upload')}
             <span className="ov-legend-num">
               {available ? SizeFormatter.speedFormat(status.netIO.up) : '—'}
             </span>
           </div>
           <div className="ov-legend-label">
-            <ArrowDownOutlined aria-hidden style={{ color: downColor }} />
+            <ArrowDown aria-hidden size={14} style={{ color: downColor }} />
             {t('pages.index.download')}
             <span className="ov-legend-num">
               {available ? SizeFormatter.speedFormat(status.netIO.down) : '—'}
             </span>
           </div>
         </div>
-      </div>
-
-      <div className="ov-range-toolbar">
         <OverviewRangeSelect value={range} onChange={onRangeChange} />
       </div>
+
       <div className="ov-wide-chart">
         <Sparkline
           data={available ? up : []}

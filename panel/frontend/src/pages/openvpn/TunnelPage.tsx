@@ -1,21 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
-import {
-  Alert,
-  Button,
-  Card,
-  Col,
-  ConfigProvider,
-  Layout,
-  Row,
-  Space,
-  Spin,
-  Tag,
-  message,
-} from 'antd';
-import { ReloadOutlined } from '@ant-design/icons';
+import { ConfigProvider, Layout, Spin, message } from 'antd';
+import { RefreshCw, Save } from 'lucide-react';
 
+import { Alert } from '@/components/shadcn/alert';
+import { Badge } from '@/components/shadcn/badge';
+import type { BadgeVariant } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
 import { HttpUtil } from '@/utils';
 import { setMessageInstance } from '@/utils/messageBus';
 import { useTheme } from '@/hooks/useTheme';
@@ -41,6 +34,7 @@ const TEXT = {
   openvpn: { notInstalled: 'pages.openvpn.notInstalled', log: 'pages.openvpn.log' },
   l2tp: { notInstalled: 'pages.l2tp.notInstalled', log: 'pages.l2tp.log' },
 } as const;
+const TITLE = { openvpn: 'OpenVPN', l2tp: 'L2TP' } as const;
 
 /** The OpenVPN or L2TP server page: settings, users, status and log. */
 export default function TunnelPage({ kind }: { kind: TunnelKind }) {
@@ -98,7 +92,6 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
   }
 
   const enabled = kind === 'l2tp' ? allSetting.l2tpEnable : allSetting.openvpnEnable;
-  const emails = parseEmails(kind === 'l2tp' ? allSetting.l2tpClients : allSetting.openvpnClients);
   const otherEmails = parseEmails(
     kind === 'l2tp' ? allSetting.openvpnClients : allSetting.l2tpClients,
   );
@@ -107,15 +100,15 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
     .filter(Boolean)
     .join(' ');
 
-  let state: { color: string; text: string } = {
-    color: 'default',
+  let state: { variant: BadgeVariant; text: string } = {
+    variant: 'secondary',
     text: t('pages.openvpn.stopped'),
   };
   if (status && !status.supported)
-    state = { color: 'warning', text: t('pages.openvpn.unsupported') };
+    state = { variant: 'warning', text: t('pages.openvpn.unsupported') };
   else if (status && !status.installed)
-    state = { color: 'error', text: t(TEXT[kind].notInstalled) };
-  else if (status?.running) state = { color: 'success', text: t('pages.openvpn.running') };
+    state = { variant: 'destructive', text: t(TEXT[kind].notInstalled) };
+  else if (status?.running) state = { variant: 'success', text: t('pages.openvpn.running') };
 
   return (
     <ConfigProvider theme={antdThemeConfig}>
@@ -128,61 +121,52 @@ export default function TunnelPage({ kind }: { kind: TunnelKind }) {
               {!fetched ? (
                 <div className="loading-spacer" />
               ) : (
-                <Row gutter={[16, 12]}>
-                  <Col span={24}>
-                    <Card>
-                      <Space wrap>
-                        <Button type="primary" disabled={saveDisabled} onClick={onSave}>
-                          {t('pages.settings.save')}
-                        </Button>
-                        <Tag color={state.color}>{state.text}</Tag>
-                        <Button icon={<ReloadOutlined aria-hidden />} onClick={loadStatus}>
-                          {t('pages.openvpn.refresh')}
-                        </Button>
-                      </Space>
-                    </Card>
-                  </Col>
-                  <Col span={24}>
-                    <Card>
+                <div className="tw:flex tw:flex-col tw:gap-4">
+                  <Card>
+                    <CardHeader
+                      title={
+                        <>
+                          {TITLE[kind]}
+                          <Badge variant={state.variant}>{state.text}</Badge>
+                        </>
+                      }
+                      action={
+                        <>
+                          <Button variant="outline" onClick={loadStatus}>
+                            <RefreshCw aria-hidden />
+                            {t('pages.openvpn.refresh')}
+                          </Button>
+                          <Button disabled={saveDisabled} onClick={onSave}>
+                            <Save aria-hidden />
+                            {t('pages.settings.save')}
+                          </Button>
+                        </>
+                      }
+                    />
+                    <CardContent>
                       {kind === 'l2tp' ? (
                         <L2TPTab allSetting={allSetting} updateSetting={updateSetting} />
                       ) : (
                         <OpenVPNTab allSetting={allSetting} updateSetting={updateSetting} />
                       )}
-                    </Card>
-                  </Col>
-                  {enabled && (
-                    <Col span={24}>
-                      <TunnelUsers kind={kind} emails={emails} otherEmails={otherEmails} />
-                    </Col>
-                  )}
+                    </CardContent>
+                  </Card>
+                  {enabled && <TunnelUsers kind={kind} otherEmails={otherEmails} />}
                   {enabled && status && (
-                    <Col span={24}>
-                      <Card title={t(TEXT[kind].log)}>
-                        {status.error && (
-                          <Alert
-                            type="error"
-                            showIcon
-                            style={{ marginBottom: 12 }}
-                            title={status.error}
-                          />
-                        )}
+                    <Card>
+                      <CardHeader title={t(TEXT[kind].log)} />
+                      <CardContent className="tw:flex tw:flex-col tw:gap-3">
+                        {status.error && <Alert tone="destructive" title={status.error} />}
                         <pre
                           dir="ltr"
-                          style={{
-                            maxHeight: 320,
-                            overflow: 'auto',
-                            margin: 0,
-                            fontSize: 12,
-                            whiteSpace: 'pre-wrap',
-                          }}
+                          className="tw:m-0 tw:max-h-80 tw:overflow-auto tw:rounded-md tw:bg-muted tw:p-3 tw:text-xs tw:whitespace-pre-wrap"
                         >
                           {(status.log ?? []).join('\n') || '—'}
                         </pre>
-                      </Card>
-                    </Col>
+                      </CardContent>
+                    </Card>
                   )}
-                </Row>
+                </div>
               )}
             </Spin>
           </Layout.Content>

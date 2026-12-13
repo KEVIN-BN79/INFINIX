@@ -1,8 +1,14 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Checkbox, Dropdown } from 'antd';
-import { TableOutlined } from '@ant-design/icons';
+import { Columns3 } from 'lucide-react';
 
+import { Button } from '@/components/shadcn/button';
+import { Checkbox } from '@/components/shadcn/controls';
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/shadcn/overlay';
 import type { ClientColumnOption, HideableClientColumn } from './columnVisibility';
 
 interface ClientColumnPickerProps {
@@ -13,46 +19,39 @@ interface ClientColumnPickerProps {
 
 export default function ClientColumnPicker({ options, hidden, onChange }: ClientColumnPickerProps) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
-
-  const toggle = (key: string) => {
-    const option = options.find((o) => o.key === key);
-    if (!option) return;
-    onChange(
-      hidden.includes(option.key)
-        ? hidden.filter((k) => k !== option.key)
-        : [...hidden, option.key],
-    );
-  };
 
   return (
-    <Dropdown
-      trigger={['click']}
-      open={open}
-      autoFocus
-      // Ticking a column must not close the menu; only the trigger or an outside click does.
-      onOpenChange={(next, info) => {
-        if (next || info.source === 'trigger') setOpen(next);
-      }}
-      menu={{
-        items: options.map((o) => ({
-          key: o.key,
-          label: (
-            <Checkbox
-              checked={!hidden.includes(o.key)}
-              tabIndex={-1}
-              className="column-picker-check"
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="outline">
+          <Columns3 aria-hidden />
+          {t('pages.clients.columns')}
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start">
+        {options.map((o) => {
+          const shown = !hidden.includes(o.key);
+          return (
+            <DropdownMenuCheckboxItem
+              key={o.key}
+              checked={shown}
+              // Ticking a column must not close the menu; only the trigger or an outside click does.
+              onSelect={(event) => event.preventDefault()}
+              onCheckedChange={(on) =>
+                onChange(on ? hidden.filter((k) => k !== o.key) : [...hidden, o.key])
+              }
             >
+              <Checkbox
+                aria-hidden
+                tabIndex={-1}
+                checked={shown}
+                className="tw:pointer-events-none"
+              />
               {o.label}
-            </Checkbox>
-          ),
-        })),
-        onClick: ({ key }) => toggle(key),
-      }}
-    >
-      <Button icon={<TableOutlined aria-hidden />} aria-haspopup="menu" aria-expanded={open}>
-        {t('pages.clients.columns')}
-      </Button>
-    </Dropdown>
+            </DropdownMenuCheckboxItem>
+          );
+        })}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

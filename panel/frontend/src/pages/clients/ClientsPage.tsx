@@ -1,58 +1,48 @@
 import { lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
 import { useLocation, useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { ConfigProvider, Layout, Modal, Result, Spin, message } from 'antd';
 import {
-  Badge,
-  Button,
-  Card,
-  Checkbox,
-  Col,
-  ConfigProvider,
-  Dropdown,
-  Input,
-  Layout,
-  Modal,
-  Pagination,
+  Ban,
+  CircleCheck,
+  Clock,
+  Download,
+  EllipsisVertical,
+  Info,
+  Link2,
+  ListFilter,
+  Pencil,
+  Plus,
+  QrCode,
+  RotateCcw,
+  Tag as TagIcon,
+  Trash2,
+  Unlink,
+  Upload,
+  UserMinus,
+  UserPlus,
+  Users,
+} from 'lucide-react';
+import { Badge } from '@/components/shadcn/badge';
+import type { BadgeVariant } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import { Card } from '@/components/shadcn/card';
+import { cn } from '@/components/shadcn/cn';
+import { Checkbox, Select, Switch } from '@/components/shadcn/controls';
+import { DataTable, Pager } from '@/components/shadcn/data-table';
+import type { Column } from '@/components/shadcn/data-table';
+import { SearchInput } from '@/components/shadcn/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
   Popover,
-  Result,
-  Row,
-  Select,
-  Spin,
-  Statistic,
-  Switch,
-  Table,
-  Tag,
+  PopoverContent,
+  PopoverTrigger,
   Tooltip,
-  Typography,
-  message,
-} from 'antd';
-import type { ColumnsType, TableProps } from 'antd/es/table';
-import {
-  CheckCircleOutlined,
-  ClockCircleOutlined,
-  DeleteOutlined,
-  DisconnectOutlined,
-  DownloadOutlined,
-  EditOutlined,
-  FilterOutlined,
-  InfoCircleOutlined,
-  LinkOutlined,
-  MoreOutlined,
-  PlusOutlined,
-  QrcodeOutlined,
-  RestOutlined,
-  RetweetOutlined,
-  SearchOutlined,
-  SortAscendingOutlined,
-  StopOutlined,
-  TagsOutlined,
-  TeamOutlined,
-  UploadOutlined,
-  UsergroupAddOutlined,
-  UsergroupDeleteOutlined,
-} from '@ant-design/icons';
-import { activateOnKey } from '@/utils/a11y';
+} from '@/components/shadcn/overlay';
 
 import { useTheme } from '@/hooks/useTheme';
 import { formatInboundLabel } from '@/lib/inbounds/label';
@@ -77,11 +67,7 @@ import AppSidebar from '@/layouts/AppSidebar';
 import { IntlUtil, SizeFormatter } from '@/utils';
 import { setMessageInstance } from '@/utils/messageBus';
 import { LazyMount } from '@/components/utility';
-import {
-  SPEED_COLUMN_WIDTH,
-  SPEED_TAG_CLASS_NAME,
-  SPEED_TAG_STYLE,
-} from '@/components/utility/speedTagStyle';
+import { SPEED_COLUMN_WIDTH } from '@/components/utility/speedTagStyle';
 const ClientFormModal = lazy(() => import('./ClientFormModal'));
 const ClientInfoModal = lazy(() => import('./ClientInfoModal'));
 const ClientQrModal = lazy(() => import('./ClientQrModal'));
@@ -105,45 +91,6 @@ const FILTER_STATE_KEY = 'clientsFilterState';
 const DISABLED_PAGE_SIZE = 200;
 const DEFAULT_TABLE_PAGE_SIZE = 25;
 
-function UngroupIcon() {
-  return (
-    <span
-      style={{
-        position: 'relative',
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        width: '1em',
-        height: '1em',
-      }}
-    >
-      <TagsOutlined aria-hidden />
-      <span
-        aria-hidden="true"
-        style={{
-          position: 'absolute',
-          inset: 0,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          pointerEvents: 'none',
-        }}
-      >
-        <span
-          style={{
-            display: 'block',
-            width: '125%',
-            height: '1.5px',
-            background: 'currentColor',
-            transform: 'rotate(-45deg)',
-            borderRadius: '1px',
-          }}
-        />
-      </span>
-    </span>
-  );
-}
-
 // The server sends exact counters but caps the email arrays behind them, so a
 // panel with thousands of depleted clients neither ships nor renders them all.
 // The trailing chip reports what the popover left out.
@@ -162,34 +109,47 @@ function ClientEmailList({ emails, total }: { emails: string[]; total: number })
 interface SummaryStatProps {
   title: string;
   value: number;
-  prefix: ReactNode;
+  dot?: string;
   emails?: string[];
   selected?: boolean;
   onSelect: () => void;
 }
 
-function SummaryStat({ title, value, prefix, emails, selected, onSelect }: SummaryStatProps) {
-  const stat = (
-    <div
-      role="button"
-      tabIndex={0}
-      aria-pressed={selected}
-      className={selected ? 'summary-stat selected' : 'summary-stat'}
-      onClick={onSelect}
-      onKeyDown={activateOnKey(onSelect)}
-    >
-      <Statistic title={title} value={String(value)} prefix={prefix} />
-    </div>
-  );
-  if (!emails) return stat;
+/** A counter that filters the list when pressed; its email list opens from the corner button. */
+function SummaryStat({ title, value, dot, emails, selected = false, onSelect }: SummaryStatProps) {
   return (
-    <Popover
-      title={title}
-      open={value ? undefined : false}
-      content={<ClientEmailList emails={emails} total={value} />}
-    >
-      {stat}
-    </Popover>
+    <Card className={cn('tw:relative', selected && 'tw:border-primary tw:bg-primary/5')}>
+      <button
+        data-slot="summary-stat"
+        type="button"
+        aria-pressed={selected}
+        onClick={onSelect}
+        className="tw:flex tw:w-full tw:cursor-pointer tw:flex-col tw:items-start tw:gap-1 tw:rounded-xl tw:px-4 tw:py-3 tw:text-start tw:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring"
+      >
+        <span className="tw:flex tw:items-center tw:gap-2 tw:text-[13px] tw:text-muted-foreground">
+          {dot && <span className={`dot ${dot}`} />}
+          {title}
+        </span>
+        <span className="tw:text-2xl tw:leading-8 tw:font-semibold tw:tabular-nums">{value}</span>
+      </button>
+      {emails && value > 0 && (
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              className="tw:absolute tw:end-1.5 tw:top-1.5 tw:text-muted-foreground"
+              aria-label={`${title}: ${value}`}
+            >
+              <Users aria-hidden />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent align="end">
+            <ClientEmailList emails={emails} total={value} />
+          </PopoverContent>
+        </Popover>
+      )}
+    </Card>
   );
 }
 
@@ -206,19 +166,20 @@ interface PersistedFilterState {
 }
 
 const INBOUND_PROTOCOL_COLORS: Record<string, string> = {
-  vless: 'blue',
-  vmess: 'geekblue',
-  trojan: 'volcano',
-  shadowsocks: 'magenta',
-  hysteria: 'cyan',
-  hysteria2: 'green',
-  wireguard: 'gold',
-  amneziawg: 'yellow',
-  http: 'purple',
-  mixed: 'lime',
-  tunnel: 'orange',
-  tuic: 'orange',
+  vless: '#3b82f6',
+  vmess: '#6366f1',
+  trojan: '#f97316',
+  shadowsocks: '#ec4899',
+  hysteria: '#06b6d4',
+  hysteria2: '#22c55e',
+  wireguard: '#eab308',
+  amneziawg: '#facc15',
+  http: '#a855f7',
+  mixed: '#84cc16',
+  tunnel: '#fb923c',
+  tuic: '#f59e0b',
 };
+const PAGE_SIZES = [10, 25, 50, 100, 200];
 const INBOUND_CHIP_LIMIT = 1;
 // A shared empty array keeps the memoised chip cell from seeing a fresh prop for
 // every unattached client on every render.
@@ -622,17 +583,10 @@ export default function ClientsPage() {
     [expireDiff, trafficDiff],
   );
 
-  function bucketBadgeStatus(bucket: Bucket | null): 'success' | 'warning' | 'error' | 'default' {
-    switch (bucket) {
-      case 'depleted':
-        return 'error';
-      case 'expiring':
-        return 'warning';
-      case 'active':
-        return 'success';
-      default:
-        return 'default';
-    }
+  function bucketDot(bucket: Bucket | null): string {
+    if (bucket === 'depleted') return 'dot-red';
+    if (bucket === 'expiring') return 'dot-orange';
+    return bucket === 'active' ? 'dot-green' : 'dot-gray';
   }
 
   // The list page renders rows the server already sorted, filtered, and
@@ -653,14 +607,14 @@ export default function ClientsPage() {
     return r > 0 ? SizeFormatter.sizeFormat(r) : '0';
   }
 
-  function remainingColor(row: ClientRecord): string {
+  function remainingColor(row: ClientRecord): BadgeVariant {
     const total = row.totalGB || 0;
-    if (total <= 0) return 'purple';
+    if (total <= 0) return 'secondary';
     const used = (row.traffic?.up || 0) + (row.traffic?.down || 0);
     const ratio = used / total;
-    if (ratio >= 1) return 'red';
-    if (ratio >= 0.85) return 'orange';
-    return 'green';
+    if (ratio >= 1) return 'destructive';
+    if (ratio >= 0.85) return 'warning';
+    return 'success';
   }
 
   function expiryLabel(row: ClientRecord) {
@@ -681,13 +635,13 @@ export default function ClientsPage() {
     return IntlUtil.formatRelativeTime(row.expiryTime);
   }
 
-  function expiryColor(row: ClientRecord): string {
-    if (!row.expiryTime) return 'purple';
-    if (row.expiryTime < 0) return 'blue';
+  function expiryColor(row: ClientRecord): BadgeVariant {
+    if (!row.expiryTime) return 'secondary';
+    if (row.expiryTime < 0) return 'default';
     const now = Date.now();
-    if (row.expiryTime <= now) return 'red';
-    if (row.expiryTime - now < 86400 * 1000 * 3) return 'orange';
-    return 'green';
+    if (row.expiryTime <= now) return 'destructive';
+    if (row.expiryTime - now < 86400 * 1000 * 3) return 'warning';
+    return 'success';
   }
 
   async function onToggleEnable(row: ClientRecord, next: boolean) {
@@ -1078,18 +1032,18 @@ export default function ClientsPage() {
     return classes.join(' ');
   }, [isDark, isUltra]);
 
-  const onTableChange: NonNullable<TableProps<ClientRecord>['onChange']> = (pag) => {
-    if (pag?.current) setCurrentPage(pag.current);
-    if (pag?.pageSize) setPageSizeChoice(pag.pageSize);
+  const onPageChange = (page: number, pageSize: number) => {
+    setCurrentPage(page);
+    if (pageSize !== tablePageSize) setPageSizeChoice(pageSize);
   };
 
-  const baseColumns = useMemo<ColumnsType<ClientRecord>>(
+  const baseColumns = useMemo<Column<ClientRecord>[]>(
     () => [
       {
         title: t('pages.clients.actions'),
         key: 'actions',
         width: 200,
-        render: (_v, record) => (
+        render: (record) => (
           <ClientRowActions
             email={record.email}
             onShowQr={onShowQr}
@@ -1104,13 +1058,12 @@ export default function ClientsPage() {
         title: t('pages.clients.enabled'),
         key: 'enable',
         width: 80,
-        render: (_v, record) => (
+        render: (record) => (
           <Switch
             checked={!!record.enable}
-            size="small"
-            loading={togglingEmail === record.email}
-            aria-label={t('pages.clients.enabled')}
-            onChange={(next) => onToggleEnable(record, next)}
+            disabled={togglingEmail === record.email}
+            aria-label={`${t('pages.clients.enabled')} ${record.email}`}
+            onCheckedChange={(next) => onToggleEnable(record, next)}
           />
         ),
       },
@@ -1118,29 +1071,29 @@ export default function ClientsPage() {
         title: t('pages.clients.online'),
         key: 'online',
         width: 90,
-        render: (_v, record) => {
+        render: (record) => {
           const bucket = clientBucket(record);
           const lastOnline = record.traffic?.lastOnline ?? 0;
           const lastSubFetch = record.traffic?.lastSubFetch ?? 0;
           const lastOnlineTitle = `${t('lastOnline')}: ${lastOnline > 0 ? IntlUtil.formatDate(lastOnline, datepicker) : '-'}\n${t('lastSubFetch')}: ${lastSubFetch > 0 ? IntlUtil.formatDate(lastSubFetch, datepicker) : '-'}`;
           if (bucket === 'depleted')
             return (
-              <Tooltip title={lastOnlineTitle}>
-                <Tag color="red">{t('depleted')}</Tag>
+              <Tooltip content={lastOnlineTitle}>
+                <Badge variant="destructive">{t('depleted')}</Badge>
               </Tooltip>
             );
           if (record.enable && isOnline(record.email))
             return (
-              <Tag color="green" className="dot-tag">
+              <Badge variant="success">
                 <span className="online-dot" />
                 {t('pages.clients.online')}
-              </Tag>
+              </Badge>
             );
-          if (!record.enable) return <Tag>{t('disabled')}</Tag>;
-          if (bucket === 'expiring') return <Tag color="orange">{t('depletingSoon')}</Tag>;
+          if (!record.enable) return <Badge>{t('disabled')}</Badge>;
+          if (bucket === 'expiring') return <Badge variant="warning">{t('depletingSoon')}</Badge>;
           return (
-            <Tooltip title={lastOnlineTitle}>
-              <Tag>{t('pages.clients.offline')}</Tag>
+            <Tooltip content={lastOnlineTitle}>
+              <Badge>{t('pages.clients.offline')}</Badge>
             </Tooltip>
           );
         },
@@ -1149,7 +1102,7 @@ export default function ClientsPage() {
         title: t('pages.clients.client'),
         key: 'email',
         width: 220,
-        render: (_v, record) => (
+        render: (record) => (
           <div className="email-cell">
             <span className="email">{record.email}</span>
             {record.subId && (
@@ -1166,26 +1119,22 @@ export default function ClientsPage() {
         key: 'group',
         width: 130,
         hidden: allGroups.length === 0,
-        render: (_v, record) => {
-          if (!record.group) return <Typography.Text type="secondary">—</Typography.Text>;
+        render: (record) => {
+          if (!record.group) return <span className="cell-empty">—</span>;
           const isActive = filters.groups.includes(record.group);
           const filterByGroup = () => {
             if (!isActive) setFilters({ ...filters, groups: [...filters.groups, record.group!] });
           };
           return (
-            <Tag
-              color="geekblue"
-              style={{ margin: 0, cursor: 'pointer', opacity: isActive ? 0.6 : 1 }}
-              role="button"
-              tabIndex={0}
-              onClick={(e) => {
-                e.stopPropagation();
-                filterByGroup();
-              }}
-              onKeyDown={activateOnKey(filterByGroup)}
+            <button
+              data-slot="group-chip"
+              type="button"
+              aria-pressed={isActive}
+              onClick={filterByGroup}
+              className="tw:max-w-full tw:cursor-pointer tw:truncate tw:rounded-sm tw:border tw:border-primary/25 tw:bg-primary/10 tw:px-2 tw:py-0.5 tw:text-xs tw:font-medium tw:text-primary-text tw:aria-pressed:opacity-60"
             >
               {record.group}
-            </Tag>
+            </button>
           );
         },
       },
@@ -1193,7 +1142,7 @@ export default function ClientsPage() {
         title: t('pages.clients.attachedInbounds'),
         key: 'inboundIds',
         width: 170,
-        render: (_v, record) => {
+        render: (record) => {
           const email = record.email.toLowerCase();
           const ids = record.inboundIds || EMPTY_INBOUND_IDS;
           const tunnels = [
@@ -1201,11 +1150,11 @@ export default function ClientsPage() {
             tunnelAccess.l2tp.has(email) && 'L2TP',
           ].filter((v): v is string => !!v);
           return (
-            <>
+            <div className="tw:flex tw:flex-wrap tw:gap-1">
               {tunnels.map((name) => (
-                <Tag key={name} color="purple">
+                <Badge key={name} variant="default">
                   {name}
-                </Tag>
+                </Badge>
               ))}
               {(ids.length > 0 || tunnels.length === 0) && (
                 <ClientInboundChips
@@ -1215,7 +1164,7 @@ export default function ClientsPage() {
                   chipLimit={INBOUND_CHIP_LIMIT}
                 />
               )}
-            </>
+            </div>
           );
         },
       },
@@ -1223,7 +1172,7 @@ export default function ClientsPage() {
         title: t('pages.clients.traffic'),
         key: 'traffic',
         width: 300,
-        render: (_v, record) => (
+        render: (record) => (
           <ClientTrafficCell
             up={record.traffic?.up}
             down={record.traffic?.down}
@@ -1238,15 +1187,9 @@ export default function ClientsPage() {
         key: 'speed',
         width: SPEED_COLUMN_WIDTH,
         align: 'center',
-        render: (_v, record) => {
+        render: (record) => {
           const speed = clientSpeed[record.email];
-          if (!isActiveSpeed(speed)) {
-            return (
-              <Tag color="default" className={SPEED_TAG_CLASS_NAME} style={SPEED_TAG_STYLE}>
-                —
-              </Tag>
-            );
-          }
+          if (!isActiveSpeed(speed)) return <span className="cell-empty">—</span>;
           return <ClientSpeedTag speed={speed} tableCell />;
         },
       },
@@ -1254,17 +1197,19 @@ export default function ClientsPage() {
         title: t('pages.clients.remaining'),
         key: 'remaining',
         width: 130,
-        render: (_v, record) => <Tag color={remainingColor(record)}>{remainingLabel(record)}</Tag>,
+        render: (record) => (
+          <Badge variant={remainingColor(record)}>{remainingLabel(record)}</Badge>
+        ),
       },
       {
         title: t('pages.clients.duration'),
         key: 'expiryTime',
         width: 130,
-        render: (_v, record) => (
-          <Tooltip title={expiryLabel(record)}>
-            <Tag color={expiryColor(record)}>
+        render: (record) => (
+          <Tooltip content={expiryLabel(record)}>
+            <Badge variant={expiryColor(record)}>
               {record.expiryTime ? expiryRelative(record) : '∞'}
-            </Tag>
+            </Badge>
           </Tooltip>
         ),
       },
@@ -1303,21 +1248,6 @@ export default function ClientsPage() {
     [clientBucket],
   );
 
-  const tablePagination = {
-    current: currentPage,
-    pageSize: tablePageSize,
-    total: filtered,
-    showSizeChanger: filtered > 10,
-    pageSizeOptions: ['10', '25', '50', '100', '200'],
-    hideOnSinglePage: filtered <= tablePageSize,
-    showTotal: (n: number) => `${n}`,
-  };
-
-  const rowSelection = {
-    selectedRowKeys,
-    onChange: (keys: React.Key[]) => setSelectedRowKeys(keys as string[]),
-  };
-
   function toggleSelect(email: string, checked: boolean) {
     setSelectedRowKeys((prev) => {
       const next = new Set(prev);
@@ -1345,16 +1275,68 @@ export default function ClientsPage() {
     setFilters({ ...filters, buckets });
   }
 
-  function clearOneFilter<K extends keyof ClientFilters>(key: K) {
-    if (key === 'expiryFrom' || key === 'expiryTo') {
-      setFilters({ ...filters, expiryFrom: undefined, expiryTo: undefined });
-      return;
-    }
-    if (key === 'usageFromGB' || key === 'usageToGB') {
-      setFilters({ ...filters, usageFromGB: undefined, usageToGB: undefined });
-      return;
-    }
-    setFilters({ ...filters, [key]: emptyFilters()[key] });
+  const period = (from: string, to: string) => `${from} → ${to}`;
+  const dateOr = (ms?: number) => (ms ? IntlUtil.formatDate(ms, datepicker) : '…');
+  const yesNo = (value: string) =>
+    value === 'yes' ? t('pages.clients.has') : t('pages.clients.hasNot');
+
+  const filterChips: { key: string; label: string; remove: () => void }[] = [
+    ...filters.buckets.map((b) => ({
+      key: `b-${b}`,
+      label: bucketChipLabel(b, t),
+      remove: () => setFilters({ ...filters, buckets: filters.buckets.filter((x) => x !== b) }),
+    })),
+    ...filters.protocols.map((p) => ({
+      key: `p-${p}`,
+      label: p,
+      remove: () => setFilters({ ...filters, protocols: filters.protocols.filter((x) => x !== p) }),
+    })),
+    ...filters.inboundIds.map((id) => ({
+      key: `i-${id}`,
+      label: inboundLabel(id),
+      remove: () =>
+        setFilters({ ...filters, inboundIds: filters.inboundIds.filter((x) => x !== id) }),
+    })),
+    ...filters.groups.map((g) => ({
+      key: `g-${g}`,
+      label: `${t('pages.clients.group')}: ${g}`,
+      remove: () => setFilters({ ...filters, groups: filters.groups.filter((x) => x !== g) }),
+    })),
+  ];
+  if (filters.expiryFrom || filters.expiryTo) {
+    filterChips.push({
+      key: 'expiry',
+      label: `${t('pages.clients.expiryTime')}: ${period(dateOr(filters.expiryFrom), dateOr(filters.expiryTo))}`,
+      remove: () => setFilters({ ...filters, expiryFrom: undefined, expiryTo: undefined }),
+    });
+  }
+  if (filters.usageFromGB || filters.usageToGB) {
+    filterChips.push({
+      key: 'usage',
+      label: `${t('pages.clients.traffic')}: ${filters.usageFromGB ?? 0}${filters.usageToGB ? `–${filters.usageToGB}` : '+'} GB`,
+      remove: () => setFilters({ ...filters, usageFromGB: undefined, usageToGB: undefined }),
+    });
+  }
+  if (filters.autoRenew) {
+    filterChips.push({
+      key: 'renew',
+      label: `${t('pages.clients.renew')}: ${filters.autoRenew === 'on' ? t('enabled') : t('disabled')}`,
+      remove: () => setFilters({ ...filters, autoRenew: '' }),
+    });
+  }
+  if (filters.hasTgId) {
+    filterChips.push({
+      key: 'tg',
+      label: `${t('pages.clients.telegramId')}: ${yesNo(filters.hasTgId)}`,
+      remove: () => setFilters({ ...filters, hasTgId: '' }),
+    });
+  }
+  if (filters.hasComment) {
+    filterChips.push({
+      key: 'comment',
+      label: `${t('pages.clients.comment')}: ${yesNo(filters.hasComment)}`,
+      remove: () => setFilters({ ...filters, hasComment: '' }),
+    });
   }
 
   return (
@@ -1381,592 +1363,382 @@ export default function ClientsPage() {
                   title={t('somethingWentWrong')}
                   subTitle={fetchError || hostsError}
                   extra={
-                    <Button type="primary" loading={refreshing} onClick={onRefreshClick}>
+                    <Button loading={refreshing} onClick={onRefreshClick}>
                       {t('refresh')}
                     </Button>
                   }
                 />
               ) : (
-                <Row gutter={[isMobile ? 8 : 16, isMobile ? 8 : 12]}>
-                  <Col span={24}>
-                    <Card size="small" hoverable className="summary-card">
-                      <Row gutter={[16, 12]}>
-                        <Col xs={12} sm={8} md={4}>
-                          <SummaryStat
-                            title={t('clients')}
-                            value={summary.total}
-                            prefix={<TeamOutlined aria-hidden />}
-                            onSelect={() => selectBucket(null)}
-                          />
-                        </Col>
-                        <Col xs={12} sm={8} md={4}>
-                          <SummaryStat
-                            title={t('online')}
-                            value={summary.onlineCount}
-                            emails={summary.online}
-                            prefix={<span className="dot dot-blue" />}
-                            selected={isOnlyBucket('online')}
-                            onSelect={() => selectBucket('online')}
-                          />
-                        </Col>
-                        <Col xs={12} sm={8} md={4}>
-                          <SummaryStat
-                            title={t('depleted')}
-                            value={summary.depletedCount}
-                            emails={summary.depleted}
-                            prefix={<span className="dot dot-red" />}
-                            selected={isOnlyBucket('depleted')}
-                            onSelect={() => selectBucket('depleted')}
-                          />
-                        </Col>
-                        <Col xs={12} sm={8} md={4}>
-                          <SummaryStat
-                            title={t('depletingSoon')}
-                            value={summary.expiringCount}
-                            emails={summary.expiring}
-                            prefix={<span className="dot dot-orange" />}
-                            selected={isOnlyBucket('expiring')}
-                            onSelect={() => selectBucket('expiring')}
-                          />
-                        </Col>
-                        <Col xs={12} sm={8} md={4}>
-                          <SummaryStat
-                            title={t('disabled')}
-                            value={summary.deactiveCount}
-                            emails={summary.deactive}
-                            prefix={<span className="dot dot-gray" />}
-                            selected={isOnlyBucket('deactive')}
-                            onSelect={() => selectBucket('deactive')}
-                          />
-                        </Col>
-                        <Col xs={12} sm={8} md={4}>
-                          <SummaryStat
-                            title={t('subscription.active')}
-                            value={summary.active}
-                            prefix={<span className="dot dot-green" />}
-                            selected={isOnlyBucket('active')}
-                            onSelect={() => selectBucket('active')}
-                          />
-                        </Col>
-                      </Row>
-                    </Card>
-                  </Col>
+                <div className="tw:flex tw:flex-col tw:gap-4">
+                  <div className="tw:grid tw:grid-cols-2 tw:gap-3 tw:sm:grid-cols-3 tw:xl:grid-cols-6">
+                    <SummaryStat
+                      title={t('clients')}
+                      value={summary.total}
+                      onSelect={() => selectBucket(null)}
+                    />
+                    <SummaryStat
+                      title={t('online')}
+                      value={summary.onlineCount}
+                      emails={summary.online}
+                      dot="dot-blue"
+                      selected={isOnlyBucket('online')}
+                      onSelect={() => selectBucket('online')}
+                    />
+                    <SummaryStat
+                      title={t('depleted')}
+                      value={summary.depletedCount}
+                      emails={summary.depleted}
+                      dot="dot-red"
+                      selected={isOnlyBucket('depleted')}
+                      onSelect={() => selectBucket('depleted')}
+                    />
+                    <SummaryStat
+                      title={t('depletingSoon')}
+                      value={summary.expiringCount}
+                      emails={summary.expiring}
+                      dot="dot-orange"
+                      selected={isOnlyBucket('expiring')}
+                      onSelect={() => selectBucket('expiring')}
+                    />
+                    <SummaryStat
+                      title={t('disabled')}
+                      value={summary.deactiveCount}
+                      emails={summary.deactive}
+                      dot="dot-gray"
+                      selected={isOnlyBucket('deactive')}
+                      onSelect={() => selectBucket('deactive')}
+                    />
+                    <SummaryStat
+                      title={t('subscription.active')}
+                      value={summary.active}
+                      dot="dot-green"
+                      selected={isOnlyBucket('active')}
+                      onSelect={() => selectBucket('active')}
+                    />
+                  </div>
 
-                  <Col span={24}>
-                    <Card
-                      size="small"
-                      hoverable
-                      title={
-                        <div className="card-toolbar">
-                          {selectedRowKeys.length === 0 ? (
-                            <Button
-                              type="primary"
-                              icon={<PlusOutlined aria-hidden />}
-                              onClick={onAdd}
-                              aria-label={t('pages.clients.addClients')}
-                            >
-                              {!isMobile && t('pages.clients.addClients')}
-                            </Button>
-                          ) : (
-                            <Tag
-                              color="blue"
-                              closable
-                              onClose={() => setSelectedRowKeys([])}
-                              style={{ marginInlineEnd: 0, padding: '4px 8px', fontSize: 13 }}
+                  <Card>
+                    <div className="clients-toolbar">
+                      <SearchInput
+                        value={searchKey}
+                        onValueChange={setSearchKey}
+                        placeholder={t('pages.clients.searchPlaceholder')}
+                        aria-label={t('search')}
+                        clearLabel={t('clear')}
+                        className="clients-search"
+                      />
+                      <Button
+                        variant={activeCount > 0 ? 'secondary' : 'outline'}
+                        size={isMobile ? 'icon' : 'default'}
+                        onClick={() => setFilterDrawerOpen(true)}
+                        aria-label={t('filter')}
+                        className="tw:relative"
+                      >
+                        <ListFilter aria-hidden />
+                        {!isMobile && t('filter')}
+                        {activeCount > 0 && (
+                          <span
+                            data-slot="filter-count"
+                            className="tw:inline-flex tw:h-4 tw:min-w-4 tw:items-center tw:justify-center tw:rounded-full tw:bg-primary tw:px-1 tw:text-[11px] tw:text-primary-foreground"
+                          >
+                            {activeCount}
+                          </span>
+                        )}
+                      </Button>
+                      {!isMobile && (
+                        <ClientColumnPicker
+                          options={columnOptions}
+                          hidden={hiddenColumns}
+                          onChange={setHiddenColumns}
+                        />
+                      )}
+                      <Select
+                        value={sortValueFor(sortColumn, sortOrder)}
+                        aria-label={t('sort')}
+                        className={isMobile ? 'tw:min-w-0 tw:flex-1' : 'tw:w-48'}
+                        onValueChange={(value) => {
+                          const opt = SORT_OPTIONS.find((o) => o.value === value);
+                          setSortColumn(opt?.column ?? null);
+                          setSortOrder(opt?.order ?? null);
+                        }}
+                        options={SORT_OPTIONS.map((o) => ({
+                          value: o.value,
+                          label: t(o.labelKey),
+                        }))}
+                      />
+
+                      <div className="clients-actions">
+                        {selectedRowKeys.length > 0 && (
+                          <>
+                            <Badge
+                              variant="default"
+                              className="tw:py-1"
+                              onRemove={() => setSelectedRowKeys([])}
+                              removeLabel={t('clear')}
                             >
                               {t('pages.clients.selectedCount', { count: selectedRowKeys.length })}
-                            </Tag>
-                          )}
-                          <Dropdown
-                            trigger={['click']}
-                            placement="bottomRight"
-                            menu={{
-                              items:
-                                selectedRowKeys.length > 0
-                                  ? [
-                                      {
-                                        key: 'attach',
-                                        icon: <UsergroupAddOutlined aria-hidden />,
-                                        label: t('pages.clients.attach'),
-                                        onClick: () => setBulkAttachOpen(true),
-                                      },
-                                      {
-                                        key: 'detach',
-                                        icon: <UsergroupDeleteOutlined aria-hidden />,
-                                        label: t('pages.clients.detach'),
-                                        danger: true,
-                                        onClick: () => setBulkDetachOpen(true),
-                                      },
-                                      {
-                                        key: 'addToGroup',
-                                        icon: <TagsOutlined aria-hidden />,
-                                        label: t('pages.clients.addToGroup'),
-                                        onClick: () => setBulkGroupOpen(true),
-                                      },
-                                      {
-                                        key: 'ungroup',
-                                        icon: <UngroupIcon />,
-                                        label: t('pages.clients.ungroup'),
-                                        danger: true,
-                                        onClick: onBulkUngroup,
-                                      },
-                                      { type: 'divider' as const },
-                                      {
-                                        key: 'enable',
-                                        icon: <CheckCircleOutlined aria-hidden />,
-                                        label: t('pages.clients.enable'),
-                                        onClick: () => onBulkSetEnable(true),
-                                      },
-                                      {
-                                        key: 'disable',
-                                        icon: <StopOutlined aria-hidden />,
-                                        label: t('pages.clients.disable'),
-                                        danger: true,
-                                        onClick: () => onBulkSetEnable(false),
-                                      },
-                                      {
-                                        key: 'adjust',
-                                        icon: <ClockCircleOutlined aria-hidden />,
-                                        label: t('pages.clients.adjust'),
-                                        onClick: () => setBulkAdjustOpen(true),
-                                      },
-                                      {
-                                        key: 'subLinks',
-                                        icon: <LinkOutlined aria-hidden />,
-                                        label: t('pages.clients.subLinks'),
-                                        onClick: () => setSubLinksOpen(true),
-                                      },
-                                    ]
-                                  : [
-                                      {
-                                        key: 'bulk',
-                                        icon: <UsergroupAddOutlined aria-hidden />,
-                                        label: t('pages.clients.bulk'),
-                                        onClick: () => setBulkAddOpen(true),
-                                      },
-                                      {
-                                        key: 'export',
-                                        icon: <DownloadOutlined aria-hidden />,
-                                        label: t('pages.clients.exportClients'),
-                                        onClick: onExportClients,
-                                      },
-                                      {
-                                        key: 'import',
-                                        icon: <UploadOutlined aria-hidden />,
-                                        label: t('pages.clients.importClients'),
-                                        onClick: onImportClients,
-                                      },
-                                      {
-                                        key: 'resetAll',
-                                        icon: <RetweetOutlined aria-hidden />,
-                                        label: t('pages.clients.resetAllTraffics'),
-                                        onClick: onResetAllTraffics,
-                                      },
-                                      { type: 'divider' as const },
-                                      {
-                                        key: 'delDepleted',
-                                        icon: <RestOutlined aria-hidden />,
-                                        label: t('pages.clients.delDepleted'),
-                                        danger: true,
-                                        onClick: onDelDepleted,
-                                      },
-                                      {
-                                        key: 'delOrphans',
-                                        icon: <DisconnectOutlined aria-hidden />,
-                                        label: t('pages.clients.delOrphans'),
-                                        danger: true,
-                                        onClick: onDeleteOrphans,
-                                      },
-                                    ],
-                            }}
-                          >
-                            <Button icon={<MoreOutlined aria-hidden />} aria-label={t('more')}>
-                              {!isMobile && t('more')}
-                            </Button>
-                          </Dropdown>
-                          {selectedRowKeys.length > 0 && (
+                            </Badge>
                             <Button
-                              danger
-                              icon={<DeleteOutlined aria-hidden />}
+                              variant="outline-destructive"
+                              size={isMobile ? 'icon' : 'default'}
                               onClick={onBulkDelete}
-                              style={{ marginInlineStart: 'auto' }}
                               aria-label={t('delete')}
                             >
+                              <Trash2 aria-hidden />
                               {!isMobile && t('delete')}
                             </Button>
-                          )}
-                        </div>
-                      }
-                    >
-                      <div className={isMobile ? 'filter-bar mobile' : 'filter-bar'}>
-                        <Input
-                          value={searchKey}
-                          onChange={(e) => setSearchKey(e.target.value)}
-                          placeholder={t('pages.clients.searchPlaceholder')}
-                          allowClear
-                          prefix={<SearchOutlined aria-hidden />}
-                          size={isMobile ? 'small' : 'middle'}
-                          style={{ maxWidth: 320 }}
-                          aria-label={t('search')}
-                        />
-                        <Badge count={activeCount} size="small" offset={[-4, 4]}>
-                          <Button
-                            icon={<FilterOutlined aria-hidden />}
-                            size={isMobile ? 'small' : 'middle'}
-                            onClick={() => setFilterDrawerOpen(true)}
-                            type={activeCount > 0 ? 'primary' : 'default'}
-                            aria-label={t('filter')}
-                          >
-                            {!isMobile && t('filter')}
-                          </Button>
-                        </Badge>
-                        {!isMobile && (
-                          <ClientColumnPicker
-                            options={columnOptions}
-                            hidden={hiddenColumns}
-                            onChange={setHiddenColumns}
-                          />
+                          </>
                         )}
-                        <Select
-                          value={sortValueFor(sortColumn, sortOrder)}
-                          aria-label={t('sort')}
-                          size={isMobile ? 'small' : 'middle'}
-                          suffix={<SortAscendingOutlined aria-hidden />}
-                          style={{ minWidth: isMobile ? 130 : 200 }}
-                          onChange={(value) => {
-                            const opt = SORT_OPTIONS.find((o) => o.value === value);
-                            setSortColumn(opt?.column ?? null);
-                            setSortOrder(opt?.order ?? null);
-                          }}
-                          options={SORT_OPTIONS.map((o) => ({
-                            value: o.value,
-                            label: t(o.labelKey),
-                          }))}
-                        />
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button variant="outline" size="icon" aria-label={t('more')}>
+                              <EllipsisVertical aria-hidden />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent>
+                            {selectedRowKeys.length > 0 ? (
+                              <>
+                                <DropdownMenuItem onSelect={() => setBulkAttachOpen(true)}>
+                                  <UserPlus aria-hidden />
+                                  {t('pages.clients.attach')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  destructive
+                                  onSelect={() => setBulkDetachOpen(true)}
+                                >
+                                  <UserMinus aria-hidden />
+                                  {t('pages.clients.detach')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setBulkGroupOpen(true)}>
+                                  <TagIcon aria-hidden />
+                                  {t('pages.clients.addToGroup')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem destructive onSelect={onBulkUngroup}>
+                                  <Unlink aria-hidden />
+                                  {t('pages.clients.ungroup')}
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem onSelect={() => onBulkSetEnable(true)}>
+                                  <CircleCheck aria-hidden />
+                                  {t('pages.clients.enable')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  destructive
+                                  onSelect={() => onBulkSetEnable(false)}
+                                >
+                                  <Ban aria-hidden />
+                                  {t('pages.clients.disable')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setBulkAdjustOpen(true)}>
+                                  <Clock aria-hidden />
+                                  {t('pages.clients.adjust')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={() => setSubLinksOpen(true)}>
+                                  <Link2 aria-hidden />
+                                  {t('pages.clients.subLinks')}
+                                </DropdownMenuItem>
+                              </>
+                            ) : (
+                              <>
+                                <DropdownMenuItem onSelect={() => setBulkAddOpen(true)}>
+                                  <UserPlus aria-hidden />
+                                  {t('pages.clients.bulk')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={onExportClients}>
+                                  <Download aria-hidden />
+                                  {t('pages.clients.exportClients')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={onImportClients}>
+                                  <Upload aria-hidden />
+                                  {t('pages.clients.importClients')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onSelect={onResetAllTraffics}>
+                                  <RotateCcw aria-hidden />
+                                  {t('pages.clients.resetAllTraffics')}
+                                </DropdownMenuItem>
+                                <DropdownMenuSeparator />
+                                <DropdownMenuItem destructive onSelect={onDelDepleted}>
+                                  <Trash2 aria-hidden />
+                                  {t('pages.clients.delDepleted')}
+                                </DropdownMenuItem>
+                                <DropdownMenuItem destructive onSelect={onDeleteOrphans}>
+                                  <Unlink aria-hidden />
+                                  {t('pages.clients.delOrphans')}
+                                </DropdownMenuItem>
+                              </>
+                            )}
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                        {selectedRowKeys.length === 0 && (
+                          <Button
+                            size={isMobile ? 'icon' : 'default'}
+                            onClick={onAdd}
+                            aria-label={t('pages.clients.addClients')}
+                          >
+                            <Plus aria-hidden />
+                            {!isMobile && t('pages.clients.addClients')}
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+
+                    {(activeCount > 0 || debouncedSearch.trim().length > 0) && (
+                      <div className="filter-chips">
+                        {filterChips.map((chip) => (
+                          <Badge
+                            key={chip.key}
+                            onRemove={chip.remove}
+                            removeLabel={t('removeItem', { item: chip.label })}
+                          >
+                            <bdi>{chip.label}</bdi>
+                          </Badge>
+                        ))}
                         {activeCount > 0 && (
                           <Button
-                            size={isMobile ? 'small' : 'middle'}
+                            variant="ghost"
+                            size="sm"
                             onClick={() => setFilters(emptyFilters())}
                           >
                             {t('pages.clients.clearAllFilters')}
                           </Button>
                         )}
-                        {(activeCount > 0 || debouncedSearch.trim().length > 0) && (
-                          <span className="filter-count">
-                            {t('pages.clients.showingCount', { shown: filtered, total })}
-                          </span>
-                        )}
+                        <span className="filter-count">
+                          {t('pages.clients.showingCount', { shown: filtered, total })}
+                        </span>
                       </div>
+                    )}
 
-                      {activeCount > 0 && (
-                        <div className="filter-chips">
-                          {filters.buckets.map((b) => (
-                            <Tag
-                              key={`b-${b}`}
-                              closable
-                              onClose={() =>
-                                setFilters({
-                                  ...filters,
-                                  buckets: filters.buckets.filter((x) => x !== b),
-                                })
-                              }
-                            >
-                              {bucketChipLabel(b, t)}
-                            </Tag>
-                          ))}
-                          {filters.protocols.map((p) => (
-                            <Tag
-                              key={`p-${p}`}
-                              closable
-                              color="blue"
-                              onClose={() =>
-                                setFilters({
-                                  ...filters,
-                                  protocols: filters.protocols.filter((x) => x !== p),
-                                })
-                              }
-                            >
-                              {p}
-                            </Tag>
-                          ))}
-                          {filters.inboundIds.map((id) => (
-                            <Tag
-                              key={`i-${id}`}
-                              closable
-                              color="cyan"
-                              onClose={() =>
-                                setFilters({
-                                  ...filters,
-                                  inboundIds: filters.inboundIds.filter((x) => x !== id),
-                                })
-                              }
-                            >
-                              {inboundLabel(id)}
-                            </Tag>
-                          ))}
-                          {filters.groups.map((g) => (
-                            <Tag
-                              key={`g-${g}`}
-                              closable
-                              color="geekblue"
-                              onClose={() =>
-                                setFilters({
-                                  ...filters,
-                                  groups: filters.groups.filter((x) => x !== g),
-                                })
-                              }
-                            >
-                              {t('pages.clients.group')}: {g}
-                            </Tag>
-                          ))}
-                          {(filters.expiryFrom || filters.expiryTo) && (
-                            <Tag
-                              closable
-                              color="purple"
-                              onClose={() => clearOneFilter('expiryFrom')}
-                            >
-                              {t('pages.clients.expiryTime')}:{' '}
-                              {filters.expiryFrom
-                                ? IntlUtil.formatDate(filters.expiryFrom, datepicker)
-                                : '…'}
-                              {' → '}
-                              {filters.expiryTo
-                                ? IntlUtil.formatDate(filters.expiryTo, datepicker)
-                                : '…'}
-                            </Tag>
-                          )}
-                          {(filters.usageFromGB || filters.usageToGB) && (
-                            <Tag
-                              closable
-                              color="orange"
-                              onClose={() => clearOneFilter('usageFromGB')}
-                            >
-                              {t('pages.clients.traffic')}: {filters.usageFromGB ?? 0}
-                              {filters.usageToGB ? `–${filters.usageToGB}` : '+'} GB
-                            </Tag>
-                          )}
-                          {filters.autoRenew && (
-                            <Tag closable color="gold" onClose={() => clearOneFilter('autoRenew')}>
-                              {t('pages.clients.renew')}:{' '}
-                              {filters.autoRenew === 'on' ? t('enabled') : t('disabled')}
-                            </Tag>
-                          )}
-                          {filters.hasTgId && (
-                            <Tag closable onClose={() => clearOneFilter('hasTgId')}>
-                              {t('pages.clients.telegramId')}:{' '}
-                              {filters.hasTgId === 'yes'
-                                ? t('pages.clients.has')
-                                : t('pages.clients.hasNot')}
-                            </Tag>
-                          )}
-                          {filters.hasComment && (
-                            <Tag closable onClose={() => clearOneFilter('hasComment')}>
-                              {t('pages.clients.comment')}:{' '}
-                              {filters.hasComment === 'yes'
-                                ? t('pages.clients.has')
-                                : t('pages.clients.hasNot')}
-                            </Tag>
-                          )}
-                        </div>
-                      )}
-
-                      {!isMobile ? (
-                        <Table<ClientRecord>
-                          columns={columns}
-                          dataSource={sortedClients}
-                          loading={transitioning}
-                          rowKey="email"
-                          rowSelection={rowSelection}
-                          rowClassName={rowClassName}
-                          pagination={tablePagination}
-                          size="small"
-                          scroll={{ x: 'max-content' }}
-                          onChange={onTableChange}
-                          locale={{
-                            emptyText: (
-                              <div className="clients-empty">
-                                <TeamOutlined
-                                  aria-hidden
-                                  style={{ fontSize: 32, marginBottom: 8 }}
-                                />
-                                <div>{t('noData')}</div>
-                              </div>
-                            ),
-                          }}
-                        />
-                      ) : (
-                        <Spin aria-live="off" spinning={transitioning}>
-                          <div className="client-cards">
-                            {filteredClients.length > 0 && (
-                              <div className="card-bulk-bar">
-                                <Checkbox
-                                  checked={allSelected}
-                                  indeterminate={someSelected}
-                                  onChange={(e) => selectAll(e.target.checked)}
-                                >
-                                  {t('pages.clients.selectAll')}
-                                </Checkbox>
-                                {selectedRowKeys.length > 0 && (
-                                  <span className="bulk-count">{selectedRowKeys.length}</span>
-                                )}
-                              </div>
-                            )}
-                            {filteredClients.length === 0 && (
-                              <div className="card-empty">
-                                <TeamOutlined aria-hidden style={{ fontSize: 28, opacity: 0.5 }} />
-                                <div>{t('noData')}</div>
-                              </div>
-                            )}
-                            {filteredClients.length > 0 && (
-                              <div className="card-pagination">
-                                <Pagination
-                                  current={currentPage}
-                                  pageSize={tablePageSize}
-                                  total={filtered}
-                                  showSizeChanger={filtered > 10}
-                                  pageSizeOptions={['10', '25', '50', '100', '200']}
-                                  hideOnSinglePage={filtered <= tablePageSize}
-                                  size="small"
-                                  showTotal={(n) => `${n}`}
-                                  onChange={(p, s) => {
-                                    setCurrentPage(p);
-                                    if (s && s !== tablePageSize) setPageSizeChoice(s);
-                                  }}
-                                />
-                              </div>
-                            )}
-                            {filteredClients.map((row) => {
-                              const bucket = clientBucket(row);
-                              const cardClass = ['client-card'];
-                              if (selectedRowKeys.includes(row.email))
-                                cardClass.push('is-selected');
-                              if (bucket === 'depleted' || bucket === 'expiring')
-                                cardClass.push(`is-${bucket}`);
-                              return (
-                                <div key={row.email} className={cardClass.join(' ')}>
-                                  <div className="card-head">
-                                    <Checkbox
-                                      checked={selectedRowKeys.includes(row.email)}
-                                      onChange={(e) => toggleSelect(row.email, e.target.checked)}
-                                    />
-                                    {row.enable && bucket !== 'depleted' && isOnline(row.email) ? (
-                                      <span className="online-dot" style={{ marginInlineEnd: 0 }} />
-                                    ) : (
-                                      <Badge status={bucketBadgeStatus(bucket)} />
-                                    )}
-                                    <span className="tag-name">{row.email}</span>
-                                    {bucket === 'depleted' && (
-                                      <Tag color="red" className="status-tag">
-                                        {t('depleted')}
-                                      </Tag>
-                                    )}
-                                    {bucket === 'expiring' && (
-                                      <Tag color="orange" className="status-tag">
-                                        {t('depletingSoon')}
-                                      </Tag>
-                                    )}
-                                    <div className="card-actions">
-                                      <Tooltip title={t('pages.clients.clientInfo')}>
-                                        <Button
-                                          type="text"
-                                          size="small"
-                                          className="row-action-trigger"
-                                          icon={<InfoCircleOutlined aria-hidden />}
-                                          aria-label={t('pages.clients.clientInfo')}
-                                          onClick={() => onShowInfo(row.email)}
-                                        />
-                                      </Tooltip>
-                                      <Switch
-                                        checked={!!row.enable}
-                                        size="small"
-                                        loading={togglingEmail === row.email}
-                                        aria-label={t('pages.clients.enabled')}
-                                        onChange={(next) => onToggleEnable(row, next)}
-                                      />
-                                      <Dropdown
-                                        trigger={['click']}
-                                        placement="bottomRight"
-                                        menu={{
-                                          items: [
-                                            {
-                                              key: 'qr',
-                                              label: (
-                                                <>
-                                                  <QrcodeOutlined aria-hidden />{' '}
-                                                  {t('pages.clients.qrCode')}
-                                                </>
-                                              ),
-                                              onClick: () => onShowQr(row.email),
-                                            },
-                                            {
-                                              key: 'reset',
-                                              label: (
-                                                <>
-                                                  <RetweetOutlined aria-hidden />{' '}
-                                                  {t('pages.inbounds.resetTraffic')}
-                                                </>
-                                              ),
-                                              onClick: () => onResetTraffic(row.email),
-                                            },
-                                            {
-                                              key: 'edit',
-                                              label: (
-                                                <>
-                                                  <EditOutlined aria-hidden /> {t('edit')}
-                                                </>
-                                              ),
-                                              onClick: () => onEdit(row.email),
-                                            },
-                                            {
-                                              key: 'delete',
-                                              danger: true,
-                                              label: (
-                                                <>
-                                                  <DeleteOutlined aria-hidden /> {t('delete')}
-                                                </>
-                                              ),
-                                              onClick: () => onDelete(row.email),
-                                            },
-                                          ],
-                                        }}
-                                      >
-                                        <Button
-                                          type="text"
-                                          size="small"
-                                          className="row-action-trigger"
-                                          icon={<MoreOutlined aria-hidden />}
-                                          aria-label={t('more')}
-                                        />
-                                      </Dropdown>
-                                    </div>
-                                  </div>
-                                  <ClientCardComment comment={row.comment} />
-                                  <ClientTrafficCell
-                                    compact
-                                    up={row.traffic?.up}
-                                    down={row.traffic?.down}
-                                    total={row.totalGB}
-                                    enabled={row.enable}
-                                    trafficDiff={trafficDiff}
-                                  />
-                                  {(() => {
-                                    const speed = clientSpeed[row.email];
-                                    if (!isActiveSpeed(speed)) return null;
-                                    return (
-                                      <div className="client-card-speed">
-                                        <ClientSpeedTag speed={speed} />
-                                      </div>
-                                    );
-                                  })()}
-                                </div>
-                              );
-                            })}
+                    {!isMobile ? (
+                      <DataTable
+                        columns={columns}
+                        rows={sortedClients}
+                        rowKey={(row) => row.email}
+                        loading={transitioning}
+                        selected={selectedRowKeys}
+                        onSelectedChange={setSelectedRowKeys}
+                        rowClassName={rowClassName}
+                      />
+                    ) : (
+                      <div className="client-cards" aria-busy={transitioning}>
+                        {filteredClients.length > 0 ? (
+                          <label className="card-bulk-bar">
+                            <Checkbox
+                              checked={allSelected || (someSelected && 'indeterminate')}
+                              onCheckedChange={(on) => selectAll(on === true)}
+                            />
+                            {t('pages.clients.selectAll')}
+                          </label>
+                        ) : (
+                          <div className="card-empty">
+                            <Users aria-hidden size={28} />
+                            <div>{t('noData')}</div>
                           </div>
-                        </Spin>
-                      )}
-                    </Card>
-                  </Col>
-                </Row>
+                        )}
+                        {filteredClients.map((row) => {
+                          const bucket = clientBucket(row);
+                          const selected = selectedRowKeys.includes(row.email);
+                          const speed = clientSpeed[row.email];
+                          return (
+                            <div
+                              key={row.email}
+                              className={cn(
+                                'client-card',
+                                selected && 'is-selected',
+                                (bucket === 'depleted' || bucket === 'expiring') && `is-${bucket}`,
+                              )}
+                            >
+                              <div className="card-head">
+                                <Checkbox
+                                  aria-label={row.email}
+                                  checked={selected}
+                                  onCheckedChange={(on) => toggleSelect(row.email, on === true)}
+                                />
+                                {row.enable && bucket !== 'depleted' && isOnline(row.email) ? (
+                                  <span className="online-dot" style={{ marginInlineEnd: 0 }} />
+                                ) : (
+                                  <span className={`dot ${bucketDot(bucket)}`} />
+                                )}
+                                <span className="tag-name">{row.email}</span>
+                                {bucket === 'depleted' && (
+                                  <Badge variant="destructive">{t('depleted')}</Badge>
+                                )}
+                                {bucket === 'expiring' && (
+                                  <Badge variant="warning">{t('depletingSoon')}</Badge>
+                                )}
+                                <div className="card-actions">
+                                  <Button
+                                    variant="ghost"
+                                    size="icon-sm"
+                                    aria-label={t('pages.clients.clientInfo')}
+                                    onClick={() => onShowInfo(row.email)}
+                                  >
+                                    <Info aria-hidden />
+                                  </Button>
+                                  <Switch
+                                    checked={!!row.enable}
+                                    disabled={togglingEmail === row.email}
+                                    aria-label={`${t('pages.clients.enabled')} ${row.email}`}
+                                    onCheckedChange={(next) => onToggleEnable(row, next)}
+                                  />
+                                  <DropdownMenu>
+                                    <DropdownMenuTrigger asChild>
+                                      <Button variant="ghost" size="icon-sm" aria-label={t('more')}>
+                                        <EllipsisVertical aria-hidden />
+                                      </Button>
+                                    </DropdownMenuTrigger>
+                                    <DropdownMenuContent>
+                                      <DropdownMenuItem onSelect={() => onShowQr(row.email)}>
+                                        <QrCode aria-hidden />
+                                        {t('pages.clients.qrCode')}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem onSelect={() => onResetTraffic(row.email)}>
+                                        <RotateCcw aria-hidden />
+                                        {t('pages.inbounds.resetTraffic')}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem onSelect={() => onEdit(row.email)}>
+                                        <Pencil aria-hidden />
+                                        {t('edit')}
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        destructive
+                                        onSelect={() => onDelete(row.email)}
+                                      >
+                                        <Trash2 aria-hidden />
+                                        {t('delete')}
+                                      </DropdownMenuItem>
+                                    </DropdownMenuContent>
+                                  </DropdownMenu>
+                                </div>
+                              </div>
+                              <ClientCardComment comment={row.comment} />
+                              <ClientTrafficCell
+                                compact
+                                up={row.traffic?.up}
+                                down={row.traffic?.down}
+                                total={row.totalGB}
+                                enabled={row.enable}
+                                trafficDiff={trafficDiff}
+                              />
+                              {isActiveSpeed(speed) && (
+                                <div className="client-card-speed">
+                                  <ClientSpeedTag speed={speed} />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    <Pager
+                      className="tw:p-3"
+                      page={currentPage}
+                      pageSize={tablePageSize}
+                      total={filtered}
+                      sizes={PAGE_SIZES}
+                      onChange={onPageChange}
+                    />
+                  </Card>
+                </div>
               )}
             </Spin>
           </Layout.Content>

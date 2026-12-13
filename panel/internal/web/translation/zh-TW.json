@@ -15,6 +15,12 @@
   "copy": "複製",
   "copied": "已複製",
   "more": "更多",
+  "pager": {
+    "label": "分頁",
+    "size": "每頁列數",
+    "previous": "上一頁",
+    "next": "下一頁"
+  },
   "download": "下載",
   "regenerate": "重新產生",
   "jsonEditor": "JSON 編輯器",

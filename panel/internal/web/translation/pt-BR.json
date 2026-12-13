@@ -15,6 +15,12 @@
   "copy": "Copiar",
   "copied": "Copiado",
   "more": "mais",
+  "pager": {
+    "label": "Páginas",
+    "size": "Linhas por página",
+    "previous": "Página anterior",
+    "next": "Próxima página"
+  },
   "download": "Baixar",
   "regenerate": "Regenerar",
   "jsonEditor": "Editor JSON",

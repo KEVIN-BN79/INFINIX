@@ -1,31 +1,19 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  Button,
-  ConfigProvider,
-  Form,
-  Input,
-  Layout,
-  Menu,
-  Popover,
-  Space,
-  Spin,
-  message,
-} from 'antd';
-import {
-  DesktopOutlined,
-  KeyOutlined,
-  LockOutlined,
-  MoonFilled,
-  MoonOutlined,
-  SunOutlined,
-  TranslationOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
+import { ConfigProvider, message } from 'antd';
+import { Check, Languages, LoaderCircle, Monitor, Moon, MoonStar, Sun } from 'lucide-react';
 
-import { FormProvider, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { HttpUtil, LanguageManager } from '@/utils';
-import { FormField, rhfZodValidate } from '@/components/form/rhf';
+import { rhfZodValidate } from '@/components/form/rhf';
+import { Button } from '@/components/shadcn/button';
+import { Field, Input, PasswordInput } from '@/components/shadcn/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/shadcn/overlay';
 import { setMessageInstance } from '@/utils/messageBus';
 import { pauseAnimationsUntilLeave, themeModeKey, useTheme } from '@/hooks/useTheme';
 import { LoginFormSchema, TwoFactorCodeSchema, type LoginFormValues } from '@/schemas/login';
@@ -52,7 +40,11 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [twoFactorEnable, setTwoFactorEnable] = useState(false);
   const [headlineIndex, setHeadlineIndex] = useState(0);
-  const methods = useForm<LoginForm>({
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<LoginForm>({
     defaultValues: { username: '', password: '', twoFactorCode: '' },
   });
   const [lang, setLang] = useState<string>(() => LanguageManager.getLanguage());
@@ -106,160 +98,143 @@ export default function LoginPage() {
     return classes.join(' ');
   }, [isDark, isUltra]);
 
-  const langMenuItems = useMemo(
-    () =>
-      (LanguageManager.supportedLanguages as { value: string; name: string; icon: string }[]).map(
-        (l) => ({
-          key: l.value,
-          label: (
-            <Space size={8}>
-              <span aria-hidden="true">{l.icon}</span>
-              <span>{l.name}</span>
-            </Space>
-          ),
-        }),
-      ),
-    [],
-  );
-
-  const themeIcon =
-    mode === 'system' ? (
-      <DesktopOutlined aria-hidden />
-    ) : !isDark ? (
-      <SunOutlined aria-hidden />
-    ) : !isUltra ? (
-      <MoonOutlined aria-hidden />
-    ) : (
-      <MoonFilled aria-hidden />
-    );
+  const languages = LanguageManager.supportedLanguages as {
+    value: string;
+    name: string;
+    icon: string;
+  }[];
+  const ThemeIcon = mode === 'system' ? Monitor : !isDark ? Sun : isUltra ? MoonStar : Moon;
   const themeLabel = `${t('menu.theme')}: ${t(themeModeKey(mode, isUltra))}`;
+
+  const fieldProps = (name: keyof LoginForm) => {
+    const error = errors[name]?.message;
+    return {
+      id: `login-${name}`,
+      className: 'tw:h-10',
+      'aria-invalid': !!error,
+      'aria-describedby': error ? `login-${name}-error` : undefined,
+    };
+  };
+  const errorText = (name: keyof LoginForm) => {
+    const error = errors[name]?.message;
+    return error && t(error, { defaultValue: error });
+  };
 
   return (
     <ConfigProvider theme={antdThemeConfig}>
       {messageContextHolder}
-      <Layout className={pageClass}>
-        <Layout.Content className="login-content">
+      <div className={pageClass}>
+        <main className="login-content">
           <div className="login-toolbar">
             <Button
               id="login-theme-cycle"
-              shape="circle"
-              size="large"
-              className="toolbar-btn"
+              variant="outline"
+              size="icon"
               aria-label={themeLabel}
               title={themeLabel}
-              icon={themeIcon}
               onClick={cycleTheme}
-            />
-            <Popover
-              rootClassName={isDark ? 'dark' : 'light'}
-              placement="bottomRight"
-              trigger="click"
-              styles={{ content: { padding: 4 } }}
-              content={
-                <Menu
-                  mode="vertical"
-                  selectable
-                  selectedKeys={[lang]}
-                  items={langMenuItems}
-                  onClick={({ key }) => onLangChange(key)}
-                  style={{ border: 'none', minWidth: 160 }}
-                />
-              }
             >
-              <Button
-                shape="circle"
-                size="large"
-                className="toolbar-btn"
-                aria-label={t('pages.settings.language')}
-                icon={<TranslationOutlined aria-hidden />}
-              />
-            </Popover>
+              <ThemeIcon aria-hidden />
+            </Button>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" aria-label={t('pages.settings.language')}>
+                  <Languages aria-hidden />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                {languages.map((l) => (
+                  <DropdownMenuItem key={l.value} onSelect={() => onLangChange(l.value)}>
+                    <span aria-hidden="true">{l.icon}</span>
+                    <span>{l.name}</span>
+                    {l.value === lang && <Check aria-hidden className="tw:ms-auto" />}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
 
           <BrandAside />
 
           <div className="login-wrapper">
             {!fetched ? (
-              <div className="login-loading">
-                <Spin size="large" />
-              </div>
+              <LoaderCircle
+                role="status"
+                aria-label={t('loading')}
+                className="tw:size-8 tw:animate-spin tw:text-primary-text"
+              />
             ) : (
               <div className="login-card">
                 <div className="brand">
-                  <img className="brand-logo" src={infinixLogo} alt="" width={64} height={64} />
+                  <img src={infinixLogo} alt="" width={40} height={40} className="tw:rounded-xl" />
                   <span className="brand-name">Infinix</span>
-                  <span className="brand-accent" aria-hidden="true" />
                 </div>
                 <h2 className="welcome">
                   <b key={headlineIndex}>{headlineWords[headlineIndex]}</b>
                 </h2>
 
-                <FormProvider {...methods}>
-                  <Form
-                    layout="vertical"
-                    className="login-form"
-                    onFinish={methods.handleSubmit(onSubmit)}
+                <form
+                  noValidate
+                  className="tw:flex tw:flex-col tw:gap-4"
+                  onSubmit={handleSubmit(onSubmit)}
+                >
+                  <Field
+                    label={t('username')}
+                    htmlFor="login-username"
+                    error={errorText('username')}
                   >
-                    <FormField
-                      name="username"
-                      label={t('username')}
-                      rules={{ validate: rhfZodValidate(LoginFormSchema.shape.username) }}
+                    <Input
+                      {...fieldProps('username')}
+                      {...register('username', {
+                        validate: rhfZodValidate(LoginFormSchema.shape.username),
+                      })}
+                      autoComplete="username"
+                      autoFocus
+                    />
+                  </Field>
+
+                  <Field
+                    label={t('password')}
+                    htmlFor="login-password"
+                    error={errorText('password')}
+                  >
+                    <PasswordInput
+                      {...fieldProps('password')}
+                      {...register('password', {
+                        validate: rhfZodValidate(LoginFormSchema.shape.password),
+                      })}
+                      autoComplete="current-password"
+                      toggleLabel={t('pages.settings.security.show')}
+                    />
+                  </Field>
+
+                  {twoFactorEnable && (
+                    <Field
+                      label={t('twoFactorCode')}
+                      htmlFor="login-twoFactorCode"
+                      error={errorText('twoFactorCode')}
                     >
                       <Input
-                        prefix={<UserOutlined aria-hidden />}
-                        autoComplete="username"
-                        size="large"
-                        placeholder={t('username')}
-                        autoFocus
+                        {...fieldProps('twoFactorCode')}
+                        {...register('twoFactorCode', {
+                          validate: rhfZodValidate(TwoFactorCodeSchema),
+                        })}
+                        autoComplete="one-time-code"
+                        inputMode="numeric"
+                        dir="ltr"
                       />
-                    </FormField>
+                    </Field>
+                  )}
 
-                    <FormField
-                      name="password"
-                      label={t('password')}
-                      rules={{ validate: rhfZodValidate(LoginFormSchema.shape.password) }}
-                    >
-                      <Input.Password
-                        prefix={<LockOutlined aria-hidden />}
-                        autoComplete="current-password"
-                        size="large"
-                        placeholder={t('password')}
-                      />
-                    </FormField>
-
-                    {twoFactorEnable && (
-                      <FormField
-                        name="twoFactorCode"
-                        label={t('twoFactorCode')}
-                        rules={{ validate: rhfZodValidate(TwoFactorCodeSchema) }}
-                      >
-                        <Input
-                          prefix={<KeyOutlined aria-hidden />}
-                          autoComplete="one-time-code"
-                          size="large"
-                          placeholder={t('twoFactorCode')}
-                        />
-                      </FormField>
-                    )}
-
-                    <Form.Item className="submit-row">
-                      <Button
-                        type="primary"
-                        htmlType="submit"
-                        loading={submitting}
-                        size="large"
-                        block
-                      >
-                        {t('login')}
-                      </Button>
-                    </Form.Item>
-                  </Form>
-                </FormProvider>
+                  <Button type="submit" loading={submitting} className="tw:mt-2 tw:h-10 tw:w-full">
+                    {t('login')}
+                  </Button>
+                </form>
               </div>
             )}
           </div>
-        </Layout.Content>
-      </Layout>
+        </main>
+      </div>
     </ConfigProvider>
   );
 }

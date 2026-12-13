@@ -1,42 +1,42 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ComponentType, CSSProperties } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import type { ComponentType, CSSProperties, FocusEvent, ReactNode } from 'react';
+import { Link, useLocation } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { Drawer, Layout, Menu, Tooltip } from 'antd';
-import type { MenuProps } from 'antd';
 import {
-  ApartmentOutlined,
-  ApiOutlined,
-  CloseOutlined,
-  CloudServerOutlined,
-  ClusterOutlined,
-  CodeOutlined,
-  DatabaseOutlined,
-  DesktopOutlined,
-  DiscordOutlined,
-  GlobalOutlined,
-  LogoutOutlined,
-  MailOutlined,
-  MenuOutlined,
-  MoonFilled,
-  MoonOutlined,
-  PushpinFilled,
-  PushpinOutlined,
-  SafetyCertificateOutlined,
-  SafetyOutlined,
-  SearchOutlined,
-  SettingOutlined,
-  SunOutlined,
-  TelegramFilled,
-  WechatOutlined,
-} from '@ant-design/icons';
+  AtSign,
+  Cable,
+  ChevronDown,
+  Cloud,
+  Code,
+  Database,
+  Globe,
+  LogOut,
+  Mail,
+  Menu,
+  MessageCircle,
+  MessagesSquare,
+  Monitor,
+  Moon,
+  MoonStar,
+  Pin,
+  PinOff,
+  Scale,
+  Search,
+  Send,
+  ShieldCheck,
+  SlidersHorizontal,
+  Sun,
+  X,
+} from 'lucide-react';
 
 import { HttpUtil } from '@/utils';
 import { formatPanelVersion } from '@/lib/panel-version';
 import { pauseAnimationsUntilLeave, themeModeKey, useTheme } from '@/hooks/useTheme';
-import type { ThemeMode } from '@/hooks/useTheme';
 import { useAllSettings } from '@/api/queries/useAllSettings';
+import { Button } from '@/components/shadcn/button';
+import { cn } from '@/components/shadcn/cn';
+import { Sheet, Tooltip } from '@/components/shadcn/overlay';
 import { useCommandPalette } from '@/components/command-palette/useCommandPalette';
 import infinixLogo from '@/assets/brand/infinix-logo.png';
 import { PANEL_ROUTES } from '@/routes/panelRoutes';
@@ -46,67 +46,240 @@ import './AppSidebar.css';
 // Mac glyph to the Linux and Windows operators who are most of this panel's.
 const SHORTCUT_MODIFIER = /Mac|iPhone|iPad|iPod/.test(navigator.userAgent) ? '⌘' : 'Ctrl';
 const REPO_URL = 'https://github.com/KEVIN-BN79/INFINIX';
-const LOGOUT_KEY = '__logout__';
 const RAIL_WIDTH = 72;
 const SIDER_WIDTH = 220;
 const SIDEBAR_PINNED_KEY = 'sidebar-pinned';
 
 let hoveredAcrossRemounts = false;
 
-function VersionBadge({ version, collapsed }: { version: string; collapsed?: boolean }) {
-  if (!version) return null;
-  const label = formatPanelVersion(version);
+interface NavItem {
+  key: string;
+  icon: ComponentType<{ 'aria-hidden'?: boolean }>;
+  label: ReactNode;
+  children?: NavItem[];
+}
+
+const ROW =
+  'tw:flex tw:h-9 tw:w-full tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-md tw:px-3 tw:text-sm tw:font-medium tw:whitespace-nowrap tw:transition-colors tw:outline-none tw:focus-visible:ring-2 tw:focus-visible:ring-ring tw:[&>svg]:size-[18px]';
+// `!` because Ant Design injects unlayered link colors for every <a>.
+const ROW_IDLE = 'tw:text-muted-foreground! tw:hover:bg-accent! tw:hover:text-foreground!';
+const ROW_ACTIVE = 'tw:bg-primary/10! tw:text-primary-text!';
+
+function NavRow({
+  item,
+  active,
+  collapsed,
+  nested = false,
+  onNavigate,
+}: {
+  item: NavItem;
+  active: boolean;
+  collapsed: boolean;
+  nested?: boolean;
+  onNavigate?: () => void;
+}) {
+  const Icon = item.icon;
   return (
-    <a
-      href={REPO_URL}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="sider-version"
-      aria-label={`Infinix ${label}`}
-      title={label}
+    <Link
+      data-slot="nav-link"
+      to={item.key}
+      aria-current={active ? 'page' : undefined}
+      onClick={onNavigate}
+      className={cn(
+        ROW,
+        nested && 'tw:h-8 tw:text-[13px] tw:[&>svg]:size-4',
+        active ? ROW_ACTIVE : ROW_IDLE,
+      )}
     >
-      <GlobalOutlined aria-hidden />
-      {!collapsed && <span className="sider-version-text">{label}</span>}
-    </a>
+      <Icon aria-hidden />
+      <span className={collapsed ? 'tw:sr-only' : 'tw:truncate'}>{item.label}</span>
+    </Link>
   );
 }
 
-function ThemeCycleButton({
-  id,
-  mode,
-  isDark,
-  isUltra,
-  onCycle,
-  ariaLabel,
+function NavList({
+  items,
+  selectedKey,
+  openKeys,
+  collapsed = false,
+  onToggle,
+  onNavigate,
 }: {
-  id: string;
-  mode: ThemeMode;
-  isDark: boolean;
-  isUltra: boolean;
-  onCycle: () => void;
-  ariaLabel: string;
+  items: NavItem[];
+  selectedKey: string;
+  openKeys: string[];
+  collapsed?: boolean;
+  onToggle: (key: string) => void;
+  onNavigate?: () => void;
 }) {
-  const icon =
-    mode === 'system' ? (
-      <DesktopOutlined aria-hidden />
-    ) : !isDark ? (
-      <SunOutlined aria-hidden />
-    ) : !isUltra ? (
-      <MoonOutlined aria-hidden />
-    ) : (
-      <MoonFilled aria-hidden />
-    );
   return (
-    <button
-      id={id}
-      type="button"
-      className="sidebar-theme-cycle"
-      aria-label={ariaLabel}
-      title={ariaLabel}
-      onClick={onCycle}
+    <nav
+      data-slot="sidebar-nav"
+      className="tw:flex tw:min-h-0 tw:flex-1 tw:flex-col tw:gap-0.5 tw:overflow-x-hidden tw:overflow-y-auto tw:px-3 tw:py-2"
     >
-      {icon}
-    </button>
+      {items.map((item) => {
+        if (!item.children) {
+          return (
+            <NavRow
+              key={item.key}
+              item={item}
+              active={item.key === selectedKey}
+              collapsed={collapsed}
+              onNavigate={onNavigate}
+            />
+          );
+        }
+        const Icon = item.icon;
+        const inside = item.children.some((child) => child.key === selectedKey);
+        const open = !collapsed && openKeys.includes(item.key);
+        return (
+          <div key={item.key} data-slot="nav-group">
+            <button
+              data-slot="nav-group-trigger"
+              type="button"
+              aria-expanded={open}
+              onClick={() => onToggle(item.key)}
+              className={cn(
+                ROW,
+                inside && !open ? ROW_ACTIVE : ROW_IDLE,
+                inside && open && 'tw:text-foreground',
+              )}
+            >
+              <Icon aria-hidden />
+              <span className={collapsed ? 'tw:sr-only' : 'tw:truncate'}>{item.label}</span>
+              {!collapsed && (
+                <ChevronDown
+                  aria-hidden
+                  className={cn(
+                    'tw:ms-auto tw:size-4! tw:transition-transform',
+                    open && 'tw:rotate-180',
+                  )}
+                />
+              )}
+            </button>
+            {open && (
+              <div
+                data-slot="nav-group-items"
+                className="tw:ms-5 tw:my-0.5 tw:flex tw:flex-col tw:gap-0.5 tw:border-s tw:border-border tw:ps-2"
+              >
+                {item.children.map((child) => (
+                  <NavRow
+                    key={child.key}
+                    item={child}
+                    active={child.key === selectedKey}
+                    collapsed={false}
+                    nested
+                    onNavigate={onNavigate}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+function ThemeCycleButton({ id }: { id: string }) {
+  const { t } = useTranslation();
+  const { mode, isDark, isUltra, cycleTheme } = useTheme();
+  const Icon = mode === 'system' ? Monitor : !isDark ? Sun : isUltra ? MoonStar : Moon;
+  const label = `${t('menu.theme')}: ${t(themeModeKey(mode, isUltra))}`;
+  return (
+    <Button
+      id={id}
+      variant="ghost"
+      size="icon-sm"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        pauseAnimationsUntilLeave(id);
+        cycleTheme();
+      }}
+    >
+      <Icon aria-hidden />
+    </Button>
+  );
+}
+
+function Brand() {
+  return (
+    <span data-slot="brand" className="tw:flex tw:min-w-0 tw:items-center tw:gap-2.5">
+      <img src={infinixLogo} alt="" width={28} height={28} className="tw:shrink-0 tw:rounded-md" />
+      <span className="tw:text-base tw:font-semibold tw:text-foreground">Infinix</span>
+    </span>
+  );
+}
+
+function CommandTrigger({ collapsed, onOpen }: { collapsed: boolean; onOpen: () => void }) {
+  const { t } = useTranslation();
+  const label = t('commandPalette.title');
+  return (
+    <div data-slot="command" className="tw:px-3 tw:pt-3 tw:pb-1">
+      <Tooltip content={collapsed ? label : undefined}>
+        <button
+          data-slot="command-trigger"
+          type="button"
+          aria-label={label}
+          onClick={onOpen}
+          className="tw:flex tw:h-9 tw:w-full tw:cursor-pointer tw:items-center tw:gap-3 tw:rounded-md tw:border tw:border-border tw:bg-muted/60 tw:px-3 tw:text-sm tw:text-muted-foreground tw:transition-colors tw:outline-none tw:hover:text-foreground tw:focus-visible:ring-2 tw:focus-visible:ring-ring"
+        >
+          <Search aria-hidden className="tw:size-4" />
+          {!collapsed && (
+            <>
+              <span className="tw:truncate">{t('commandPalette.search')}</span>
+              <kbd
+                dir="ltr"
+                className="sidebar-command-kbd tw:ms-auto tw:flex tw:gap-1 tw:rounded-sm tw:border tw:border-solid tw:border-border tw:bg-card tw:px-1.5 tw:font-mono tw:text-[11px] tw:leading-5 tw:text-muted-foreground"
+              >
+                <span>{SHORTCUT_MODIFIER}</span>
+                <span>K</span>
+              </kbd>
+            </>
+          )}
+        </button>
+      </Tooltip>
+    </div>
+  );
+}
+
+function SidebarFooter({ version, collapsed = false }: { version: string; collapsed?: boolean }) {
+  const { t } = useTranslation();
+  const label = version ? formatPanelVersion(version) : '';
+  async function logout() {
+    await HttpUtil.post('/logout');
+    window.location.href = window.X_UI_BASE_PATH || '/';
+  }
+  return (
+    <div
+      data-slot="sidebar-footer"
+      className="tw:flex tw:flex-col tw:gap-0.5 tw:border-t tw:border-border tw:p-3"
+    >
+      <button
+        data-slot="logout"
+        type="button"
+        onClick={logout}
+        className={cn(ROW, ROW_IDLE, 'tw:hover:text-destructive')}
+      >
+        <LogOut aria-hidden className="tw:rtl:rotate-180" />
+        <span className={collapsed ? 'tw:sr-only' : 'tw:truncate'}>{t('logout')}</span>
+      </button>
+      {label && (
+        <a
+          data-slot="version"
+          href={REPO_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Infinix ${label}`}
+          title={label}
+          className={cn(ROW, ROW_IDLE, 'tw:font-mono tw:text-xs')}
+        >
+          <Globe aria-hidden />
+          {!collapsed && <bdi>{label}</bdi>}
+        </a>
+      )}
+    </div>
   );
 }
 
@@ -126,9 +299,7 @@ function saveSidebarPinned(pinned: boolean) {
 
 export default function AppSidebar() {
   const { t } = useTranslation();
-  const { mode, isDark, isUltra, cycleTheme: advanceTheme } = useTheme();
   const { open: openCommandPalette } = useCommandPalette();
-  const navigate = useNavigate();
   const { pathname, hash } = useLocation();
   const { allSetting } = useAllSettings();
   const showSubFormats = !!(allSetting.subJsonEnable || allSetting.subClashEnable);
@@ -163,110 +334,90 @@ export default function AppSidebar() {
     return () => window.clearTimeout(timer);
   }, [updateHovered]);
 
-  const currentTheme: 'light' | 'dark' = isDark ? 'dark' : 'light';
   const panelVersion = window.X_UI_CUR_VER || '';
-
-  const tabs = useMemo<{ key: string; icon: ComponentType; title: string }[]>(
-    () => [
-      ...PANEL_ROUTES.map((route) => ({
-        key: route.path,
-        icon: route.icon,
-        title: t(route.titleKey),
-      })),
-      { key: LOGOUT_KEY, icon: LogoutOutlined, title: t('logout') },
-    ],
-    [t],
-  );
 
   // A sales admin sees only the shop; the server refuses everything else anyway.
   const { data: role } = useQuery({
     queryKey: ['panel', 'role'],
     queryFn: async () => {
-      const msg = await HttpUtil.get<{ role: string }>('/panel/api/shop/me', undefined, { silent: true });
+      const msg = await HttpUtil.get<{ role: string }>('/panel/api/shop/me', undefined, {
+        silent: true,
+      });
       return msg?.obj?.role ?? 'admin';
     },
     staleTime: Infinity,
   });
-  const navItems = useMemo(
-    () =>
-      tabs.filter(
-        (tab) => tab.key !== LOGOUT_KEY && (role !== 'sales' || tab.key === '/shop'),
-      ),
-    [tabs, role],
-  );
-  const utilItems = useMemo(() => tabs.filter((tab) => tab.key === LOGOUT_KEY), [tabs]);
-
-  const settingsChildren = useMemo<NonNullable<MenuProps['items']>>(() => {
-    const children: NonNullable<MenuProps['items']> = [
+  const settingsChildren = useMemo<NavItem[]>(() => {
+    const children: NavItem[] = [
       {
         key: '/settings#general',
-        icon: <SettingOutlined aria-hidden />,
+        icon: SlidersHorizontal,
         label: t('pages.settings.panelSettings'),
       },
       {
         key: '/settings#security',
-        icon: <SafetyOutlined aria-hidden />,
+        icon: ShieldCheck,
         label: t('pages.settings.securitySettings'),
       },
       {
         key: '/settings#telegram',
-        icon: <TelegramFilled aria-hidden />,
+        icon: Send,
         label: t('pages.settings.TGBotSettings'),
       },
       {
         key: '/settings#email',
-        icon: <MailOutlined aria-hidden />,
+        icon: Mail,
         label: t('pages.settings.emailSettings'),
       },
       {
         key: '/settings#discord',
-        icon: <DiscordOutlined aria-hidden />,
+        icon: MessagesSquare,
         label: t('pages.settings.discordSettings'),
       },
       {
         key: '/settings#wechat',
-        icon: <WechatOutlined aria-hidden />,
+        icon: MessageCircle,
         label: t('pages.settings.wechatSettings'),
       },
       {
         key: '/settings#subscription',
-        icon: <CloudServerOutlined aria-hidden />,
+        icon: Cloud,
         label: t('pages.settings.subSettings'),
       },
     ];
     if (showSubFormats) {
       children.push({
         key: '/settings#subscription-formats',
-        icon: <CodeOutlined aria-hidden />,
+        icon: Code,
         label: t('menu.subFormats'),
       });
     }
     if (showSubBalancers) {
       children.push({
         key: '/settings#subscription-balancers',
-        icon: <ApartmentOutlined aria-hidden />,
+        icon: Scale,
         label: t('pages.settings.subBalancers.menu'),
       });
     }
     return children;
   }, [t, showSubFormats, showSubBalancers]);
 
-  const xrayChildren = useMemo<NonNullable<MenuProps['items']>>(
+  const xrayChildren = useMemo<NavItem[]>(
     () => [
       {
         key: '/xray#basic',
-        icon: <SettingOutlined aria-hidden />,
+        icon: SlidersHorizontal,
         label: t('pages.xray.basicTemplate'),
       },
       {
         key: '/xray#balancer',
-        icon: <ClusterOutlined aria-hidden />,
+        icon: Scale,
         label: t('pages.xray.Balancers'),
       },
-      { key: '/xray#dns', icon: <DatabaseOutlined aria-hidden />, label: 'DNS' },
+      { key: '/xray#dns', icon: Database, label: 'DNS' },
       {
         key: '/xray#advanced',
-        icon: <CodeOutlined aria-hidden />,
+        icon: Code,
         label: t('pages.xray.advancedTemplate'),
       },
     ],
@@ -298,262 +449,146 @@ export default function AppSidebar() {
     setOpenKeys([...openKeys, openSubmenu]);
   }
 
-  const toMenuItems = useCallback(
-    (items: typeof tabs): MenuProps['items'] =>
-      items.map((tab) => {
-        const Icon = tab.icon;
-        if (tab.key === '/settings') {
-          return {
-            key: tab.key,
-            icon: <Icon aria-hidden />,
-            label: tab.title,
-            children: settingsChildren,
-          };
-        }
-        if (tab.key === '/inbounds') {
-          return {
-            key: tab.key,
-            icon: <Icon aria-hidden />,
-            label: tab.title,
-            children: [
-              { key: '/inbounds#list', icon: <Icon aria-hidden />, label: tab.title },
-              {
-                key: '/inbounds#openvpn',
-                icon: <SafetyCertificateOutlined aria-hidden />,
-                label: 'OpenVPN',
-              },
-              {
-                key: '/inbounds#l2tp',
-                icon: <ApiOutlined aria-hidden />,
-                label: 'L2TP',
-              },
-            ],
-          };
-        }
-        if (tab.key === '/xray') {
-          return {
-            key: tab.key,
-            icon: <Icon aria-hidden />,
-            label: tab.title,
-            children: xrayChildren,
-          };
-        }
-        return { key: tab.key, icon: <Icon aria-hidden />, label: tab.title, title: '' };
+  const navItems = useMemo<NavItem[]>(() => {
+    const children: Record<string, NavItem[]> = {
+      '/settings': settingsChildren,
+      '/xray': xrayChildren,
+      '/inbounds': [
+        { key: '/inbounds#list', icon: Cable, label: t('menu.inbounds') },
+        { key: '/inbounds#openvpn', icon: ShieldCheck, label: 'OpenVPN' },
+        { key: '/inbounds#l2tp', icon: AtSign, label: 'L2TP' },
+      ],
+    };
+    return PANEL_ROUTES.filter((route) => role !== 'sales' || route.path === '/shop').map(
+      (route) => ({
+        key: route.path,
+        icon: route.icon,
+        label: t(route.titleKey),
+        children: children[route.path],
       }),
-    [settingsChildren, xrayChildren],
-  );
+    );
+  }, [t, role, settingsChildren, xrayChildren]);
 
-  const openLink = useCallback(
-    async (key: string) => {
-      if (key === LOGOUT_KEY) {
-        await HttpUtil.post('/logout');
-        window.location.href = window.X_UI_BASE_PATH || '/';
-        return;
-      }
-      navigate(key);
-    },
-    [navigate],
-  );
+  const toggleGroup = useCallback((key: string) => {
+    setOpenKeys((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  }, []);
 
-  const onMenuClick = useCallback<NonNullable<MenuProps['onClick']>>(
-    ({ key }) => {
-      openLink(String(key));
-    },
-    [openLink],
-  );
-
-  const cycleTheme = useCallback(
-    (id: string) => {
-      pauseAnimationsUntilLeave(id);
-      advanceTheme();
-    },
-    [advanceTheme],
-  );
-
-  const themeLabel = `${t('menu.theme')}: ${t(themeModeKey(mode, isUltra))}`;
+  // Tabbing into the rail opens it, so submenus stay reachable without a mouse.
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) updateHovered(false);
+  };
 
   return (
     <div
       ref={rootRef}
-      className={`ant-sidebar${pinned ? ' sidebar-pinned' : ''}`}
+      data-slot="sidebar"
+      data-state={railCollapsed ? 'collapsed' : 'expanded'}
+      className="app-sidebar"
       style={railStyle}
       onMouseEnter={() => updateHovered(true)}
       onMouseLeave={() => updateHovered(false)}
+      onFocus={() => updateHovered(true)}
+      onBlur={onBlur}
     >
-      <Layout.Sider
-        theme={currentTheme}
-        width={SIDER_WIDTH}
-        collapsedWidth={RAIL_WIDTH}
-        collapsed={railCollapsed}
+      <aside
+        data-slot="sidebar-panel"
+        className={cn(
+          'tw:sticky tw:top-0 tw:hidden tw:h-screen tw:flex-col tw:border-e tw:border-border tw:bg-sidebar tw:transition-[width] tw:duration-200 tw:md:flex',
+          railCollapsed ? 'tw:w-[72px]' : 'tw:w-[220px]',
+          !railCollapsed && !pinned && 'tw:shadow-xl',
+        )}
       >
-        <div className="sider-brand">
-          <div className="brand-block">
-            <img className="brand-logo" src={infinixLogo} alt="" width={28} height={28} />
-            {!railCollapsed && <span className="brand-text">Infinix</span>}
-          </div>
-          {!railCollapsed && (
-            <div className="brand-actions">
-              <button
-                type="button"
-                className="sidebar-pin"
-                aria-label={t('menu.pinSidebar')}
-                aria-pressed={pinned}
-                title={t(pinned ? 'menu.unpinSidebar' : 'menu.pinSidebar')}
-                onClick={togglePinned}
-              >
-                {pinned ? <PushpinFilled aria-hidden /> : <PushpinOutlined aria-hidden />}
-              </button>
-              <ThemeCycleButton
-                id="theme-cycle"
-                mode={mode}
-                isDark={isDark}
-                isUltra={isUltra}
-                onCycle={() => cycleTheme('theme-cycle')}
-                ariaLabel={themeLabel}
-              />
-            </div>
+        <div
+          data-slot="sidebar-header"
+          className={cn(
+            'tw:flex tw:h-14 tw:shrink-0 tw:items-center tw:border-b tw:border-border',
+            railCollapsed ? 'tw:justify-center' : 'tw:justify-between tw:ps-4 tw:pe-2',
+          )}
+        >
+          {railCollapsed ? (
+            <img src={infinixLogo} alt="" width={28} height={28} className="tw:rounded-md" />
+          ) : (
+            <>
+              <Brand />
+              <div data-slot="brand-actions" className="tw:flex">
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label={t('menu.pinSidebar')}
+                  aria-pressed={pinned}
+                  title={t(pinned ? 'menu.unpinSidebar' : 'menu.pinSidebar')}
+                  onClick={togglePinned}
+                >
+                  {pinned ? <PinOff aria-hidden /> : <Pin aria-hidden />}
+                </Button>
+                <ThemeCycleButton id="theme-cycle" />
+              </div>
+            </>
           )}
         </div>
-        <Tooltip
-          title={
-            railCollapsed ? t('commandPalette.title') || 'Command Palette (Ctrl + K)' : undefined
-          }
-          placement="right"
-        >
-          <button
-            type="button"
-            className={`sidebar-command-trigger${railCollapsed ? ' collapsed' : ''}`}
-            onClick={openCommandPalette}
-            aria-label={t('commandPalette.title') || 'Command Palette (Ctrl + K)'}
-          >
-            <span className="sidebar-command-left">
-              <SearchOutlined aria-hidden className="sidebar-command-icon" />
-              <span className="sidebar-command-text">
-                {t('commandPalette.search') || 'Search...'}
-              </span>
-            </span>
-            <span className="sidebar-command-kbd">
-              <span className="kbd-cmd">{SHORTCUT_MODIFIER}</span>
-              <span className="kbd-key">K</span>
-            </span>
-          </button>
-        </Tooltip>
-        <Menu
-          theme={currentTheme}
-          mode="inline"
-          selectedKeys={[selectedKey]}
-          openKeys={railCollapsed ? undefined : openKeys}
-          onOpenChange={(keys) => setOpenKeys(keys as string[])}
-          className="sider-nav"
-          items={toMenuItems(navItems)}
-          onClick={onMenuClick}
+        <CommandTrigger collapsed={railCollapsed} onOpen={openCommandPalette} />
+        <NavList
+          items={navItems}
+          selectedKey={selectedKey}
+          openKeys={openKeys}
+          collapsed={railCollapsed}
+          onToggle={toggleGroup}
         />
-        <Menu
-          theme={currentTheme}
-          mode="inline"
-          selectedKeys={[selectedKey]}
-          className="sider-utility"
-          items={toMenuItems(utilItems)}
-          onClick={onMenuClick}
-        />
-        <div className="sider-footer">
-          <VersionBadge version={panelVersion} collapsed={railCollapsed} />
-        </div>
-      </Layout.Sider>
+        <SidebarFooter version={panelVersion} collapsed={railCollapsed} />
+      </aside>
 
-      <Drawer
-        placement="left"
-        closable={false}
+      <Sheet
+        bare
+        side="start"
         open={drawerOpen}
-        rootClassName={currentTheme}
-        size="min(82vw, 320px)"
-        styles={{
-          wrapper: { padding: 0 },
-          body: { padding: 0, display: 'flex', flexDirection: 'column', height: '100%' },
-          header: { display: 'none' },
-        }}
-        onClose={() => setDrawerOpen(false)}
+        onOpenChange={setDrawerOpen}
+        title={t('menu.openMenu')}
+        className="tw:w-[min(82vw,300px)] tw:bg-sidebar"
       >
-        <div className="drawer-header">
-          <div className="brand-block">
-            <span className="drawer-brand">Infinix</span>
-          </div>
-          <div className="drawer-header-actions">
-            <ThemeCycleButton
-              id="theme-cycle-drawer"
-              mode={mode}
-              isDark={isDark}
-              isUltra={isUltra}
-              onCycle={() => cycleTheme('theme-cycle-drawer')}
-              ariaLabel={themeLabel}
-            />
-            <button
-              className="drawer-close"
-              type="button"
+        <div
+          data-slot="sidebar-header"
+          className="tw:flex tw:h-14 tw:shrink-0 tw:items-center tw:justify-between tw:border-b tw:border-border tw:ps-4 tw:pe-2"
+        >
+          <Brand />
+          <div data-slot="brand-actions" className="tw:flex">
+            <ThemeCycleButton id="theme-cycle-drawer" />
+            <Button
+              variant="ghost"
+              size="icon-sm"
               aria-label={t('close')}
               onClick={() => setDrawerOpen(false)}
             >
-              <CloseOutlined aria-hidden />
-            </button>
+              <X aria-hidden />
+            </Button>
           </div>
         </div>
-        <button
-          type="button"
-          className="sidebar-command-trigger"
-          onClick={() => {
+        <CommandTrigger
+          collapsed={false}
+          onOpen={() => {
             setDrawerOpen(false);
             openCommandPalette();
           }}
-          aria-label={t('commandPalette.title') || 'Command Palette (Ctrl + K)'}
-          style={{ margin: '8px 12px 4px', width: 'calc(100% - 24px)' }}
-        >
-          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <SearchOutlined aria-hidden className="sidebar-command-icon" />
-            <span>{t('commandPalette.search') || 'Search...'}</span>
-          </span>
-          <span className="sidebar-command-kbd">
-            <span className="kbd-cmd">{SHORTCUT_MODIFIER}</span>
-            <span className="kbd-key">K</span>
-          </span>
-        </button>
-        <Menu
-          theme={currentTheme}
-          mode="inline"
-          selectedKeys={[selectedKey]}
+        />
+        <NavList
+          items={navItems}
+          selectedKey={selectedKey}
           openKeys={openKeys}
-          onOpenChange={(keys) => setOpenKeys(keys as string[])}
-          className="drawer-menu drawer-nav"
-          items={toMenuItems(navItems)}
-          onClick={(info) => {
-            onMenuClick(info);
-            setDrawerOpen(false);
-          }}
+          onToggle={toggleGroup}
+          onNavigate={() => setDrawerOpen(false)}
         />
-        <Menu
-          theme={currentTheme}
-          mode="inline"
-          selectedKeys={[selectedKey]}
-          className="drawer-menu drawer-utility"
-          items={toMenuItems(utilItems)}
-          onClick={(info) => {
-            onMenuClick(info);
-            setDrawerOpen(false);
-          }}
-        />
-        <div className="drawer-footer">
-          <VersionBadge version={panelVersion} />
-        </div>
-      </Drawer>
+        <SidebarFooter version={panelVersion} />
+      </Sheet>
 
       {!drawerOpen && (
-        <button
-          className="drawer-handle"
-          type="button"
+        <Button
+          variant="outline"
+          size="icon"
+          className="tw:fixed tw:start-3 tw:top-3 tw:z-[900] tw:shadow-md tw:md:hidden"
           aria-label={t('menu.openMenu')}
           onClick={() => setDrawerOpen(true)}
         >
-          <MenuOutlined aria-hidden />
-        </button>
+          <Menu aria-hidden />
+        </Button>
       )}
     </div>
   );

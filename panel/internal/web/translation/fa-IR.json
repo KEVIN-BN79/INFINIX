@@ -15,6 +15,12 @@
   "copy": "کپی",
   "copied": "کپی شد",
   "more": "بیشتر",
+  "pager": {
+    "label": "صفحه‌ها",
+    "size": "تعداد در صفحه",
+    "previous": "صفحهٔ قبل",
+    "next": "صفحهٔ بعد"
+  },
   "download": "دانلود",
   "regenerate": "تولید مجدد",
   "jsonEditor": "ویرایشگر JSON",

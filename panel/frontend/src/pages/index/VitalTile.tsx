@@ -1,7 +1,8 @@
 import { useId, useMemo } from 'react';
 import type { ReactNode } from 'react';
-import { Card, theme } from 'antd';
+import { theme } from 'antd';
 
+import { Card } from '@/components/shadcn/card';
 import { Sparkline } from '@/components/viz';
 import { mean, peak } from './useOverviewHistory';
 import OverviewRangeSelect from './OverviewRangeSelect';
@@ -48,18 +49,13 @@ export default function VitalTile({
   );
 
   return (
-    <Card
-      hoverable
-      className="ov-tile"
-      styles={{ body: { padding: 0 } }}
-      role="group"
-      aria-labelledby={labelId}
-    >
+    <Card className="ov-tile" role="group" aria-labelledby={labelId}>
       <div className="ov-tile-head">
         <span className="ov-tile-icon">{icon}</span>
         <span className="ov-kicker" id={labelId}>
           {label}
         </span>
+        <OverviewRangeSelect value={range} onChange={onRangeChange} />
       </div>
 
       <div className="ov-tile-value">
@@ -74,9 +70,6 @@ export default function VitalTile({
         <span dir="auto">{available ? footRight : '—'}</span>
       </div>
 
-      <div className="ov-range-toolbar">
-        <OverviewRangeSelect value={range} onChange={onRangeChange} />
-      </div>
       <div className="ov-tile-chart">
         <Sparkline
           data={data}

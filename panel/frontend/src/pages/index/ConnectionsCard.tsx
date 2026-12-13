@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card, theme } from 'antd';
+import { theme } from 'antd';
 
+import { Card } from '@/components/shadcn/card';
 import { Sparkline } from '@/components/viz';
 import type { Status } from '@/models/status';
 import OverviewRangeSelect from './OverviewRangeSelect';
@@ -40,18 +41,20 @@ export default function ConnectionsCard({
   );
 
   return (
-    <Card hoverable className="ov-wide-card" styles={{ body: { padding: 0 } }}>
-      <div className="ov-wide-head ov-wide-head-stack">
-        <div className="ov-kicker">{t('pages.index.connectionCount')}</div>
-        <div className="ov-conn-total">
-          <span className="ov-tile-number">{status.tcpCount + status.udpCount}</span>
-          <span className="ov-tile-unit">{t('pages.index.openSockets')}</span>
+    <Card className="ov-wide-card">
+      <div className="ov-wide-head">
+        <div>
+          <div className="ov-kicker">{t('pages.index.connectionCount')}</div>
+          <div className="ov-conn-total">
+            <span className="ov-tile-number">{status.tcpCount + status.udpCount}</span>
+            <span className="ov-tile-unit">{t('pages.index.openSockets')}</span>
+          </div>
         </div>
+        <span className="ov-head-end">
+          <OverviewRangeSelect value={range} onChange={onRangeChange} />
+        </span>
       </div>
 
-      <div className="ov-range-toolbar">
-        <OverviewRangeSelect value={range} onChange={onRangeChange} />
-      </div>
       <div className="ov-conn-legend">
         <div className="ov-legend-label">
           <span className="ov-swatch" style={{ background: accent }} />

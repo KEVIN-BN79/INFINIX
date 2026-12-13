@@ -20,7 +20,7 @@ INFINIX Panel is a web panel for running and managing [Xray-core](https://github
 servers: inbounds, clients, traffic quotas, expiry dates, subscriptions, multi-node,
 routing, Telegram / Discord / WeChat bots and alerts, email alerts, a Telegram shop and a
 REST + MCP API. It is a rebranded fork of 3x-ui (GPL-3.0). Current version: see
-`internal/config/version` (3.16.3 at the time of writing).
+`internal/config/version` (3.17.0 at the time of writing).
 
 The Go backend is the source of truth. It stores inbounds, clients and settings in a DB,
 renders an Xray JSON config from that state, supervises the Xray child process and exposes
@@ -85,7 +85,7 @@ panel's routing picks the outbound.
 - i18n via `nicksnyder/go-i18n`; gopsutil, go-qrcode, gotp (TOTP 2FA).
 - MCP server on the official go-sdk.
 
-**Frontend** (`frontend/`) — React 19, Ant Design 6, Vite 8 (pinned exactly), TypeScript
+**Frontend** (`frontend/`) — React 19, shadcn/ui + Ant Design 6, Vite 8 (pinned exactly), TypeScript
 strict, TanStack Query over Fetch, Zod 4, React Hook Form, react-router, uPlot, CodeMirror 6.
 Node 26 (`.nvmrc`). Built into `internal/web/dist/` (gitignored) and embedded with
 `go:embed`. Three HTML entries: `index.html` (panel SPA), `login.html`, `subpage.html`.
@@ -587,7 +587,7 @@ Definition of done: `make verify` passes and the diff is focused (refactors sepa
 
 ## 11. Frontend conventions
 
-- Ant Design 6 only (no Tailwind / shadcn). Function components + hooks.
+- shadcn components (`src/components/shadcn`, `tw:` Tailwind prefix) on migrated pages, Ant Design 6 on the rest. Function components + hooks.
 - Form state: React Hook Form (`useForm` + `FormField` from `@/components/form/rhf`,
   `FormProvider`), per-field `rules={{ validate: rhfZodValidate(Schema.shape.field) }}`.
   AntD `<Form>` is only a layout wrapper (except FinalMask / Sniffing / Sockopt islands in

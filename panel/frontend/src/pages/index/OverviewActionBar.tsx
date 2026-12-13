@@ -1,22 +1,24 @@
-import { Fragment } from 'react';
+import { Fragment, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Button, Modal, Tag, Tooltip } from 'antd';
 import {
-  ApiOutlined,
-  ArrowUpOutlined,
-  AreaChartOutlined,
-  BarsOutlined,
-  CloudDownloadOutlined,
-  CloudServerOutlined,
-  ControlOutlined,
-  FileTextOutlined,
-  PlayCircleOutlined,
-  PoweroffOutlined,
-  ReloadOutlined,
-} from '@ant-design/icons';
+  Activity,
+  Cable,
+  ChartArea,
+  DatabaseBackup,
+  Download,
+  FileCode,
+  FileText,
+  Play,
+  Power,
+  RotateCw,
+  ScrollText,
+} from 'lucide-react';
 
 import { formatPanelVersion } from '@/lib/panel-version';
+import { Badge } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import { ConfirmDialog, Tooltip } from '@/components/shadcn/overlay';
 import { activateOnKey } from '@/utils/a11y';
 import type { Status } from '@/models/status';
 
@@ -77,44 +79,34 @@ export default function OverviewActionBar({
   onOpenVersionSwitch,
 }: OverviewActionBarProps) {
   const { t } = useTranslation();
-  const [modal, modalContextHolder] = Modal.useModal();
+  const [confirmStop, setConfirmStop] = useState(false);
   const stateText = t(XRAY_STATE_KEYS[status.xray.state] ?? 'pages.index.xrayStatusUnknown');
   const hasVersion = !!status.xray.version && status.xray.version !== 'Unknown';
-  const size = isMobile ? ('small' as const) : ('middle' as const);
   const isStopped = status.xray.state === 'stop';
 
   const actionGroups: BarAction[][] = [
     [
       {
         key: 'restart',
-        icon: isStopped ? <PlayCircleOutlined aria-hidden /> : <ReloadOutlined aria-hidden />,
+        icon: isStopped ? <Play aria-hidden /> : <RotateCw aria-hidden />,
         text: t(isStopped ? 'pages.index.startXray' : 'pages.index.restartXray'),
         onClick: onRestartXray,
         primary: true,
       },
       {
         key: 'stop',
-        icon: <PoweroffOutlined aria-hidden />,
+        icon: <Power aria-hidden />,
         text: t('pages.index.stopXray'),
         danger: true,
         disabled: isStopped,
         hint: isStopped ? t('pages.index.stopXrayDisabledHint') : undefined,
-        onClick: () =>
-          modal.confirm({
-            title: t('pages.index.stopXrayConfirmTitle'),
-            content: t('pages.index.stopXrayConfirmContent'),
-            okText: t('pages.index.stopXrayConfirmOk'),
-            okType: 'danger',
-            cancelText: t('cancel'),
-            focusable: { autoFocusButton: 'cancel' },
-            onOk: onStopXray,
-          }),
+        onClick: () => setConfirmStop(true),
       },
     ],
     [
       {
         key: 'logs',
-        icon: <BarsOutlined aria-hidden />,
+        icon: <ScrollText aria-hidden />,
         text: t('pages.index.logs'),
         onClick: onOpenLogs,
       },
@@ -122,7 +114,7 @@ export default function OverviewActionBar({
         ? [
             {
               key: 'accessLogs',
-              icon: <FileTextOutlined aria-hidden />,
+              icon: <FileText aria-hidden />,
               text: t('pages.index.accessLogs'),
               onClick: onOpenXrayLogs,
             },
@@ -132,7 +124,7 @@ export default function OverviewActionBar({
         ? [
             {
               key: 'amneziawgLogs',
-              icon: <ApiOutlined aria-hidden />,
+              icon: <Cable aria-hidden />,
               text: t('pages.index.amneziawgLogs'),
               onClick: onOpenAmneziaWGLogs,
             },
@@ -140,13 +132,13 @@ export default function OverviewActionBar({
         : []),
       {
         key: 'config',
-        icon: <ControlOutlined aria-hidden />,
+        icon: <FileCode aria-hidden />,
         text: t('pages.index.config'),
         onClick: onOpenConfig,
       },
       {
         key: 'backup',
-        icon: <CloudServerOutlined aria-hidden />,
+        icon: <DatabaseBackup aria-hidden />,
         text: t('pages.index.backupTitle'),
         onClick: onOpenBackup,
       },
@@ -154,13 +146,13 @@ export default function OverviewActionBar({
     [
       {
         key: 'history',
-        icon: <AreaChartOutlined aria-hidden />,
+        icon: <ChartArea aria-hidden />,
         text: t('pages.index.systemHistoryTitle'),
         onClick: onOpenSystemHistory,
       },
       {
         key: 'metrics',
-        icon: <ArrowUpOutlined aria-hidden />,
+        icon: <Activity aria-hidden />,
         text: t('pages.index.xrayMetricsTitle'),
         onClick: onOpenXrayMetrics,
       },
@@ -172,7 +164,7 @@ export default function OverviewActionBar({
       <span className="ov-state-dot" style={{ color: status.xray.color }} />
       <span>{`${t('pages.index.xrayStatus')} · ${stateText}`}</span>
       {hasVersion && (
-        <Tooltip title={t('pages.index.xraySwitch')}>
+        <Tooltip content={t('pages.index.xraySwitch')}>
           <button type="button" className="ov-state-version" onClick={onOpenVersionSwitch}>
             {`v${status.xray.version}`}
           </button>
@@ -183,35 +175,30 @@ export default function OverviewActionBar({
 
   return (
     <div className="ov-bar">
-      {modalContextHolder}
-      {status.xray.errorMsg ? (
-        <Tooltip title={<span className="ov-error-detail">{status.xray.errorMsg}</span>}>
-          {statePill}
-        </Tooltip>
-      ) : (
-        statePill
-      )}
+      <Tooltip content={status.xray.errorMsg} className="tw:whitespace-pre-wrap">
+        {statePill}
+      </Tooltip>
 
       {status.xray.state === 'running' && status.xray.errorMsg ? (
-        <Tooltip title={<span className="ov-error-detail">{status.xray.errorMsg}</span>}>
-          <Tag color="error">{t('pages.index.xrayStatusError')}</Tag>
+        <Tooltip content={status.xray.errorMsg} className="tw:whitespace-pre-wrap">
+          <Badge variant="destructive">{t('pages.index.xrayStatusError')}</Badge>
         </Tooltip>
       ) : null}
 
       {updateAvailable ? (
-        <Tag
-          className="ov-update-tag"
-          color="warning"
-          icon={<CloudDownloadOutlined aria-hidden />}
+        <Badge
+          variant="warning"
+          className="tw:cursor-pointer tw:py-1"
           role="button"
           tabIndex={0}
           onClick={onOpenPanelUpdate}
           onKeyDown={activateOnKey(onOpenPanelUpdate)}
         >
+          <Download aria-hidden />
           {`${t('update')} ${formatPanelVersion(latestVersion)}`}
-        </Tag>
+        </Badge>
       ) : (
-        <Tooltip title={t('pages.index.updatePanel')}>
+        <Tooltip content={t('pages.index.updatePanel')}>
           <button type="button" className="ov-panel-version ov-mono" onClick={onOpenPanelUpdate}>
             {formatPanelVersion(panelVersion)}
           </button>
@@ -222,26 +209,39 @@ export default function OverviewActionBar({
         {actionGroups.map((group, groupIndex) => (
           <Fragment key={group[0].key}>
             {groupIndex > 0 && <span className="ov-bar-sep" />}
-            {group.map((action) => (
-              <Tooltip key={action.key} title={action.hint}>
+            {group.map((action) => {
+              const button = (
                 <Button
-                  type={action.primary ? undefined : 'text'}
-                  color={action.primary ? 'primary' : undefined}
-                  variant={action.primary ? 'outlined' : undefined}
-                  size={size}
-                  danger={action.danger}
+                  variant={
+                    action.primary ? 'outline' : action.danger ? 'ghost-destructive' : 'ghost'
+                  }
+                  size={isMobile ? 'icon-sm' : 'sm'}
                   disabled={action.disabled}
-                  icon={action.icon}
                   aria-label={action.text}
                   onClick={action.onClick}
                 >
+                  {action.icon}
                   {isMobile ? undefined : action.text}
                 </Button>
-              </Tooltip>
-            ))}
+              );
+              // A disabled button gets no pointer events, so the hint sits on a wrapper.
+              return (
+                <Tooltip key={action.key} content={action.hint}>
+                  {action.hint ? <span className="tw:inline-flex">{button}</span> : button}
+                </Tooltip>
+              );
+            })}
           </Fragment>
         ))}
       </div>
+      <ConfirmDialog
+        open={confirmStop}
+        onOpenChange={setConfirmStop}
+        title={t('pages.index.stopXrayConfirmTitle')}
+        description={t('pages.index.stopXrayConfirmContent')}
+        confirmText={t('pages.index.stopXrayConfirmOk')}
+        onConfirm={onStopXray}
+      />
     </div>
   );
 }

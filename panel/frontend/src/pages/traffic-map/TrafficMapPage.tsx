@@ -2,32 +2,18 @@ import { useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
-import {
-  Alert,
-  Button,
-  Card,
-  ConfigProvider,
-  Empty,
-  Input,
-  Layout,
-  Result,
-  Segmented,
-  Spin,
-  Table,
-  Tag,
-  Tooltip,
-} from 'antd';
-import type { TableColumnsType } from 'antd';
-import {
-  CloudServerOutlined,
-  ClusterOutlined,
-  GlobalOutlined,
-  ImportOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  SearchOutlined,
-} from '@ant-design/icons';
+import { ConfigProvider, Layout, Result, Spin } from 'antd';
+import { CirclePause, CirclePlay, Globe, LogIn, Network, Server } from 'lucide-react';
 
+import { Alert } from '@/components/shadcn/alert';
+import { Badge } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import { Card, CardHeader } from '@/components/shadcn/card';
+import { Segmented } from '@/components/shadcn/controls';
+import { DataTable } from '@/components/shadcn/data-table';
+import type { Column as TableColumn } from '@/components/shadcn/data-table';
+import { SearchInput } from '@/components/shadcn/input';
+import { Tooltip } from '@/components/shadcn/overlay';
 import { useTheme } from '@/hooks/useTheme';
 import AppSidebar from '@/layouts/AppSidebar';
 import { TRAFFIC_POLL_INTERVAL_S } from '@/lib/traffic/poll-interval';
@@ -47,10 +33,10 @@ const LIGHT_COLORS = { in: '#0b8494', out: '#c2620a', idle: '#c3c0bd' };
 const VISIBLE_CLIENTS = 3;
 
 const ICONS: Record<FlowItem['kind'], ReactNode> = {
-  inbound: <ImportOutlined aria-hidden />,
-  server: <CloudServerOutlined aria-hidden />,
-  internet: <GlobalOutlined aria-hidden />,
-  node: <ClusterOutlined aria-hidden />,
+  inbound: <LogIn aria-hidden size={16} />,
+  server: <Server aria-hidden size={16} />,
+  internet: <Globe aria-hidden size={16} />,
+  node: <Network aria-hidden size={16} />,
 };
 
 export default function TrafficMapPage() {
@@ -104,8 +90,7 @@ export default function TrafficMapPage() {
     const size = (bytes: number) => SizeFormatter.sizeFormat(bytes);
     return (
       <Tooltip
-        trigger={['hover', 'focus']}
-        title={
+        content={
           <div className="tm-client-tip">
             {row.clients.map((c) => (
               <div key={c.email} className="tm-client-line">
@@ -126,13 +111,13 @@ export default function TrafficMapPage() {
       >
         <button type="button" className="tm-clients">
           {row.clients.slice(0, VISIBLE_CLIENTS).map((c) => (
-            <Tag key={c.email}>
+            <Badge key={c.email}>
               <bdi>{c.email}</bdi>
               <span
                 className="tm-mono"
                 dir="ltr"
               >{`${c.shared ? '~' : ''}${size(rateSum(c))}`}</span>
-            </Tag>
+            </Badge>
           ))}
           {row.clientCount > VISIBLE_CLIENTS && (
             <span dir="ltr">{`+${row.clientCount - VISIBLE_CLIENTS}`}</span>
@@ -142,12 +127,12 @@ export default function TrafficMapPage() {
     );
   };
 
-  const columns: TableColumnsType<LogRow> = [
+  const columns: TableColumn<LogRow>[] = [
     {
       title: t('pages.clients.time'),
-      dataIndex: 'time',
+      key: 'time',
       width: 110,
-      render: (time: number) => (
+      render: ({ time }) => (
         <span className="tm-mono" dir="ltr">
           {new Date(time).toLocaleTimeString('en-GB')}
         </span>
@@ -157,19 +142,18 @@ export default function TrafficMapPage() {
       title: t('pages.trafficMap.tunnel'),
       key: 'tunnel',
       width: 170,
-      ellipsis: true,
-      render: (_, row) => <bdi>{labels.get(`${row.scope}:${row.tag}`)?.name}</bdi>,
+      render: (row) => <bdi className="tm-cut">{labels.get(`${row.scope}:${row.tag}`)?.name}</bdi>,
     },
     {
       title: t('menu.clients'),
       key: 'clients',
-      render: (_, row) => renderClients(row),
+      render: (row) => renderClients(row),
     },
     {
       title: t('pages.trafficMap.direction'),
-      dataIndex: 'scope',
+      key: 'scope',
       width: 130,
-      render: (value: LogScope) => (
+      render: ({ scope: value }) => (
         <span className={`tm-scope tm-scope-${value}`}>{scopeNames[value]}</span>
       ),
     },
@@ -177,16 +161,17 @@ export default function TrafficMapPage() {
       title: t('pages.trafficMap.destination'),
       key: 'target',
       width: 170,
-      ellipsis: true,
-      render: (_, row) => (
-        <bdi>{placeName(labels.get(`${row.scope}:${row.tag}`)?.target ?? '')}</bdi>
+      render: (row) => (
+        <bdi className="tm-cut">
+          {placeName(labels.get(`${row.scope}:${row.tag}`)?.target ?? '')}
+        </bdi>
       ),
     },
     {
       title: t('pages.inbounds.traffic'),
       key: 'size',
       width: 210,
-      render: (_, row) => (
+      render: (row) => (
         <span className="tm-mono" dir="ltr">
           {`↑ ${SizeFormatter.sizeFormat(row.up)}  ↓ ${SizeFormatter.sizeFormat(row.down)}`}
         </span>
@@ -196,7 +181,7 @@ export default function TrafficMapPage() {
       title: t('pages.inbounds.speed'),
       key: 'speed',
       width: 130,
-      render: (_, row) => (
+      render: (row) => (
         <span className="tm-mono" dir="ltr">
           {SizeFormatter.speedFormat(rateSum(row) / TRAFFIC_POLL_INTERVAL_S)}
         </span>
@@ -248,9 +233,7 @@ export default function TrafficMapPage() {
     <section className="tm-column" aria-label={title}>
       <h2 className="tm-column-title">{title}</h2>
       {column.items.map((item, index) => renderCard(item, index, side))}
-      {column.items.length === 0 && (
-        <Empty image={Empty.PRESENTED_IMAGE_SIMPLE} description={t('noData')} />
-      )}
+      {column.items.length === 0 && <div className="tm-more">{t('noData')}</div>}
       {column.hidden > 0 && (
         <div className="tm-more">{t('pages.trafficMap.more', { count: column.hidden })}</div>
       )}
@@ -285,57 +268,44 @@ export default function TrafficMapPage() {
                   status="error"
                   title={t('somethingWentWrong')}
                   subTitle={fetchError}
-                  extra={
-                    <Button type="primary" onClick={() => refetch()}>
-                      {t('refresh')}
-                    </Button>
-                  }
+                  extra={<Button onClick={() => refetch()}>{t('refresh')}</Button>}
                 />
               ) : (
                 <div className="tm-page">
                   {outboundStatsOff && (
                     <Alert
-                      type="warning"
-                      showIcon
+                      tone="warning"
                       title={t('pages.trafficMap.statsOff')}
-                      description={t('pages.trafficMap.statsOffDesc')}
                       action={
-                        <Button size="small" onClick={() => navigate('/xray#basic')}>
+                        <Button variant="outline" size="sm" onClick={() => navigate('/xray#basic')}>
                           {t('pages.trafficMap.openStats')}
                         </Button>
                       }
-                    />
+                    >
+                      {t('pages.trafficMap.statsOffDesc')}
+                    </Alert>
                   )}
 
-                  <Card
-                    size="small"
-                    title={t('menu.trafficMap')}
-                    extra={
-                      <div className="tm-tools">
-                        <Input
-                          allowClear
-                          prefix={<SearchOutlined aria-hidden />}
-                          placeholder={t('search')}
-                          aria-label={t('search')}
-                          value={search}
-                          onChange={(e) => setSearch(e.target.value)}
-                        />
-                        <Button
-                          icon={
-                            paused ? (
-                              <PlayCircleOutlined aria-hidden />
-                            ) : (
-                              <PauseCircleOutlined aria-hidden />
-                            )
-                          }
-                          onClick={() => setPaused((value) => !value)}
-                        >
-                          {paused ? t('pages.trafficMap.resume') : t('pages.trafficMap.pause')}
-                        </Button>
-                      </div>
-                    }
-                    styles={{ body: { padding: 0 } }}
-                  >
+                  <Card>
+                    <CardHeader
+                      title={t('menu.trafficMap')}
+                      action={
+                        <>
+                          <SearchInput
+                            className="tw:w-52"
+                            placeholder={t('search')}
+                            aria-label={t('search')}
+                            clearLabel={t('clear')}
+                            value={search}
+                            onValueChange={setSearch}
+                          />
+                          <Button variant="outline" onClick={() => setPaused((value) => !value)}>
+                            {paused ? <CirclePlay aria-hidden /> : <CirclePause aria-hidden />}
+                            {paused ? t('pages.trafficMap.resume') : t('pages.trafficMap.pause')}
+                          </Button>
+                        </>
+                      }
+                    />
                     <div className="tm-scroll" dir="ltr">
                       <div className="tm-board" ref={boardRef}>
                         <FlowCanvas
@@ -352,7 +322,7 @@ export default function TrafficMapPage() {
                             className={`tm-hub${hubActive ? ' is-active' : ''}`}
                           >
                             <span className="tm-hub-icon">
-                              <CloudServerOutlined aria-hidden />
+                              <Server aria-hidden size={24} />
                             </span>
                             <strong>{t('pages.trafficMap.thisServer')}</strong>
                             <div className="tm-hub-row">
@@ -370,38 +340,35 @@ export default function TrafficMapPage() {
                     </div>
                   </Card>
 
-                  <Card
-                    size="small"
-                    title={
-                      <span className="tm-log-title">
-                        {t('pages.trafficMap.liveLog')}
-                        <Tag>{rows.length}</Tag>
-                      </span>
-                    }
-                    extra={
-                      <Segmented
-                        size="small"
-                        value={scope}
-                        onChange={setScope}
-                        options={[
-                          { value: 'all' as const, label: t('all') },
-                          { value: 'inbound' as const, label: scopeNames.inbound },
-                          { value: 'outbound' as const, label: scopeNames.outbound },
-                          { value: 'node' as const, label: scopeNames.node },
-                        ]}
-                      />
-                    }
-                    styles={{ body: { padding: 0 } }}
-                  >
-                    <Table
-                      size="small"
-                      rowKey="key"
+                  <Card className="tw:overflow-hidden">
+                    <CardHeader
+                      title={
+                        <>
+                          {t('pages.trafficMap.liveLog')}
+                          <Badge>{rows.length}</Badge>
+                        </>
+                      }
+                      action={
+                        <Segmented
+                          aria-label={t('pages.trafficMap.direction')}
+                          value={scope}
+                          onValueChange={setScope}
+                          options={[
+                            { value: 'all' as const, label: t('all') },
+                            { value: 'inbound' as const, label: scopeNames.inbound },
+                            { value: 'outbound' as const, label: scopeNames.outbound },
+                            { value: 'node' as const, label: scopeNames.node },
+                          ]}
+                        />
+                      }
+                    />
+                    <DataTable
+                      rowKey={(row) => row.key}
                       columns={columns}
-                      dataSource={rows}
-                      pagination={false}
-                      scroll={{ x: 1240, y: 360 }}
-                      rowClassName={(row) => (row.time === newest ? 'tm-row-new' : '')}
-                      locale={{ emptyText: t('noData') }}
+                      rows={rows}
+                      maxHeight={400}
+                      minWidth={1240}
+                      rowClassName={(row) => (row.time === newest ? 'tm-row-new' : undefined)}
                     />
                   </Card>
                 </div>

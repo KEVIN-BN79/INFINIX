@@ -1,14 +1,8 @@
 import { lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button, ConfigProvider, Layout, Modal, Result, Spin, message } from 'antd';
-import {
-  CopyOutlined,
-  CloudDownloadOutlined,
-  DashboardOutlined,
-  DatabaseOutlined,
-  HddOutlined,
-  SwapOutlined,
-} from '@ant-design/icons';
+import { CopyOutlined, CloudDownloadOutlined } from '@ant-design/icons';
+import { ArrowLeftRight, Cpu, HardDrive, MemoryStick } from 'lucide-react';
 
 import { HttpUtil, CPUFormatter, SizeFormatter, ClipboardManager, FileManager } from '@/utils';
 import {
@@ -232,11 +226,9 @@ export default function IndexPage() {
                     </div>
                   )}
 
-                  <hr className="ov-rule" />
-
                   <div className="ov-vitals">
                     <VitalTile
-                      icon={<DashboardOutlined aria-hidden />}
+                      icon={<Cpu aria-hidden size={16} />}
                       label={t('pages.index.cpu')}
                       available={status.metricAvailable('cpu')}
                       percent={status.cpu.percent}
@@ -260,7 +252,7 @@ export default function IndexPage() {
                       onRangeChange={setHistoryRange}
                     />
                     <VitalTile
-                      icon={<DatabaseOutlined aria-hidden />}
+                      icon={<MemoryStick aria-hidden size={16} />}
                       label={t('pages.index.memory')}
                       percent={status.mem.percent}
                       statusColor={status.mem.color}
@@ -279,7 +271,7 @@ export default function IndexPage() {
                       onRangeChange={setHistoryRange}
                     />
                     <VitalTile
-                      icon={<SwapOutlined aria-hidden />}
+                      icon={<ArrowLeftRight aria-hidden size={16} />}
                       label={t('pages.index.swap')}
                       available={status.metricAvailable('swap')}
                       percent={status.swap.percent}
@@ -299,7 +291,7 @@ export default function IndexPage() {
                       onRangeChange={setHistoryRange}
                     />
                     <VitalTile
-                      icon={<HddOutlined aria-hidden />}
+                      icon={<HardDrive aria-hidden size={16} />}
                       label={t('pages.index.storage')}
                       percent={status.disk.percent}
                       statusColor={status.disk.color}

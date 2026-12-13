@@ -6,6 +6,8 @@ import { initReactI18next } from 'react-i18next';
 
 import { buildAntdThemeConfig } from '@/hooks/useTheme';
 import { INTERPOLATION } from '@/i18n/react';
+import '@/styles/infinix.css';
+import '@/styles/shadcn.css';
 import enUS from '../../internal/web/translation/en-US.json';
 
 if (!i18next.isInitialized) {

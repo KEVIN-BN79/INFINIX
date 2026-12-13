@@ -15,6 +15,12 @@
   "copy": "Salin",
   "copied": "Tersalin",
   "more": "lainnya",
+  "pager": {
+    "label": "Halaman",
+    "size": "Baris per halaman",
+    "previous": "Halaman sebelumnya",
+    "next": "Halaman berikutnya"
+  },
   "download": "Unduh",
   "regenerate": "Buat Ulang",
   "jsonEditor": "Editor JSON",

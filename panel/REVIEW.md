@@ -80,7 +80,7 @@ the comment.
   `len(x) > 0`, or going green by regenerating golden fixtures or Vitest
   snapshots.
 - No second way to do a thing already decided: Go tests are stdlib `testing`
-  (never testify), the panel is Ant Design (never Tailwind or shadcn). Neither
+  (never testify), the panel is Ant Design or `src/components/shadcn` (never a third UI kit). Neither
   golangci-lint nor oxlint forbids the import, so it passes CI clean.
 - No second copy of logic the repository already has. A parse, guard,
   formatter or type the change writes afresh usually exists in

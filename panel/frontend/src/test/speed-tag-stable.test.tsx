@@ -21,10 +21,13 @@ const FORMATTER_BOUNDARY_RATE = {
 } as const;
 const FORMATTER_BOUNDARY_NATURAL_WIDTH = 192.765625;
 
+// Clients use the shadcn badge, inbounds still the Ant Design tag.
+const TAG = '[data-slot="badge"], .ant-tag';
+
 function firstTag(): HTMLElement {
-  const tag = document.querySelector('.ant-tag');
+  const tag = document.querySelector(TAG);
   if (!(tag instanceof HTMLElement)) {
-    throw new Error('expected an Ant Design Tag in the document');
+    throw new Error('expected a speed tag in the document');
   }
   return tag;
 }
@@ -72,7 +75,7 @@ describe('stable table speed tags (issue #5912)', () => {
         <InboundSpeedTag speed={FORMATTER_BOUNDARY_RATE} tableCell />
       </>,
     );
-    const tags = Array.from(document.querySelectorAll<HTMLElement>('.ant-tag'));
+    const tags = Array.from(document.querySelectorAll<HTMLElement>(TAG));
     expect(tags).toHaveLength(2);
     expect(tags[0]?.textContent).toBe('↑ 1024.00 MB/s / ↓ 1024.00 MB/s');
     expect(tags[1]?.textContent).toBe(tags[0]?.textContent);

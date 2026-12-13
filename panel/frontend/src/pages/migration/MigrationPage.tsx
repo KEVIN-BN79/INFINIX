@@ -1,40 +1,29 @@
-import { useCallback, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useCallback, useEffect, useState } from 'react';
+import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ConfigProvider, Layout, message } from 'antd';
 import {
-  Button,
-  Card,
-  Col,
-  ConfigProvider,
-  Input,
-  Layout,
-  Progress,
-  Row,
-  Select,
-  Space,
-  Switch,
-  Tag,
-  Typography,
-  message,
-} from "antd";
-import {
-  AlertOutlined,
-  CheckCircleFilled,
-  CloseCircleFilled,
-  CloudDownloadOutlined,
-  CloudUploadOutlined,
-  NotificationOutlined,
-  PlayCircleOutlined,
-  RadarChartOutlined,
-} from "@ant-design/icons";
-import type { ReactNode } from "react";
+  CircleCheck,
+  CirclePlay,
+  CircleX,
+  CloudDownload,
+  CloudUpload,
+  Megaphone,
+  Radar,
+} from 'lucide-react';
 
-import { HttpUtil, PromiseUtil } from "@/utils";
-import { setMessageInstance } from "@/utils/messageBus";
-import { useTheme } from "@/hooks/useTheme";
-import AppSidebar from "@/layouts/AppSidebar";
-import "@/pages/settings/SettingsPage.css";
+import { HttpUtil, PromiseUtil } from '@/utils';
+import { setMessageInstance } from '@/utils/messageBus';
+import { useTheme } from '@/hooks/useTheme';
+import AppSidebar from '@/layouts/AppSidebar';
+import { Badge } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { Progress, Select, Switch } from '@/components/shadcn/controls';
+import { Textarea } from '@/components/shadcn/input';
+import '@/pages/settings/SettingsPage.css';
 
-const JSON_HEADERS = { headers: { "Content-Type": "application/json" } };
+const JSON_HEADERS = { headers: { 'Content-Type': 'application/json' } };
 
 interface Status {
   running: boolean;
@@ -51,45 +40,39 @@ interface FilterResult {
   targets: { port: number; up: number; total: number }[] | null;
 }
 
-/** One numbered step card: a round badge, an icon, the title, a hint and the action. */
-function step(
-  n: number,
-  icon: ReactNode,
-  title: string,
-  hint: string,
-  action: ReactNode,
-) {
+/** One numbered step card: a round number, the title, a hint and the action. */
+function Step({
+  n,
+  title,
+  hint,
+  children,
+}: {
+  n: number;
+  title: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
-    <Card style={{ height: "100%" }}>
-      <Space align="start" size="middle" style={{ width: "100%" }}>
-        <div
-          style={{
-            width: 36,
-            height: 36,
-            borderRadius: "50%",
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            fontWeight: 700,
-            background: "var(--ant-color-primary-bg, #e6f4ff)",
-            color: "var(--ant-color-primary, #1677ff)",
-          }}
-        >
-          {n}
-        </div>
-        <div style={{ flex: 1 }}>
-          <Typography.Title level={5} style={{ marginTop: 0 }}>
-            <Space>
-              {icon}
-              {title}
-            </Space>
-          </Typography.Title>
+    <Card className="tw:flex tw:gap-4 tw:p-5">
+      <span
+        data-slot="step-number"
+        className="tw:flex tw:size-8 tw:shrink-0 tw:items-center tw:justify-center tw:rounded-full tw:bg-primary/10 tw:text-sm tw:font-semibold tw:text-primary-text"
+      >
+        {n}
+      </span>
+      <div className="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:items-start tw:gap-3">
+        <div>
+          <h2 data-slot="step-title" className="tw:text-[15px] tw:leading-8 tw:font-semibold">
+            {title}
+          </h2>
           {hint && (
-            <Typography.Paragraph type="secondary">{hint}</Typography.Paragraph>
+            <p data-slot="step-hint" className="tw:text-sm tw:text-muted-foreground">
+              {hint}
+            </p>
           )}
-          {action}
         </div>
-      </Space>
+        {children}
+      </div>
     </Card>
   );
 }
@@ -103,21 +86,19 @@ export default function MigrationPage() {
     setMessageInstance(messageApi);
   }, [messageApi]);
 
-  const [note, setNote] = useState("");
+  const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
   const [countries, setCountries] = useState<string[]>([]);
-  const [country, setCountry] = useState("");
+  const [country, setCountry] = useState('');
   const [auto, setAuto] = useState(false);
   const [result, setResult] = useState<FilterResult | null>(null);
   const [checking, setChecking] = useState(false);
 
   const loadStatus = useCallback(async () => {
-    const msg = await HttpUtil.get<Status>(
-      "/panel/api/migration/status",
-      undefined,
-      { silent: true },
-    );
+    const msg = await HttpUtil.get<Status>('/panel/api/migration/status', undefined, {
+      silent: true,
+    });
     if (msg?.success && msg.obj) setStatus(msg.obj);
   }, []);
 
@@ -126,14 +107,14 @@ export default function MigrationPage() {
       const info = await HttpUtil.get<{
         config: { country: string; auto: boolean };
         state: FilterResult;
-      }>("/panel/api/migration/filter", undefined, { silent: true });
+      }>('/panel/api/migration/filter', undefined, { silent: true });
       if (info?.success && info.obj) {
         setCountry(info.obj.config.country);
         setAuto(info.obj.config.auto);
         if (info.obj.state.checkedAt) setResult(info.obj.state);
       }
       const list = await HttpUtil.get<string[]>(
-        "/panel/api/migration/filter/countries",
+        '/panel/api/migration/filter/countries',
         undefined,
         { silent: true },
       );
@@ -150,35 +131,30 @@ export default function MigrationPage() {
     return () => window.clearInterval(id);
   }, [status?.running, loadStatus]);
 
-  async function broadcast(path: "announce" | "restore") {
+  async function broadcast(path: 'announce' | 'restore') {
     setBusy(true);
-    const msg = await HttpUtil.post(
-      `/panel/api/migration/${path}`,
-      { note },
-      JSON_HEADERS,
-    );
+    const msg = await HttpUtil.post(`/panel/api/migration/${path}`, { note }, JSON_HEADERS);
     setBusy(false);
     if (msg?.success) void loadStatus();
   }
 
   function exportDb() {
-    window.location.href =
-      (window.X_UI_BASE_PATH || "") + "panel/api/server/getDb";
+    window.location.href = (window.X_UI_BASE_PATH || '') + 'panel/api/server/getDb';
   }
 
   function importDb() {
-    const input = document.createElement("input");
-    input.type = "file";
-    input.accept = ".dump,.db";
-    input.addEventListener("change", async (e) => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.dump,.db';
+    input.addEventListener('change', async (e) => {
       const file = (e.target as HTMLInputElement).files?.[0];
       if (!file) return;
       const form = new FormData();
-      form.append("db", file);
-      form.append("keepHostSettings", "true");
+      form.append('db', file);
+      form.append('keepHostSettings', 'true');
       setBusy(true);
-      const up = await HttpUtil.post("/panel/api/server/importDB", form, {
-        headers: { "Content-Type": "multipart/form-data" },
+      const up = await HttpUtil.post('/panel/api/server/importDB', form, {
+        headers: { 'Content-Type': 'multipart/form-data' },
       });
       if (up?.success) {
         await PromiseUtil.waitForPanel(window.location.href);
@@ -193,18 +169,14 @@ export default function MigrationPage() {
   async function saveFilter(next: { country: string; auto: boolean }) {
     setCountry(next.country);
     setAuto(next.auto);
-    await HttpUtil.post(
-      "/panel/api/migration/filter/config",
-      next,
-      JSON_HEADERS,
-    );
+    await HttpUtil.post('/panel/api/migration/filter/config', next, JSON_HEADERS);
   }
 
   async function checkNow() {
     if (!country) return;
     setChecking(true);
     const msg = await HttpUtil.post<FilterResult>(
-      "/panel/api/migration/filter/check",
+      '/panel/api/migration/filter/check',
       { country },
       JSON_HEADERS,
     );
@@ -212,17 +184,10 @@ export default function MigrationPage() {
     if (msg?.success && msg.obj) setResult(msg.obj);
   }
 
-  const pageClass = [
-    "settings-page",
-    isDark && "is-dark",
-    isUltra && "is-ultra",
-  ]
+  const pageClass = ['settings-page', isDark && 'is-dark', isUltra && 'is-ultra']
     .filter(Boolean)
-    .join(" ");
-  const pct =
-    status && status.total > 0
-      ? Math.round((status.sent / status.total) * 100)
-      : 0;
+    .join(' ');
+  const pct = status && status.total > 0 ? Math.round((status.sent / status.total) * 100) : 0;
 
   return (
     <ConfigProvider theme={antdThemeConfig}>
@@ -231,209 +196,135 @@ export default function MigrationPage() {
         <AppSidebar />
         <Layout className="content-shell">
           <Layout.Content id="content-layout" className="content-area">
-            <Row gutter={[16, 16]}>
-              <Col span={24}>
-                <Card>
-                  <Typography.Title level={4} style={{ marginTop: 0 }}>
-                    {t("pages.migration.title")}
-                  </Typography.Title>
-                  <Typography.Paragraph
-                    type="secondary"
-                    style={{ marginBottom: 0 }}
-                  >
-                    {t("pages.migration.intro")}
-                  </Typography.Paragraph>
-                  {status?.frozen && (
-                    <Tag
-                      color="processing"
-                      style={{
-                        marginTop: 12,
-                        borderRadius: 999,
-                        padding: "4px 14px",
-                      }}
-                    >
-                      {t("pages.migration.frozen")}
-                    </Tag>
-                  )}
-                  {status && status.total > 0 && (
-                    <div style={{ marginTop: 16 }}>
-                      <Typography.Text type="secondary">
-                        {t("pages.migration.progress")}: {status.sent}/
-                        {status.total} ({status.kind})
-                      </Typography.Text>
-                      <Progress
-                        percent={pct}
-                        status={status.running ? "active" : "success"}
-                      />
+            <div className="tw:flex tw:flex-col tw:gap-4">
+              <Card>
+                <CardHeader
+                  className="tw:border-b-0"
+                  title={t('pages.migration.title')}
+                  description={t('pages.migration.intro')}
+                  action={
+                    status?.frozen && <Badge variant="info">{t('pages.migration.frozen')}</Badge>
+                  }
+                />
+                {status && status.total > 0 && (
+                  <CardContent className="tw:flex tw:flex-col tw:gap-2 tw:pt-0">
+                    <div className="tw:flex tw:justify-between tw:text-sm tw:text-muted-foreground">
+                      <span>{`${t('pages.migration.progress')} (${status.kind})`}</span>
+                      <span dir="ltr" className="tw:tabular-nums">
+                        {`${status.sent}/${status.total}`}
+                      </span>
                     </div>
-                  )}
-                </Card>
-              </Col>
-              <Col xs={24} md={12}>
-                {step(
-                  1,
-                  <NotificationOutlined aria-hidden />,
-                  t("pages.migration.s1"),
-                  t("pages.migration.announceHint"),
-                  <>
-                    <Input.TextArea
-                      rows={2}
-                      maxLength={500}
-                      aria-label={t("pages.migration.note")}
-                      value={note}
-                      placeholder={t("pages.migration.note")}
-                      onChange={(e) => setNote(e.target.value)}
-                      style={{ marginBottom: 12 }}
-                    />
-                    <Button
-                      danger
-                      type="primary"
-                      shape="round"
-                      icon={<NotificationOutlined aria-hidden />}
-                      loading={busy}
-                      disabled={status?.running}
-                      onClick={() => broadcast("announce")}
-                    >
-                      {t("pages.migration.announce")}
-                    </Button>
-                  </>,
+                    <Progress value={pct} aria-label={t('pages.migration.progress')} />
+                  </CardContent>
                 )}
-              </Col>
-              <Col xs={24} md={12}>
-                {step(
-                  2,
-                  <CloudDownloadOutlined aria-hidden />,
-                  t("pages.migration.s2"),
-                  "",
+              </Card>
+
+              <div className="tw:grid tw:gap-4 tw:md:grid-cols-2">
+                <Step
+                  n={1}
+                  title={t('pages.migration.s1')}
+                  hint={t('pages.migration.announceHint')}
+                >
+                  <Textarea
+                    rows={2}
+                    maxLength={500}
+                    aria-label={t('pages.migration.note')}
+                    value={note}
+                    placeholder={t('pages.migration.note')}
+                    onChange={(e) => setNote(e.target.value)}
+                  />
                   <Button
-                    type="primary"
-                    shape="round"
-                    icon={<CloudDownloadOutlined aria-hidden />}
-                    onClick={exportDb}
-                  >
-                    {t("pages.migration.export")}
-                  </Button>,
-                )}
-              </Col>
-              <Col xs={24} md={12}>
-                {step(
-                  3,
-                  <CloudUploadOutlined aria-hidden />,
-                  t("pages.migration.s3"),
-                  t("pages.migration.importHint"),
-                  <Button
-                    shape="round"
-                    icon={<CloudUploadOutlined aria-hidden />}
-                    loading={busy}
-                    onClick={importDb}
-                  >
-                    {t("pages.migration.importBtn")}
-                  </Button>,
-                )}
-              </Col>
-              <Col xs={24} md={12}>
-                {step(
-                  4,
-                  <PlayCircleOutlined aria-hidden />,
-                  t("pages.migration.s4"),
-                  t("pages.migration.restoreHint"),
-                  <Button
-                    type="primary"
-                    shape="round"
-                    icon={<PlayCircleOutlined aria-hidden />}
-                    style={{ background: "#52c41a", borderColor: "#52c41a" }}
+                    variant="destructive"
                     loading={busy}
                     disabled={status?.running}
-                    onClick={() => broadcast("restore")}
+                    onClick={() => broadcast('announce')}
                   >
-                    {t("pages.migration.restore")}
-                  </Button>,
-                )}
-              </Col>
-              <Col span={24}>
-                <Card
-                  title={
-                    <Space>
-                      <RadarChartOutlined aria-hidden />
-                      {t("pages.migration.fTitle")}
-                    </Space>
-                  }
-                >
-                  <Typography.Paragraph type="secondary">
-                    {t("pages.migration.fHint")}
-                  </Typography.Paragraph>
-                  <Space wrap size="middle">
+                    <Megaphone aria-hidden />
+                    {t('pages.migration.announce')}
+                  </Button>
+                </Step>
+                <Step n={2} title={t('pages.migration.s2')}>
+                  <Button onClick={exportDb}>
+                    <CloudDownload aria-hidden />
+                    {t('pages.migration.export')}
+                  </Button>
+                </Step>
+                <Step n={3} title={t('pages.migration.s3')} hint={t('pages.migration.importHint')}>
+                  <Button variant="outline" loading={busy} onClick={importDb}>
+                    <CloudUpload aria-hidden />
+                    {t('pages.migration.importBtn')}
+                  </Button>
+                </Step>
+                <Step n={4} title={t('pages.migration.s4')} hint={t('pages.migration.restoreHint')}>
+                  <Button
+                    loading={busy}
+                    disabled={status?.running}
+                    onClick={() => broadcast('restore')}
+                  >
+                    <CirclePlay aria-hidden />
+                    {t('pages.migration.restore')}
+                  </Button>
+                </Step>
+              </div>
+
+              <Card>
+                <CardHeader
+                  title={t('pages.migration.fTitle')}
+                  description={t('pages.migration.fHint')}
+                />
+                <CardContent className="tw:flex tw:flex-col tw:gap-4">
+                  <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-4">
                     <Select
-                      showSearch
-                      aria-label={t("pages.migration.fCountry")}
-                      style={{ width: 140 }}
-                      placeholder={t("pages.migration.fCountry")}
-                      value={country || undefined}
-                      options={countries.map((c) => ({
-                        value: c,
-                        label: c.toUpperCase(),
-                      }))}
-                      onChange={(c) => saveFilter({ country: c, auto })}
+                      aria-label={t('pages.migration.fCountry')}
+                      className="tw:w-36"
+                      placeholder={t('pages.migration.fCountry')}
+                      value={country}
+                      options={countries.map((c) => ({ value: c, label: c.toUpperCase() }))}
+                      onValueChange={(c) => saveFilter({ country: c, auto })}
                     />
-                    <Switch
-                      aria-label={t("pages.migration.fAuto")}
-                      checked={auto}
-                      disabled={!country}
-                      onChange={(a) => saveFilter({ country, auto: a })}
-                    />
-                    <span>{t("pages.migration.fAuto")}</span>
+                    <label className="tw:flex tw:cursor-pointer tw:items-center tw:gap-2 tw:text-sm">
+                      <Switch
+                        checked={auto}
+                        disabled={!country}
+                        onCheckedChange={(a) => saveFilter({ country, auto: a })}
+                      />
+                      {t('pages.migration.fAuto')}
+                    </label>
                     <Button
-                      shape="round"
-                      icon={<AlertOutlined aria-hidden />}
+                      variant="outline"
                       loading={checking}
                       disabled={!country}
                       onClick={checkNow}
                     >
-                      {t("pages.migration.fCheck")}
+                      <Radar aria-hidden />
+                      {t('pages.migration.fCheck')}
                     </Button>
-                  </Space>
-                  <div style={{ marginTop: 16 }}>
-                    {result ? (
-                      <Space wrap>
-                        <Tag
-                          color={result.blocked ? "error" : "success"}
-                          icon={
-                            result.blocked ? (
-                              <CloseCircleFilled aria-hidden />
-                            ) : (
-                              <CheckCircleFilled aria-hidden />
-                            )
-                          }
-                          style={{
-                            fontSize: 14,
-                            padding: "4px 14px",
-                            borderRadius: 999,
-                          }}
-                        >
-                          {result.country.toUpperCase()} ·{" "}
-                          {result.blocked
-                            ? t("pages.migration.fBlocked")
-                            : t("pages.migration.fOk")}
-                        </Tag>
-                        {(result.targets ?? []).map((tg) => (
-                          <Tag key={tg.port} style={{ borderRadius: 999 }}>
-                            {tg.port}: {tg.up}/{tg.total}
-                          </Tag>
-                        ))}
-                        <Typography.Text type="secondary">
-                          {t("pages.migration.fLast")}:{" "}
-                          {new Date(result.checkedAt).toLocaleString()}
-                        </Typography.Text>
-                      </Space>
-                    ) : (
-                      <Typography.Text type="secondary">
-                        {t("pages.migration.fNone")}
-                      </Typography.Text>
-                    )}
                   </div>
-                </Card>
-              </Col>
-            </Row>
+                  {result ? (
+                    <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                      <Badge variant={result.blocked ? 'destructive' : 'success'}>
+                        {result.blocked ? <CircleX aria-hidden /> : <CircleCheck aria-hidden />}
+                        {`${result.country.toUpperCase()} · ${
+                          result.blocked ? t('pages.migration.fBlocked') : t('pages.migration.fOk')
+                        }`}
+                      </Badge>
+                      {(result.targets ?? []).map((tg) => (
+                        <Badge key={tg.port} variant="outline">
+                          <span dir="ltr">{`${tg.port}: ${tg.up}/${tg.total}`}</span>
+                        </Badge>
+                      ))}
+                      <span className="tw:text-sm tw:text-muted-foreground">
+                        {`${t('pages.migration.fLast')}: ${new Date(result.checkedAt).toLocaleString()}`}
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="tw:text-sm tw:text-muted-foreground">
+                      {t('pages.migration.fNone')}
+                    </span>
+                  )}
+                </CardContent>
+              </Card>
+            </div>
           </Layout.Content>
         </Layout>
       </Layout>

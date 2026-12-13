@@ -178,7 +178,8 @@ file locations when it can answer in one hop.
   does not mean those paths ran.
 
 ## Frontend conventions (summary; full version in frontend/CLAUDE.md)
-- Ant Design 6 only — no Tailwind/shadcn. Targeted tweaks, not rewrites.
+- Two UI kits while the panel moves to shadcn: new and redesigned pages use
+  `src/components/shadcn` (Tailwind classes with the `tw:` prefix); the rest stay on Ant Design 6.
 - TS strict; `@typescript-eslint/no-explicit-any` is an error. Zod schemas in
   `src/schemas/` are the source of truth; infer types with `z.infer`, never
   hand-write. Do not edit `src/generated/`.

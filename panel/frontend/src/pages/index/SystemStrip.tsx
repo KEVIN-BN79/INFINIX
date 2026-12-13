@@ -1,15 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { Card, Tooltip } from 'antd';
-import {
-  ClockCircleOutlined,
-  DatabaseOutlined,
-  EyeInvisibleOutlined,
-  EyeOutlined,
-  GlobalOutlined,
-} from '@ant-design/icons';
+import { Clock, Database, Eye, EyeOff, Globe } from 'lucide-react';
 
 import { SizeFormatter, TimeFormatter } from '@/utils';
-import { activateOnKey } from '@/utils/a11y';
+import { Button } from '@/components/shadcn/button';
+import { Card } from '@/components/shadcn/card';
+import { Tooltip } from '@/components/shadcn/overlay';
 import type { Status } from '@/models/status';
 
 interface SystemStripProps {
@@ -22,11 +17,11 @@ export default function SystemStrip({ status, showIp, onToggleIp }: SystemStripP
   const { t } = useTranslation();
 
   return (
-    <Card hoverable styles={{ body: { padding: 0 } }}>
+    <Card>
       <div className="ov-strip-grid">
         <div className="ov-strip-cell">
           <div className="ov-kicker ov-kicker-icon">
-            <ClockCircleOutlined aria-hidden />
+            <Clock aria-hidden size={14} />
             {t('pages.index.uptime')}
           </div>
           <div className="ov-strip-split">
@@ -50,7 +45,7 @@ export default function SystemStrip({ status, showIp, onToggleIp }: SystemStripP
 
         <div className="ov-strip-cell">
           <div className="ov-kicker ov-kicker-icon">
-            <DatabaseOutlined aria-hidden />
+            <Database aria-hidden size={14} />
             {t('pages.index.panel')}
           </div>
           <div className="ov-strip-split">
@@ -68,28 +63,19 @@ export default function SystemStrip({ status, showIp, onToggleIp }: SystemStripP
 
         <div className="ov-strip-cell">
           <div className="ov-kicker ov-kicker-icon">
-            <GlobalOutlined aria-hidden />
+            <Globe aria-hidden size={14} />
             {t('pages.index.ipAddresses')}
-            <Tooltip title={t('pages.index.toggleIpVisibility')}>
-              {showIp ? (
-                <EyeOutlined
-                  className="ip-toggle-icon"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={t('pages.index.toggleIpVisibility')}
-                  onClick={onToggleIp}
-                  onKeyDown={activateOnKey(onToggleIp)}
-                />
-              ) : (
-                <EyeInvisibleOutlined
-                  className="ip-toggle-icon"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={t('pages.index.toggleIpVisibility')}
-                  onClick={onToggleIp}
-                  onKeyDown={activateOnKey(onToggleIp)}
-                />
-              )}
+            <Tooltip content={t('pages.index.toggleIpVisibility')}>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                className="tw:ms-auto tw:-my-2"
+                aria-label={t('pages.index.toggleIpVisibility')}
+                aria-pressed={showIp}
+                onClick={onToggleIp}
+              >
+                {showIp ? <Eye aria-hidden /> : <EyeOff aria-hidden />}
+              </Button>
             </Tooltip>
           </div>
           <div className={`ov-ip${showIp ? '' : ' ip-hidden'}`}>

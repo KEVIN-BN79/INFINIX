@@ -15,6 +15,12 @@
   "copy": "Kopírovať",
   "copied": "Skopírované",
   "more": "viac",
+  "pager": {
+    "label": "Strany",
+    "size": "Riadkov na stranu",
+    "previous": "Predchádzajúca strana",
+    "next": "Nasledujúca strana"
+  },
   "download": "Stiahnuť",
   "regenerate": "Vygenerovať znova",
   "jsonEditor": "Editor JSON",

@@ -1,8 +1,8 @@
 .login-app {
-  --bg-page: #eeeae7;
-  --bg-card: #ffffff;
-  --bg-card-solid: #ffffff;
-  --bg-aside: #100f10;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
+  --bg-card-solid: var(--card);
+  --bg-aside: #09090b;
   --color-text: rgba(0, 0, 0, 0.88);
   --color-text-subtle: rgba(0, 0, 0, 0.55);
   --color-accent: #4d49fc;
@@ -14,10 +14,10 @@
 }
 
 .login-app.is-dark {
-  --bg-page: #100f10;
-  --bg-card: #19181a;
-  --bg-card-solid: #19181a;
-  --bg-aside: #141315;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
+  --bg-card-solid: var(--card);
+  --bg-aside: #0c0c0e;
   --color-text: rgba(255, 255, 255, 0.92);
   --color-text-subtle: rgba(255, 255, 255, 0.55);
   --color-accent: #9c9aff;
@@ -25,10 +25,10 @@
 }
 
 .login-app.is-dark.is-ultra {
-  --bg-page: #000;
-  --bg-card: #101013;
-  --bg-card-solid: #101013;
-  --bg-aside: #050507;
+  --bg-page: var(--background);
+  --bg-card: var(--card);
+  --bg-card-solid: var(--card);
+  --bg-aside: #050506;
   --color-border: rgba(255, 255, 255, 0.06);
 }
 
@@ -46,10 +46,6 @@
   .brand-aside {
     display: none;
   }
-}
-
-.login-app .ant-layout-content {
-  background: transparent;
 }
 
 .login-content {
@@ -71,18 +67,6 @@
   gap: 8px;
 }
 
-.toolbar-btn {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  border-radius: 12px !important;
-  padding: 0;
-}
-
-.toolbar-btn .anticon {
-  font-size: 18px;
-}
-
 .login-wrapper {
   position: relative;
   min-height: 100vh;
@@ -90,10 +74,6 @@
   align-items: center;
   justify-content: center;
   padding: 24px 16px;
-}
-
-.login-loading {
-  text-align: center;
 }
 
 .login-card {
@@ -148,21 +128,11 @@
   }
 }
 
-.brand-logo {
-  border-radius: 12px;
-  width: 40px;
-  height: 40px;
-}
-
 .brand-name {
   font-size: 20px;
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--color-text);
-}
-
-.brand-accent {
-  display: none;
 }
 
 .welcome {
@@ -199,26 +169,13 @@
   }
 }
 
-.login-form .ant-form-item-label > label {
-  color: var(--color-text);
-  font-weight: 500;
-}
-
-.login-form input.ant-input:-webkit-autofill,
-.login-form input.ant-input:-webkit-autofill:hover,
-.login-form input.ant-input:-webkit-autofill:focus {
+.login-card input:-webkit-autofill,
+.login-card input:-webkit-autofill:hover,
+.login-card input:-webkit-autofill:focus {
   -webkit-text-fill-color: var(--color-text) !important;
   -webkit-box-shadow: 0 0 0 1000px var(--bg-card-solid) inset !important;
   box-shadow: 0 0 0 1000px var(--bg-card-solid) inset !important;
   transition:
     background-color 9999s ease-in-out 0s,
     color 9999s ease-in-out 0s;
-}
-
-.submit-row {
-  margin-bottom: 0;
-}
-
-.login-sponsor {
-  margin-top: 20px;
 }

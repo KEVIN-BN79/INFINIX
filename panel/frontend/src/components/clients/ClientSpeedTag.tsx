@@ -1,5 +1,4 @@
-import { Tag } from 'antd';
-
+import { Badge } from '@/components/shadcn/badge';
 import { SizeFormatter } from '@/utils';
 import type { ClientSpeedEntry } from '@/hooks/useClients';
 import { SPEED_TAG_CLASS_NAME, SPEED_TAG_STYLE } from '@/components/utility/speedTagStyle';
@@ -17,14 +16,14 @@ interface ClientSpeedTagProps {
 
 export function ClientSpeedTag({ speed, tableCell = false }: ClientSpeedTagProps) {
   return (
-    <Tag
-      color="blue"
+    <Badge
+      variant="info"
       className={tableCell ? SPEED_TAG_CLASS_NAME : undefined}
       style={tableCell ? SPEED_TAG_STYLE : undefined}
     >
       ↑ {SizeFormatter.speedFormat(speed.up)}
       {' / '}↓ {SizeFormatter.speedFormat(speed.down)}
-    </Tag>
+    </Badge>
   );
 }
 

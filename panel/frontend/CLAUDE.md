@@ -27,7 +27,8 @@ The `@` import alias maps to `src/`.
   `src/lib/xray/`. HTTP goes through `HttpUtil` in `src/utils/index.ts`.
 
 ## Rules
-- Ant Design 6 for components; no Tailwind/shadcn (a migration was rolled back).
+- shadcn components from `src/components/shadcn` on migrated pages, Ant Design 6 on the rest
+  (list and rules in `CONTRIBUTING.md`). Tailwind classes carry the `tw:` prefix.
   Form *state* runs on React Hook Form (`src/components/form/rhf/`), not Ant
   Design's `Form` store.
 - Function components + hooks only; no class components.

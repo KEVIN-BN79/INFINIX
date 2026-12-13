@@ -1,63 +1,55 @@
-import { useCallback, useEffect, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useCallback, useEffect, useState } from 'react';
+import type { FormEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { ConfigProvider, Layout, message } from 'antd';
 import {
-  Button,
-  Card,
-  Col,
-  ConfigProvider,
-  Form,
-  Input,
-  InputNumber,
-  Layout,
-  Modal,
-  Popconfirm,
-  Row,
-  Select,
-  Space,
-  Switch,
-  Table,
-  Tag,
-  message,
-} from "antd";
-import {
-  CheckCircleFilled,
-  CheckOutlined,
-  CloseOutlined,
-  DeleteOutlined,
-  EditOutlined,
-  PauseCircleOutlined,
-  PlayCircleOutlined,
-  PlusOutlined,
-  ReloadOutlined,
-  StopFilled,
-} from "@ant-design/icons";
+  Check,
+  CircleCheck,
+  CirclePause,
+  CirclePlay,
+  KeyRound,
+  Pencil,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Trash2,
+  X,
+} from 'lucide-react';
 
-import { HttpUtil } from "@/utils";
-import { setMessageInstance } from "@/utils/messageBus";
-import { useTheme } from "@/hooks/useTheme";
-import { useInboundOptions } from "@/api/queries/useInboundOptions";
-import type { ShopConfig, ShopOrder, ShopPlan } from "@/generated/types";
+import { HttpUtil } from '@/utils';
+import { setMessageInstance } from '@/utils/messageBus';
+import { useTheme } from '@/hooks/useTheme';
+import { useInboundOptions } from '@/api/queries/useInboundOptions';
+import type { ShopConfig, ShopOrder, ShopPlan } from '@/generated/types';
+import AppSidebar from '@/layouts/AppSidebar';
+import { Badge } from '@/components/shadcn/badge';
+import type { BadgeVariant } from '@/components/shadcn/badge';
+import { Button } from '@/components/shadcn/button';
+import { Card, CardContent, CardHeader } from '@/components/shadcn/card';
+import { MultiSelect, Select, Switch } from '@/components/shadcn/controls';
+import { DataTable, Pager } from '@/components/shadcn/data-table';
+import { Field, Input, PasswordInput, Textarea } from '@/components/shadcn/input';
+import { Confirm, Dialog } from '@/components/shadcn/overlay';
+import '@/pages/settings/SettingsPage.css';
 
 interface SalesAdmin {
   id: number;
   username: string;
   hasSecret: boolean;
 }
-import AppSidebar from "@/layouts/AppSidebar";
-import { selectTagRender } from "@/components/form/SelectTag";
-import "@/pages/settings/SettingsPage.css";
 
-const JSON_HEADERS = { headers: { "Content-Type": "application/json" } };
-const KINDS = ["v2ray", "openvpn", "l2tp", "all"] as const;
-const STATUS_COLOR: Record<string, string> = {
-  pending: "gold",
-  approved: "green",
-  rejected: "red",
+const JSON_HEADERS = { headers: { 'Content-Type': 'application/json' } };
+const KINDS = ['v2ray', 'openvpn', 'l2tp', 'all'] as const;
+const ORDERS_PER_PAGE = 20;
+const STATUS_VARIANT: Record<string, BadgeVariant> = {
+  pending: 'warning',
+  approved: 'success',
+  rejected: 'destructive',
 };
 const EMPTY_PLAN: ShopPlan = {
   id: 0,
-  name: "",
-  kind: "all",
+  name: '',
+  kind: 'all',
   totalGB: 0,
   days: 30,
   limitIp: 0,
@@ -68,6 +60,20 @@ const EMPTY_PLAN: ShopPlan = {
   enabled: true,
   createdAt: 0,
 };
+const PAYMENT_FIELDS = [
+  { key: 'cardNumber', label: 'pages.shop.cardNumber', dir: 'ltr' },
+  { key: 'cardHolder', label: 'pages.shop.cardHolder', dir: undefined },
+  { key: 'usdtAddress', label: 'pages.shop.usdtAddress', dir: 'ltr' },
+  { key: 'usdtNetwork', label: 'pages.shop.usdtNetwork', dir: 'ltr' },
+] as const;
+const PLAN_NUMBERS = [
+  ['totalGB', 'pages.shop.trafficHint'],
+  ['days', 'pages.shop.daysHint'],
+  ['limitIp', 'pages.shop.limitIp'],
+  ['sortOrder', 'pages.shop.sortOrder'],
+  ['priceToman', 'pages.shop.priceToman'],
+  ['priceUsdt', 'pages.shop.priceUsdt'],
+] as const;
 
 /** Plans and payment details the Telegram bot sells with, and the orders it took. */
 export default function ShopPage() {
@@ -81,53 +87,43 @@ export default function ShopPage() {
   const { data: inbounds = [] } = useInboundOptions();
   const [config, setConfig] = useState<ShopConfig>({
     enabled: false,
-    cardNumber: "",
-    cardHolder: "",
-    usdtAddress: "",
-    usdtNetwork: "TRC20",
+    cardNumber: '',
+    cardHolder: '',
+    usdtAddress: '',
+    usdtNetwork: 'TRC20',
   });
-  const [role, setRole] = useState("admin");
+  const [role, setRole] = useState('admin');
   const [salesAdmins, setSalesAdmins] = useState<SalesAdmin[]>([]);
-  const [newAdmin, setNewAdmin] = useState<{
+  // Without an id this adds a sales admin; with one it sets that admin's password.
+  const [account, setAccount] = useState<{
+    id?: number;
     username: string;
     password: string;
   } | null>(null);
-  const [secretInfo, setSecretInfo] = useState<{
-    username: string;
-    secret: string;
-  } | null>(null);
+  const [secretInfo, setSecretInfo] = useState<{ username: string; secret: string } | null>(null);
   const [plans, setPlans] = useState<ShopPlan[]>([]);
   const [orders, setOrders] = useState<ShopOrder[]>([]);
+  const [orderPage, setOrderPage] = useState(1);
   const [editing, setEditing] = useState<ShopPlan | null>(null);
   const [loading, setLoading] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
-    const me = await HttpUtil.get<{ role: string }>(
-      "/panel/api/shop/me",
-      undefined,
-      { silent: true },
-    );
-    const myRole = me?.obj?.role ?? "admin";
+    const me = await HttpUtil.get<{ role: string }>('/panel/api/shop/me', undefined, {
+      silent: true,
+    });
+    const myRole = me?.obj?.role ?? 'admin';
     setRole(myRole);
-    if (myRole !== "sales") {
-      const admins = await HttpUtil.get<SalesAdmin[]>(
-        "/panel/api/salesAdmins",
-        undefined,
-        { silent: true },
-      );
+    if (myRole !== 'sales') {
+      const admins = await HttpUtil.get<SalesAdmin[]>('/panel/api/salesAdmins', undefined, {
+        silent: true,
+      });
       if (admins?.success) setSalesAdmins(admins.obj ?? []);
     }
     const [cfg, planList, orderList] = await Promise.all([
-      HttpUtil.get<ShopConfig>("/panel/api/shop/config", undefined, {
-        silent: true,
-      }),
-      HttpUtil.get<ShopPlan[]>("/panel/api/shop/plans", undefined, {
-        silent: true,
-      }),
-      HttpUtil.get<ShopOrder[]>("/panel/api/shop/orders", undefined, {
-        silent: true,
-      }),
+      HttpUtil.get<ShopConfig>('/panel/api/shop/config', undefined, { silent: true }),
+      HttpUtil.get<ShopPlan[]>('/panel/api/shop/plans', undefined, { silent: true }),
+      HttpUtil.get<ShopOrder[]>('/panel/api/shop/orders', undefined, { silent: true }),
     ]);
     if (cfg?.success && cfg.obj) setConfig(cfg.obj);
     if (planList?.success) setPlans(planList.obj ?? []);
@@ -150,32 +146,40 @@ export default function ShopPage() {
   }, [load]);
 
   async function saveConfig() {
-    await HttpUtil.post("/panel/api/shop/config", config, JSON_HEADERS);
+    await HttpUtil.post('/panel/api/shop/config', config, JSON_HEADERS);
   }
 
-  async function savePlan() {
+  async function savePlan(event: FormEvent) {
+    event.preventDefault();
     if (!editing) return;
-    const msg = await HttpUtil.post(
-      "/panel/api/shop/plans/save",
-      editing,
-      JSON_HEADERS,
-    );
+    const msg = await HttpUtil.post('/panel/api/shop/plans/save', editing, JSON_HEADERS);
     if (msg?.success) {
       setEditing(null);
       void load();
     }
   }
 
-  async function addSalesAdmin() {
-    if (!newAdmin) return;
+  async function saveAccount(event: FormEvent) {
+    event.preventDefault();
+    if (!account) return;
+    const { id, username, password } = account;
+    if (id !== undefined) {
+      const msg = await HttpUtil.post(
+        `/panel/api/salesAdmins/${id}/password`,
+        { password },
+        JSON_HEADERS,
+      );
+      if (msg?.success) setAccount(null);
+      return;
+    }
     const msg = await HttpUtil.post<{ secret: string }>(
-      "/panel/api/salesAdmins/add",
-      newAdmin,
+      '/panel/api/salesAdmins/add',
+      { username, password },
       JSON_HEADERS,
     );
     if (msg?.success && msg.obj) {
-      setSecretInfo({ username: newAdmin.username, secret: msg.obj.secret });
-      setNewAdmin(null);
+      setSecretInfo({ username, secret: msg.obj.secret });
+      setAccount(null);
       void load();
     }
   }
@@ -190,27 +194,13 @@ export default function ShopPage() {
     }
   }
 
-  async function setSalesPassword(admin: SalesAdmin) {
-    const password = window.prompt(t("pages.shop.password"));
-    if (!password) return;
-    await HttpUtil.post(
-      `/panel/api/salesAdmins/${admin.id}/password`,
-      { password },
-      JSON_HEADERS,
-    );
-  }
-
   async function deleteSalesAdmin(id: number) {
     const msg = await HttpUtil.post(`/panel/api/salesAdmins/${id}/del`);
     if (msg?.success) void load();
   }
 
   async function toggleSales(enabled: boolean) {
-    const msg = await HttpUtil.post(
-      "/panel/api/shop/enabled",
-      { enabled },
-      JSON_HEADERS,
-    );
+    const msg = await HttpUtil.post('/panel/api/shop/enabled', { enabled }, JSON_HEADERS);
     if (msg?.success) setConfig((c) => ({ ...c, enabled }));
   }
 
@@ -222,16 +212,28 @@ export default function ShopPage() {
   const kindLabel = (kind: string) => t(`pages.shop.kinds.${kind}`);
   const inboundLabel = (id: number) => {
     const ib = inbounds.find((row) => row.id === id);
-    return ib ? ib.remark || ib.tag : `#${id}`;
+    return ib?.remark || ib?.tag || `#${id}`;
   };
+  const removeButton = (label: string, onConfirm: () => Promise<void>) => (
+    <Confirm title={t('pages.shop.deleteConfirm')} confirmText={t('delete')} onConfirm={onConfirm}>
+      {(ask) => (
+        <Button variant="ghost-destructive" size="icon-sm" aria-label={label} onClick={ask}>
+          <Trash2 aria-hidden />
+        </Button>
+      )}
+    </Confirm>
+  );
 
-  const pageClass = [
-    "settings-page",
-    isDark && "is-dark",
-    isUltra && "is-ultra",
-  ]
+  const lastOrderPage = Math.max(1, Math.ceil(orders.length / ORDERS_PER_PAGE));
+  const currentOrderPage = Math.min(orderPage, lastOrderPage);
+  const pageOrders = orders.slice(
+    (currentOrderPage - 1) * ORDERS_PER_PAGE,
+    currentOrderPage * ORDERS_PER_PAGE,
+  );
+
+  const pageClass = ['settings-page', isDark && 'is-dark', isUltra && 'is-ultra']
     .filter(Boolean)
-    .join(" ");
+    .join(' ');
 
   return (
     <ConfigProvider theme={antdThemeConfig}>
@@ -240,558 +242,452 @@ export default function ShopPage() {
         <AppSidebar />
         <Layout className="content-shell">
           <Layout.Content id="content-layout" className="content-area">
-            <Row gutter={[16, 12]}>
-              <Col span={24}>
-                <Card title={t("pages.shop.saleStatus")}>
-                  <Space size="middle" wrap>
-                    <Tag
-                      color={config.enabled ? "success" : "error"}
-                      icon={
-                        config.enabled ? (
-                          <CheckCircleFilled aria-hidden />
-                        ) : (
-                          <StopFilled aria-hidden />
-                        )
-                      }
-                      style={{
-                        fontSize: 14,
-                        padding: "4px 14px",
-                        borderRadius: 999,
-                        marginInlineEnd: 0,
-                      }}
-                    >
-                      {config.enabled
-                        ? t("pages.shop.saleOn")
-                        : t("pages.shop.saleOff")}
-                    </Tag>
+            <div className="tw:flex tw:flex-col tw:gap-4">
+              <Card>
+                <CardHeader
+                  className="tw:border-b-0"
+                  title={
+                    <>
+                      {t('pages.shop.saleStatus')}
+                      <Badge variant={config.enabled ? 'success' : 'destructive'}>
+                        {config.enabled ? <CircleCheck aria-hidden /> : <CirclePause aria-hidden />}
+                        {config.enabled ? t('pages.shop.saleOn') : t('pages.shop.saleOff')}
+                      </Badge>
+                    </>
+                  }
+                  action={
                     <Button
-                      type="primary"
-                      danger={config.enabled}
-                      shape="round"
-                      icon={
-                        config.enabled ? (
-                          <PauseCircleOutlined aria-hidden />
-                        ) : (
-                          <PlayCircleOutlined aria-hidden />
-                        )
-                      }
-                      style={
-                        config.enabled
-                          ? undefined
-                          : { background: "#52c41a", borderColor: "#52c41a" }
-                      }
+                      variant={config.enabled ? 'outline-destructive' : 'default'}
                       onClick={() => toggleSales(!config.enabled)}
                     >
-                      {config.enabled
-                        ? t("tgbot.shop.closeBtn")
-                        : t("tgbot.shop.openBtn")}
-                    </Button>
-                  </Space>
-                </Card>
-              </Col>
-              {role !== "sales" && (
-                <Col span={24}>
-                  <Card
-                    title={t("pages.shop.payment")}
-                    extra={
-                      <Button type="primary" onClick={saveConfig}>
-                        {t("pages.settings.save")}
-                      </Button>
-                    }
-                  >
-                    <Form layout="vertical">
-                      <Row gutter={16}>
-                        <Col xs={24} md={9}>
-                          <Form.Item
-                            label={t("pages.shop.cardNumber")}
-                            htmlFor="shop-card"
-                          >
-                            <Input
-                              id="shop-card"
-                              dir="ltr"
-                              value={config.cardNumber}
-                              onChange={(e) =>
-                                setConfig({
-                                  ...config,
-                                  cardNumber: e.target.value,
-                                })
-                              }
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} md={9}>
-                          <Form.Item
-                            label={t("pages.shop.cardHolder")}
-                            htmlFor="shop-holder"
-                          >
-                            <Input
-                              id="shop-holder"
-                              value={config.cardHolder}
-                              onChange={(e) =>
-                                setConfig({
-                                  ...config,
-                                  cardHolder: e.target.value,
-                                })
-                              }
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} md={15}>
-                          <Form.Item
-                            label={t("pages.shop.usdtAddress")}
-                            htmlFor="shop-usdt"
-                          >
-                            <Input
-                              id="shop-usdt"
-                              dir="ltr"
-                              value={config.usdtAddress}
-                              onChange={(e) =>
-                                setConfig({
-                                  ...config,
-                                  usdtAddress: e.target.value,
-                                })
-                              }
-                            />
-                          </Form.Item>
-                        </Col>
-                        <Col xs={24} md={9}>
-                          <Form.Item
-                            label={t("pages.shop.usdtNetwork")}
-                            htmlFor="shop-network"
-                          >
-                            <Input
-                              id="shop-network"
-                              dir="ltr"
-                              value={config.usdtNetwork}
-                              onChange={(e) =>
-                                setConfig({
-                                  ...config,
-                                  usdtNetwork: e.target.value,
-                                })
-                              }
-                            />
-                          </Form.Item>
-                        </Col>
-                      </Row>
-                      <div style={{ opacity: 0.7 }}>
-                        {t("pages.shop.paymentHint")}
-                      </div>
-                    </Form>
-                  </Card>
-                </Col>
-              )}
-              {role !== "sales" && (
-                <Col span={24}>
-                  <Card
-                    title={t("pages.shop.salesAdmins")}
-                    extra={
-                      <Button
-                        icon={<PlusOutlined aria-hidden />}
-                        onClick={() =>
-                          setNewAdmin({ username: "", password: "" })
-                        }
-                      >
-                        {t("pages.shop.addSalesAdmin")}
-                      </Button>
-                    }
-                  >
-                    <div style={{ opacity: 0.7, marginBottom: 8 }}>
-                      {t("pages.shop.salesAdminsHint")}
-                    </div>
-                    <Table
-                      size="small"
-                      rowKey="id"
-                      pagination={false}
-                      dataSource={salesAdmins}
-                      columns={[
-                        {
-                          title: t("pages.shop.username"),
-                          dataIndex: "username",
-                        },
-                        {
-                          title: "",
-                          render: (_: unknown, admin: SalesAdmin) => (
-                            <Space>
-                              <Button
-                                size="small"
-                                onClick={() => setSalesPassword(admin)}
-                              >
-                                {t("pages.shop.password")}
-                              </Button>
-                              <Button
-                                size="small"
-                                onClick={() => resetSalesTwoFactor(admin)}
-                              >
-                                {t("pages.shop.reset2fa")}
-                              </Button>
-                              <Popconfirm
-                                title={t("pages.shop.deleteConfirm")}
-                                onConfirm={() => deleteSalesAdmin(admin.id)}
-                              >
-                                <Button
-                                  size="small"
-                                  danger
-                                  icon={<DeleteOutlined aria-hidden />}
-                                />
-                              </Popconfirm>
-                            </Space>
-                          ),
-                        },
-                      ]}
-                    />
-                  </Card>
-                </Col>
-              )}
-              <Col span={24}>
-                <Card
-                  title={t("pages.shop.plans")}
-                  extra={
-                    <Button
-                      icon={<PlusOutlined aria-hidden />}
-                      onClick={() => setEditing({ ...EMPTY_PLAN })}
-                    >
-                      {t("pages.shop.addPlan")}
+                      {config.enabled ? <CirclePause aria-hidden /> : <CirclePlay aria-hidden />}
+                      {config.enabled ? t('tgbot.shop.closeBtn') : t('tgbot.shop.openBtn')}
                     </Button>
                   }
-                >
-                  <Table<ShopPlan>
-                    rowKey="id"
-                    size="small"
-                    loading={loading}
-                    dataSource={plans}
-                    pagination={false}
-                    scroll={{ x: "max-content" }}
-                    columns={[
-                      { title: t("pages.shop.name"), dataIndex: "name" },
-                      {
-                        title: t("pages.shop.kind"),
-                        dataIndex: "kind",
-                        render: kindLabel,
-                      },
-                      {
-                        title: t("pages.shop.traffic"),
-                        dataIndex: "totalGB",
-                        render: (gb: number) => (gb ? `${gb} GB` : "∞"),
-                      },
-                      {
-                        title: t("pages.shop.days"),
-                        dataIndex: "days",
-                        render: (d: number) => d || "∞",
-                      },
-                      {
-                        title: t("pages.shop.priceToman"),
-                        dataIndex: "priceToman",
-                      },
-                      {
-                        title: t("pages.shop.priceUsdt"),
-                        dataIndex: "priceUsdt",
-                      },
-                      {
-                        title: t("pages.shop.inbounds"),
-                        dataIndex: "inboundIds",
-                        render: (ids: number[] | null) =>
-                          (ids ?? []).map((id) => (
-                            <Tag key={id}>{inboundLabel(id)}</Tag>
-                          )),
-                      },
-                      {
-                        title: t("pages.shop.enabled"),
-                        dataIndex: "enabled",
-                        render: (on: boolean) => (
-                          <Tag color={on ? "green" : "default"}>
-                            {on ? "ON" : "OFF"}
-                          </Tag>
-                        ),
-                      },
-                      {
-                        key: "actions",
-                        render: (_: unknown, plan: ShopPlan) => (
-                          <Space>
-                            <Button
-                              size="small"
-                              aria-label={t("edit")}
-                              icon={<EditOutlined aria-hidden />}
-                              onClick={() =>
-                                setEditing({
-                                  ...plan,
-                                  inboundIds: plan.inboundIds ?? [],
-                                })
-                              }
-                            />
-                            <Popconfirm
-                              title={t("pages.shop.deleteConfirm")}
-                              onConfirm={() => deletePlan(plan.id)}
+                />
+              </Card>
+
+              <Card>
+                <CardHeader
+                  title={t('pages.shop.orders')}
+                  action={
+                    <Button variant="outline" onClick={load}>
+                      <RefreshCw aria-hidden />
+                      {t('pages.openvpn.refresh')}
+                    </Button>
+                  }
+                />
+                <DataTable<ShopOrder>
+                  rowKey={(o) => o.id}
+                  loading={loading}
+                  rows={pageOrders}
+                  columns={[
+                    {
+                      key: 'id',
+                      title: '#',
+                      render: (o) => <span className="tw:tabular-nums">{o.id}</span>,
+                    },
+                    {
+                      key: 'customer',
+                      title: t('pages.shop.customer'),
+                      render: (o) => <bdi>{`${o.tgName} (${o.tgUserId})`}</bdi>,
+                    },
+                    { key: 'plan', title: t('pages.shop.name'), render: (o) => o.planName },
+                    {
+                      key: 'amount',
+                      title: t('pages.shop.amount'),
+                      render: (o) => <span className="tw:tabular-nums">{o.amount}</span>,
+                    },
+                    {
+                      key: 'status',
+                      title: t('pages.shop.status'),
+                      render: (o) => (
+                        <Badge variant={STATUS_VARIANT[o.status]}>
+                          {t(`pages.shop.statuses.${o.status}`)}
+                        </Badge>
+                      ),
+                    },
+                    {
+                      key: 'client',
+                      title: t('pages.shop.client'),
+                      render: (o) => <bdi>{o.clientEmail}</bdi>,
+                    },
+                    {
+                      key: 'decide',
+                      title: '',
+                      render: (o) =>
+                        o.status === 'pending' && (
+                          <div className="tw:flex tw:gap-2">
+                            <Confirm
+                              destructive={false}
+                              title={t('pages.shop.approveConfirm', { id: o.id })}
+                              confirmText={t('pages.shop.approve')}
+                              onConfirm={() => decide(o.id, true)}
                             >
-                              <Button
-                                size="small"
-                                danger
-                                aria-label={t("delete")}
-                                icon={<DeleteOutlined aria-hidden />}
-                              />
-                            </Popconfirm>
-                          </Space>
+                              {(ask) => (
+                                <Button size="sm" onClick={ask}>
+                                  <Check aria-hidden />
+                                  {t('pages.shop.approve')}
+                                </Button>
+                              )}
+                            </Confirm>
+                            <Confirm
+                              title={t('pages.shop.rejectConfirm', { id: o.id })}
+                              confirmText={t('pages.shop.reject')}
+                              onConfirm={() => decide(o.id, false)}
+                            >
+                              {(ask) => (
+                                <Button size="sm" variant="outline-destructive" onClick={ask}>
+                                  <X aria-hidden />
+                                  {t('pages.shop.reject')}
+                                </Button>
+                              )}
+                            </Confirm>
+                          </div>
                         ),
-                      },
-                    ]}
-                  />
-                </Card>
-              </Col>
-              <Col span={24}>
-                <Card
-                  title={t("pages.shop.orders")}
-                  extra={
-                    <Button
-                      icon={<ReloadOutlined aria-hidden />}
-                      onClick={load}
-                    >
-                      {t("pages.openvpn.refresh")}
+                    },
+                    {
+                      key: 'date',
+                      title: t('pages.shop.date'),
+                      render: (o) => (
+                        <span className="tw:whitespace-nowrap">
+                          {new Date(o.createdAt).toLocaleString()}
+                        </span>
+                      ),
+                    },
+                  ]}
+                />
+                <Pager
+                  className="tw:p-3"
+                  page={currentOrderPage}
+                  pageSize={ORDERS_PER_PAGE}
+                  total={orders.length}
+                  sizes={[ORDERS_PER_PAGE]}
+                  onChange={setOrderPage}
+                />
+              </Card>
+
+              <Card>
+                <CardHeader
+                  title={t('pages.shop.plans')}
+                  action={
+                    <Button onClick={() => setEditing({ ...EMPTY_PLAN })}>
+                      <Plus aria-hidden />
+                      {t('pages.shop.addPlan')}
                     </Button>
                   }
-                >
-                  <Table<ShopOrder>
-                    rowKey="id"
-                    size="small"
-                    loading={loading}
-                    dataSource={orders}
-                    pagination={{ pageSize: 20, showSizeChanger: false }}
-                    scroll={{ x: "max-content" }}
+                />
+                <DataTable<ShopPlan>
+                  rowKey={(plan) => plan.id}
+                  loading={loading}
+                  rows={plans}
+                  columns={[
+                    {
+                      key: 'name',
+                      title: t('pages.shop.name'),
+                      render: (plan) => <span className="tw:font-medium">{plan.name}</span>,
+                    },
+                    {
+                      key: 'kind',
+                      title: t('pages.shop.kind'),
+                      render: (plan) => kindLabel(plan.kind),
+                    },
+                    {
+                      key: 'traffic',
+                      title: t('pages.shop.traffic'),
+                      render: (plan) => (plan.totalGB ? `${plan.totalGB} GB` : '∞'),
+                    },
+                    {
+                      key: 'days',
+                      title: t('pages.shop.days'),
+                      render: (plan) => plan.days || '∞',
+                    },
+                    {
+                      key: 'toman',
+                      title: t('pages.shop.priceToman'),
+                      render: (plan) => plan.priceToman,
+                    },
+                    {
+                      key: 'usdt',
+                      title: t('pages.shop.priceUsdt'),
+                      render: (plan) => plan.priceUsdt,
+                    },
+                    {
+                      key: 'inbounds',
+                      title: t('pages.shop.inbounds'),
+                      render: (plan) => (
+                        <div className="tw:flex tw:flex-wrap tw:gap-1">
+                          {(plan.inboundIds ?? []).map((id) => (
+                            <Badge key={id} variant="outline">
+                              <bdi>{inboundLabel(id)}</bdi>
+                            </Badge>
+                          ))}
+                        </div>
+                      ),
+                    },
+                    {
+                      key: 'enabled',
+                      title: t('pages.shop.enabled'),
+                      render: (plan) => (
+                        <Badge variant={plan.enabled ? 'success' : 'secondary'}>
+                          {plan.enabled ? t('enabled') : t('disabled')}
+                        </Badge>
+                      ),
+                    },
+                    {
+                      key: 'actions',
+                      title: '',
+                      render: (plan) => (
+                        <div className="tw:flex tw:justify-end">
+                          <Button
+                            variant="ghost"
+                            size="icon-sm"
+                            aria-label={`${t('edit')} ${plan.name}`}
+                            onClick={() =>
+                              setEditing({ ...plan, inboundIds: plan.inboundIds ?? [] })
+                            }
+                          >
+                            <Pencil aria-hidden />
+                          </Button>
+                          {removeButton(`${t('delete')} ${plan.name}`, () => deletePlan(plan.id))}
+                        </div>
+                      ),
+                    },
+                  ]}
+                />
+              </Card>
+
+              {role !== 'sales' && (
+                <Card>
+                  <CardHeader
+                    title={t('pages.shop.payment')}
+                    description={t('pages.shop.paymentHint')}
+                    action={<Button onClick={saveConfig}>{t('pages.settings.save')}</Button>}
+                  />
+                  <CardContent className="tw:grid tw:gap-4 tw:md:grid-cols-2">
+                    {PAYMENT_FIELDS.map(({ key, label, dir }) => (
+                      <Field key={key} label={t(label)} htmlFor={`shop-${key}`}>
+                        <Input
+                          id={`shop-${key}`}
+                          dir={dir}
+                          value={config[key]}
+                          onChange={(e) => setConfig({ ...config, [key]: e.target.value })}
+                        />
+                      </Field>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {role !== 'sales' && (
+                <Card>
+                  <CardHeader
+                    title={t('pages.shop.salesAdmins')}
+                    description={t('pages.shop.salesAdminsHint')}
+                    action={
+                      <Button
+                        variant="outline"
+                        onClick={() => setAccount({ username: '', password: '' })}
+                      >
+                        <Plus aria-hidden />
+                        {t('pages.shop.addSalesAdmin')}
+                      </Button>
+                    }
+                  />
+                  <DataTable<SalesAdmin>
+                    rowKey={(admin) => admin.id}
+                    rows={salesAdmins}
                     columns={[
-                      { title: "#", dataIndex: "id" },
                       {
-                        title: t("pages.shop.customer"),
-                        dataIndex: "tgName",
-                        render: (name: string, o: ShopOrder) =>
-                          `${name} (${o.tgUserId})`,
+                        key: 'username',
+                        title: t('pages.shop.username'),
+                        render: (admin) => <bdi>{admin.username}</bdi>,
                       },
-                      { title: t("pages.shop.name"), dataIndex: "planName" },
-                      { title: t("pages.shop.amount"), dataIndex: "amount" },
                       {
-                        title: t("pages.shop.status"),
-                        dataIndex: "status",
-                        render: (s: string) => (
-                          <Tag color={STATUS_COLOR[s]}>
-                            {t(`pages.shop.statuses.${s}`)}
-                          </Tag>
+                        key: 'actions',
+                        title: '',
+                        render: (admin) => (
+                          <div className="tw:flex tw:justify-end tw:gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() =>
+                                setAccount({
+                                  id: admin.id,
+                                  username: admin.username,
+                                  password: '',
+                                })
+                              }
+                            >
+                              <KeyRound aria-hidden />
+                              {t('pages.shop.password')}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => resetSalesTwoFactor(admin)}
+                            >
+                              <ShieldCheck aria-hidden />
+                              {t('pages.shop.reset2fa')}
+                            </Button>
+                            {removeButton(`${t('delete')} ${admin.username}`, () =>
+                              deleteSalesAdmin(admin.id),
+                            )}
+                          </div>
                         ),
-                      },
-                      {
-                        title: t("pages.shop.client"),
-                        dataIndex: "clientEmail",
-                      },
-                      {
-                        title: "",
-                        key: "decide",
-                        render: (_: unknown, o: ShopOrder) =>
-                          o.status === "pending" && (
-                            <Space>
-                              <Popconfirm
-                                title={t("pages.shop.approveConfirm", {
-                                  id: o.id,
-                                })}
-                                onConfirm={() => decide(o.id, true)}
-                              >
-                                <Button
-                                  size="small"
-                                  type="primary"
-                                  shape="round"
-                                  icon={<CheckOutlined aria-hidden />}
-                                  style={{
-                                    background: "#52c41a",
-                                    borderColor: "#52c41a",
-                                  }}
-                                >
-                                  {t("pages.shop.approve")}
-                                </Button>
-                              </Popconfirm>
-                              <Popconfirm
-                                title={t("pages.shop.rejectConfirm", {
-                                  id: o.id,
-                                })}
-                                onConfirm={() => decide(o.id, false)}
-                              >
-                                <Button
-                                  size="small"
-                                  danger
-                                  shape="round"
-                                  icon={<CloseOutlined aria-hidden />}
-                                >
-                                  {t("pages.shop.reject")}
-                                </Button>
-                              </Popconfirm>
-                            </Space>
-                          ),
-                      },
-                      {
-                        title: t("pages.shop.date"),
-                        dataIndex: "createdAt",
-                        render: (ms: number) => new Date(ms).toLocaleString(),
                       },
                     ]}
                   />
                 </Card>
-              </Col>
-            </Row>
-            <Modal
-              open={editing !== null}
-              title={
-                editing?.id ? t("pages.shop.editPlan") : t("pages.shop.addPlan")
-              }
-              onCancel={() => setEditing(null)}
-              onOk={savePlan}
-              destroyOnHidden
-            >
-              {editing && (
-                <Form layout="vertical">
-                  <Form.Item
-                    label={t("pages.shop.name")}
-                    htmlFor="plan-name"
-                    required
-                  >
-                    <Input
-                      id="plan-name"
-                      maxLength={64}
-                      value={editing.name}
-                      onChange={(e) =>
-                        setEditing({ ...editing, name: e.target.value })
-                      }
-                    />
-                  </Form.Item>
-                  <Form.Item label={t("pages.shop.kind")} htmlFor="plan-kind">
-                    <Select
-                      id="plan-kind"
-                      value={editing.kind}
-                      options={KINDS.map((k) => ({
-                        value: k,
-                        label: kindLabel(k),
-                      }))}
-                      onChange={(kind) => setEditing({ ...editing, kind })}
-                    />
-                  </Form.Item>
-                  {(editing.kind === "v2ray" || editing.kind === "all") && (
-                    <Form.Item
-                      label={t("pages.shop.inbounds")}
-                      htmlFor="plan-inbounds"
-                      required
-                    >
-                      <Select
-                        id="plan-inbounds"
-                        mode="multiple"
-                        tagRender={selectTagRender}
-                        value={editing.inboundIds ?? []}
-                        options={inbounds.map((ib) => ({
-                          value: ib.id,
-                          label: ib.remark || ib.tag,
-                        }))}
-                        onChange={(inboundIds) =>
-                          setEditing({ ...editing, inboundIds })
-                        }
-                      />
-                    </Form.Item>
-                  )}
-                  <Row gutter={12}>
-                    {(
-                      [
-                        ["totalGB", "pages.shop.trafficHint"],
-                        ["days", "pages.shop.daysHint"],
-                        ["limitIp", "pages.shop.limitIp"],
-                        ["sortOrder", "pages.shop.sortOrder"],
-                        ["priceToman", "pages.shop.priceToman"],
-                        ["priceUsdt", "pages.shop.priceUsdt"],
-                      ] as const
-                    ).map(([field, label]) => (
-                      <Col span={12} key={field}>
-                        <Form.Item label={t(label)} htmlFor={`plan-${field}`}>
-                          <InputNumber
-                            id={`plan-${field}`}
-                            min={0}
-                            step={field === "priceUsdt" ? 0.1 : 1}
-                            style={{ width: "100%" }}
-                            value={editing[field]}
-                            onChange={(v) =>
-                              setEditing({
-                                ...editing,
-                                [field]: Number(v ?? 0),
-                              })
-                            }
-                          />
-                        </Form.Item>
-                      </Col>
-                    ))}
-                  </Row>
-                  <Form.Item
-                    label={t("pages.shop.enabled")}
-                    htmlFor="plan-enabled"
-                  >
-                    <Switch
-                      id="plan-enabled"
-                      checked={editing.enabled}
-                      onChange={(enabled) =>
-                        setEditing({ ...editing, enabled })
-                      }
-                    />
-                  </Form.Item>
-                </Form>
               )}
-            </Modal>
+            </div>
           </Layout.Content>
         </Layout>
       </Layout>
-      <Modal
-        open={!!newAdmin}
-        title={t("pages.shop.addSalesAdmin")}
-        onCancel={() => setNewAdmin(null)}
-        onOk={addSalesAdmin}
+
+      <Dialog
+        open={editing !== null}
+        onOpenChange={() => setEditing(null)}
+        title={editing?.id ? t('pages.shop.editPlan') : t('pages.shop.addPlan')}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setEditing(null)}>
+              {t('cancel')}
+            </Button>
+            <Button type="submit" form="plan-form">
+              {t('pages.settings.save')}
+            </Button>
+          </>
+        }
       >
-        {newAdmin && (
-          <Form layout="vertical">
-            <Form.Item
-              label={t("pages.shop.username")}
-              htmlFor="sales-username"
-            >
+        {editing && (
+          <form id="plan-form" onSubmit={savePlan} className="tw:flex tw:flex-col tw:gap-4">
+            <Field label={t('pages.shop.name')} htmlFor="plan-name">
+              <Input
+                id="plan-name"
+                required
+                maxLength={64}
+                value={editing.name}
+                onChange={(e) => setEditing({ ...editing, name: e.target.value })}
+              />
+            </Field>
+            <Field label={t('pages.shop.kind')} htmlFor="plan-kind">
+              <Select
+                id="plan-kind"
+                value={editing.kind}
+                options={KINDS.map((k) => ({ value: k, label: kindLabel(k) }))}
+                onValueChange={(kind) => setEditing({ ...editing, kind })}
+              />
+            </Field>
+            {(editing.kind === 'v2ray' || editing.kind === 'all') && (
+              <Field label={t('pages.shop.inbounds')} htmlFor="plan-inbounds">
+                <MultiSelect
+                  id="plan-inbounds"
+                  value={editing.inboundIds ?? []}
+                  options={inbounds.map((ib) => ({ value: ib.id, label: inboundLabel(ib.id) }))}
+                  onValueChange={(inboundIds) => setEditing({ ...editing, inboundIds })}
+                  placeholder="—"
+                  searchLabel={t('search')}
+                />
+              </Field>
+            )}
+            <div className="tw:grid tw:grid-cols-2 tw:gap-4">
+              {PLAN_NUMBERS.map(([field, label]) => (
+                <Field
+                  key={field}
+                  label={t(label)}
+                  htmlFor={`plan-${field}`}
+                  className="tw:justify-end"
+                >
+                  {/* Uncontrolled: writing the parsed number back would eat the dot in "0.5". */}
+                  <Input
+                    id={`plan-${field}`}
+                    type="number"
+                    min={0}
+                    step={field === 'priceUsdt' ? 'any' : 1}
+                    placeholder="0"
+                    defaultValue={editing[field] || ''}
+                    onChange={(e) =>
+                      setEditing({ ...editing, [field]: Math.max(0, Number(e.target.value)) })
+                    }
+                  />
+                </Field>
+              ))}
+            </div>
+            <div className="tw:flex tw:items-center tw:gap-2">
+              <Switch
+                id="plan-enabled"
+                checked={editing.enabled}
+                onCheckedChange={(enabled) => setEditing({ ...editing, enabled })}
+              />
+              <label htmlFor="plan-enabled">{t('pages.shop.enabled')}</label>
+            </div>
+          </form>
+        )}
+      </Dialog>
+
+      <Dialog
+        open={account !== null}
+        onOpenChange={() => setAccount(null)}
+        title={account?.id === undefined ? t('pages.shop.addSalesAdmin') : t('pages.shop.password')}
+        footer={
+          <>
+            <Button variant="outline" onClick={() => setAccount(null)}>
+              {t('cancel')}
+            </Button>
+            <Button type="submit" form="sales-form">
+              {t('pages.settings.save')}
+            </Button>
+          </>
+        }
+      >
+        {account && (
+          <form id="sales-form" onSubmit={saveAccount} className="tw:flex tw:flex-col tw:gap-4">
+            <Field label={t('pages.shop.username')} htmlFor="sales-username">
               <Input
                 id="sales-username"
-                value={newAdmin.username}
-                onChange={(e) =>
-                  setNewAdmin({ ...newAdmin, username: e.target.value })
-                }
+                required
+                autoComplete="off"
+                readOnly={account.id !== undefined}
+                value={account.username}
+                onChange={(e) => setAccount({ ...account, username: e.target.value })}
               />
-            </Form.Item>
-            <Form.Item
-              label={t("pages.shop.password")}
-              htmlFor="sales-password"
-            >
-              <Input.Password
+            </Field>
+            <Field label={t('pages.shop.password')} htmlFor="sales-password">
+              <PasswordInput
                 id="sales-password"
-                value={newAdmin.password}
-                onChange={(e) =>
-                  setNewAdmin({ ...newAdmin, password: e.target.value })
-                }
+                required
+                autoComplete="new-password"
+                toggleLabel={t('pages.settings.security.show')}
+                value={account.password}
+                onChange={(e) => setAccount({ ...account, password: e.target.value })}
               />
-            </Form.Item>
-          </Form>
+            </Field>
+          </form>
         )}
-      </Modal>
-      <Modal
-        open={!!secretInfo}
-        title={t("pages.shop.twoFactorSecret")}
-        onCancel={() => setSecretInfo(null)}
-        footer={<Button onClick={() => setSecretInfo(null)}>OK</Button>}
+      </Dialog>
+
+      <Dialog
+        open={secretInfo !== null}
+        onOpenChange={() => setSecretInfo(null)}
+        title={t('pages.shop.twoFactorSecret')}
+        footer={<Button onClick={() => setSecretInfo(null)}>{t('close')}</Button>}
       >
         {secretInfo && (
-          <>
-            <p>
-              <b>{secretInfo.username}</b> · {t("pages.shop.twoFactorHint")}
-            </p>
-            <Input.TextArea
-              aria-label={t("pages.shop.twoFactorSecret")}
+          <div className="tw:flex tw:flex-col tw:gap-3">
+            <div>
+              <b>{secretInfo.username}</b> · {t('pages.shop.twoFactorHint')}
+            </div>
+            <Textarea
+              aria-label={t('pages.shop.twoFactorSecret')}
               dir="ltr"
               readOnly
-              autoSize
+              className="tw:font-mono"
               value={secretInfo.secret}
             />
-          </>
+          </div>
         )}
-      </Modal>
+      </Dialog>
     </ConfigProvider>
   );
 }

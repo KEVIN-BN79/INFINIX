@@ -15,6 +15,12 @@
   "copy": "Sao chép",
   "copied": "Đã sao chép",
   "more": "thêm",
+  "pager": {
+    "label": "Trang",
+    "size": "Số hàng mỗi trang",
+    "previous": "Trang trước",
+    "next": "Trang sau"
+  },
   "download": "Tải xuống",
   "regenerate": "Tạo lại",
   "jsonEditor": "Trình chỉnh sửa JSON",
