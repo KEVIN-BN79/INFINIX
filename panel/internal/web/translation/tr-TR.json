@@ -1812,7 +1812,7 @@
       "subHwidRejectWithConfig": "HWID reddedildiğinde yapılandırmaları değiştir",
       "subHwidRejectWithConfigDesc": "HWID eksikse veya cihaz sınırına ulaşılmışsa 404 yerine çalışmayan bir düğümle HTTP 200 döndürür. Uyumlu uygulamalar güncellemede kayıtlı düğümleri değiştirebilir; kopyalanan yapılandırmalar geçerli kalır. Cihazı silmek yer açar ancak cihazı kalıcı olarak engellemez.",
       "subDirectCountries": "Yerel siteler proxy olmadan",
-      "subDirectCountriesDesc": "JSON ve Clash abonelikleri seçilen ülkelerin sitelerini (alan adları, İran ve Çin için geosite listesi ve IP aralıkları) doğrudan kullanıcının kendi internetiyle açar; diğer siteler sunucu üzerinden gider ve sunucunun IP'sini gösterir. Düz paylaşım bağlantıları yönlendirme taşımaz ve değişmez.",
+      "subDirectCountriesDesc": "JSON ve Clash abonelikleri seçilen ülkelerin sitelerini (alan adları, İran ve Çin için geosite listesi ve IP aralıkları) doğrudan kullanıcının kendi internetiyle açar; diğer siteler sunucu üzerinden gider ve sunucunun IP'sini gösterir. Uyumlu uygulamalar (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) bunu normal abonelik bağlantısından alır; kullanıcı her değişiklikten sonra bir kez yeniler. Tekil yapılandırma bağlantıları yönlendirme taşımaz.",
       "subInfoNodeEnable": "Ayrı Bilgi Yapılandırması / Sahte Düğüm",
       "subInfoNodeEnableDesc": "Etkinleştirildiğinde, notlar ve kalan trafik/günler en üstte ayrı bir sahte SOCKS yapılandırması olarak sunulur; süresi dolmuş veya kotası bitmiş abonelikler yalnızca durum yapılandırmasını alır.",
       "subCountryFlag": "Country flags",
@@ -2871,7 +2871,7 @@
         },
         "directCountries": {
           "title": "Yerel siteler proxy olmadan",
-          "body": "Bunu yalnızca yönetici, Ayarlar > Genel bölümünde İran gibi ülkeleri seçerek açar; tüm istemcilere uygulanır. JSON veya Clash aboneliğini içe aktaran kullanıcılar bu ülkelerin sitelerini kendi internetiyle açar: sunucu trafiği kullanılmaz ve site yerel IP'yi görür. Diğer siteler yine sunucudan geçer, bu yüzden IP test siteleri sunucunun ülkesini gösterir. Alan adları DNS sorgusu olmadan eşleşir, sızıntı olmaz. Düz bağlantılar değişmez."
+          "body": "Bunu yalnızca yönetici, Ayarlar > Genel bölümünde İran gibi ülkeleri seçerek açar; tüm istemcilere uygulanır. JSON veya Clash aboneliğini içe aktaran kullanıcılar bu ülkelerin sitelerini kendi internetiyle açar: sunucu trafiği kullanılmaz ve site yerel IP'yi görür. Diğer siteler yine sunucudan geçer, bu yüzden IP test siteleri sunucunun ülkesini gösterir. Alan adları DNS sorgusu olmadan eşleşir, sızıntı olmaz. Uyumlu uygulamalar (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) bunu normal abonelik bağlantısından alır; kullanıcı her değişiklikten sonra bir kez yeniler. Tekil yapılandırma bağlantıları yönlendirme taşımaz."
         },
         "routing": {
           "title": "Yönlendirme",

@@ -1933,7 +1933,7 @@
       "subHwidRejectWithConfig": "Nahradiť konfigurácie pri odmietnutí HWID",
       "subHwidRejectWithConfigDesc": "Pri chýbajúcom HWID alebo dosiahnutí limitu zariadení vrátiť HTTP 200 s nefunkčným uzlom namiesto 404. Kompatibilné aplikácie môžu pri aktualizácii nahradiť uložené uzly; skopírované konfigurácie zostávajú platné. Odstránenie zariadenia uvoľní miesto, ale nezablokuje ho natrvalo.",
       "subDirectCountries": "Domáce stránky bez proxy",
-      "subDirectCountriesDesc": "Odbery JSON a Clash posielajú stránky zvolených krajín (ich domény, zoznam geosite pre Irán a Čínu a ich rozsahy IP) priamo cez internet používateľa; ostatné stránky idú cez server a zobrazujú IP servera. Obyčajné odkazy nenesú smerovanie a nemenia sa.",
+      "subDirectCountriesDesc": "Odbery JSON a Clash posielajú stránky zvolených krajín (ich domény, zoznam geosite pre Irán a Čínu a ich rozsahy IP) priamo cez internet používateľa; ostatné stránky idú cez server a zobrazujú IP servera. Kompatibilné aplikácie (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) to dostanú cez bežný odkaz odberu; používateľ ho po zmene raz obnoví. Samostatné odkazy na konfiguráciu nenesú smerovanie.",
       "subInfoNodeEnable": "Samostatný informačný profil",
       "subInfoNodeEnableDesc": "Názov a zostávajúce dáta/dni sa zobrazia hore ako samostatný nefunkčný profil SOCKS. Odbery so skončenou platnosťou alebo vyčerpaným limitom potom vrátia iba stavový profil.",
       "subCountryFlag": "Country flags",
@@ -2871,7 +2871,7 @@
         },
         "directCountries": {
           "title": "Domáce stránky bez proxy",
-          "body": "Zapína to iba administrátor v Nastavenia > Všeobecné výberom krajín, napríklad Iránu; platí pre všetkých klientov. Používatelia s odberom JSON alebo Clash otvárajú stránky týchto krajín cez vlastný internet: nespotrebúva sa prenos servera a stránka vidí lokálnu IP. Ostatné stránky idú stále cez server, takže stránky na kontrolu IP ukazujú krajinu servera. Domény sa porovnávajú bez DNS dotazu, takže nič neunikne. Obyčajné odkazy sa nemenia."
+          "body": "Zapína to iba administrátor v Nastavenia > Všeobecné výberom krajín, napríklad Iránu; platí pre všetkých klientov. Používatelia s odberom JSON alebo Clash otvárajú stránky týchto krajín cez vlastný internet: nespotrebúva sa prenos servera a stránka vidí lokálnu IP. Ostatné stránky idú stále cez server, takže stránky na kontrolu IP ukazujú krajinu servera. Domény sa porovnávajú bez DNS dotazu, takže nič neunikne. Kompatibilné aplikácie (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) to dostanú cez bežný odkaz odberu; používateľ ho po zmene raz obnoví. Samostatné odkazy na konfiguráciu nenesú smerovanie."
         },
         "routing": {
           "title": "Smerovanie",

@@ -1812,7 +1812,7 @@
       "subHwidRejectWithConfig": "HWID 被拒绝时替换配置",
       "subHwidRejectWithConfigDesc": "缺少 HWID 或达到设备上限时，返回 HTTP 200 和不可用节点，而非 404。兼容的应用可在更新时替换已保存的节点；已复制的配置仍然有效。删除设备会释放名额，但不会永久封禁该设备。",
       "subDirectCountries": "国内网站不走代理",
-      "subDirectCountriesDesc": "JSON 和 Clash 订阅会让所选国家的网站（其域名、伊朗和中国的 geosite 列表以及其 IP 段）直接走用户自己的网络；其他网站经由服务器并显示服务器 IP。普通分享链接不带路由，不受影响。",
+      "subDirectCountriesDesc": "JSON 和 Clash 订阅会让所选国家的网站（其域名、伊朗和中国的 geosite 列表以及其 IP 段）直接走用户自己的网络；其他网站经由服务器并显示服务器 IP。兼容的应用（v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo）通过普通订阅链接即可获得；更改后用户需更新一次订阅。单独复制的配置链接不带路由。",
       "subInfoNodeEnable": "独立信息配置 / 提示节点",
       "subInfoNodeEnableDesc": "启用后，备注及剩余流量/天数将作为单独的 SOCKS 提示配置显示在顶部；过期或流量耗尽时仅返回状态提示。",
       "subCountryFlag": "Country flags",
@@ -2871,7 +2871,7 @@
         },
         "directCountries": {
           "title": "国内网站不走代理",
-          "body": "仅管理员可在 设置 > 常规 中选择伊朗等国家来启用，并对所有客户端生效。导入 JSON 或 Clash 订阅的用户会用自己的网络打开这些国家的网站：不消耗服务器流量，网站看到的是本地 IP。其他网站仍经由服务器，因此 IP 检测网站显示服务器所在国家。域名匹配无需 DNS 查询，不会泄露。普通分享链接不受影响。"
+          "body": "仅管理员可在 设置 > 常规 中选择伊朗等国家来启用，并对所有客户端生效。导入 JSON 或 Clash 订阅的用户会用自己的网络打开这些国家的网站：不消耗服务器流量，网站看到的是本地 IP。其他网站仍经由服务器，因此 IP 检测网站显示服务器所在国家。域名匹配无需 DNS 查询，不会泄露。兼容的应用（v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo）通过普通订阅链接即可获得；更改后用户需更新一次订阅。单独复制的配置链接不带路由。"
         },
         "routing": {
           "title": "路由",

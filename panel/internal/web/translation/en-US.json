@@ -1933,7 +1933,7 @@
       "subHwidRejectWithConfig": "Replace configs when HWID is rejected",
       "subHwidRejectWithConfigDesc": "Return HTTP 200 with a non-working node instead of 404 when HWID is missing or the device limit is reached. Compatible apps can replace saved nodes on update; copied configs remain valid. Deleting a device frees a slot and does not permanently ban it.",
       "subDirectCountries": "Domestic sites without the proxy",
-      "subDirectCountriesDesc": "JSON and Clash subscriptions send the chosen countries' sites (their domains, the geosite list for Iran and China, and their IP ranges) straight out on the user's own internet; every other site goes through the server and shows the server's IP. Plain share links carry no routing and are not affected.",
+      "subDirectCountriesDesc": "JSON and Clash subscriptions send the chosen countries' sites (their domains, the geosite list for Iran and China, and their IP ranges) straight out on the user's own internet; every other site goes through the server and shows the server's IP. Compatible apps (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) get this through the normal subscription link; users refresh it once after a change. Single copied config links carry no routing.",
       "subInfoNodeEnable": "Separate Info Config / Dummy Node",
       "subInfoNodeEnableDesc": "When enabled, remarks and remaining traffic/days are served as a separate dummy SOCKS config at the top, and expired/depleted subscriptions return only the status config.",
       "subCountryFlag": "Country flags",
@@ -2871,7 +2871,7 @@
         },
         "directCountries": {
           "title": "Domestic sites without the proxy",
-          "body": "Only the admin turns this on, in Settings > General, by choosing countries such as Iran; it applies to every client. Users who import the JSON or Clash subscription then open those countries' sites on their own internet: no server traffic is used and the site sees their local IP. Every other site still goes through the server, so IP-check sites show the server's country. Domestic domains are resolved by the user's own DNS so they get a domestic IP; every other site uses the server's DNS. Plain share links carry no routing and are not affected."
+          "body": "Only the admin turns this on, in Settings > General, by choosing countries such as Iran; it applies to every client. Users who import the JSON or Clash subscription then open those countries' sites on their own internet: no server traffic is used and the site sees their local IP. Every other site still goes through the server, so IP-check sites show the server's country. Domestic domains are resolved by the user's own DNS so they get a domestic IP; every other site uses the server's DNS. Compatible apps (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) get this through the normal subscription link; users refresh it once after a change. Single copied config links carry no routing."
         },
         "routing": {
           "title": "Routing",

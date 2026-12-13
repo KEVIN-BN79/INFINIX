@@ -2,9 +2,13 @@ package sub
 
 import (
 	"encoding/base64"
+	"net/http"
+	"net/http/httptest"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 )
 
 // Domestic sites of the chosen countries must leave on the user's own internet,
@@ -64,5 +68,54 @@ func TestHappDirectRoutingCarriesTheCountries(t *testing.T) {
 	raw, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(got, "happ://routing/onadd/"))
 	if err != nil || !strings.Contains(string(raw), `"geoip:ir"`) || !strings.Contains(string(raw), `"geosite:category-ir"`) {
 		t.Fatalf("routing = %q (%v)", raw, err)
+	}
+}
+
+// Choosing a country is enough on its own: with the JSON and Clash formats off, as on
+// a fresh panel, the normal link must still carry the routing to apps that can run it.
+func TestDirectCountriesReachTheNormalLink(t *testing.T) {
+	seedSubDB(t)
+	seedSubInbound(t, "s1", "vl", 4492, 1, `{"network":"tcp","security":"none"}`)
+	gin.SetMode(gin.TestMode)
+	const raw, jsonRule, clashRule = "vless://", `"geoip:ir"`, "GEOIP,IR,DIRECT"
+
+	for _, tc := range []struct{ userAgent, countries, want string }{
+		{"v2rayNG/1.10.5", "ir", jsonRule},
+		{"v2rayNG/1.8.29", "ir", jsonRule},
+		{"v2rayN/7.12.5", "ir", jsonRule},
+		{"Streisand/1.6", "ir", jsonRule},
+		{"mihomo/1.19.0", "ir", clashRule},
+		{"v2rayNG/1.10.5", "", raw},
+		{"mihomo/1.19.0", "", raw},
+		{"v2rayNG/1.8.5", "ir", raw},
+		{"v2rayN/6.23 InfinixClient", "ir", raw},
+		{"Happ/3.1.0", "ir", raw},
+	} {
+		t.Run(tc.userAgent+" "+tc.countries, func(t *testing.T) {
+			router := gin.New()
+			NewSUBController(router.Group("/"), WithSUBEncryption(false), WithSUBDirectCountries(tc.countries))
+			req := httptest.NewRequest(http.MethodGet, "http://sub.example.com/sub/s1", nil)
+			req.Header.Set("User-Agent", tc.userAgent)
+			resp := httptest.NewRecorder()
+			router.ServeHTTP(resp, req)
+			if body := resp.Body.String(); resp.Code != http.StatusOK || !strings.Contains(body, tc.want) {
+				t.Fatalf("status=%d, want %q in body=%s", resp.Code, tc.want, body)
+			}
+		})
+	}
+}
+
+// A managed Happ client must not get the direct countries together with the header
+// that turns routing off.
+func TestHappDirectCountriesKeepRoutingOn(t *testing.T) {
+	for countries, want := range map[string]string{"ir": "true", "": "0"} {
+		a := &SUBController{directCountries: parseDirectCountries(countries), happConfig: HappConfig{AutoDetect: true}}
+		c, _ := gin.CreateTestContext(httptest.NewRecorder())
+		c.Request = httptest.NewRequest(http.MethodGet, "/sub/s1", nil)
+		c.Request.Header.Set("User-Agent", "Happ/3.1.0")
+		a.ApplyCommonHeaders(c, "", "12", "", "", "", "", false, "", false)
+		if got := c.Writer.Header().Get("Routing-Enable"); got != want {
+			t.Errorf("countries=%q Routing-Enable = %q, want %q", countries, got, want)
+		}
 	}
 }

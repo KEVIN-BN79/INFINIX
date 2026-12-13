@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"maps"
+	"regexp"
 	"slices"
 	"strings"
 )
@@ -11,6 +12,11 @@ import (
 // DirectCountries are the countries of the panel's languages whose domestic
 // sites a subscription can send around the proxy, on the user's own internet.
 var DirectCountries = []string{"ir", "eg", "es", "id", "jp", "br", "ru", "sk", "tr", "ua", "vn", "cn", "tw"}
+
+// directJSONUserAgent matches the apps whose versions import an array of full Xray
+// configs: v2rayNG 1.8.29+, v2rayN 6.40+ and Streisand. The Infinix app reports
+// v2rayN/6.23, reads links only and has its own bypass switch.
+var directJSONUserAgent = regexp.MustCompile(`(?i)^(v2rayng/(1\.(8\.(29|[3-9]\d)|9\.|\d{2,}\.)|[2-9]\.|\d{2,}\.)|v2rayn/(6\.[4-9]\d|[7-9]\.|\d{2,}\.)|streisand)`)
 
 // parseDirectCountries keeps the known codes of a comma-separated setting.
 func parseDirectCountries(raw string) []string {

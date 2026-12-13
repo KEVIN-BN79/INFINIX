@@ -1812,7 +1812,7 @@
       "subHwidRejectWithConfig": "Reemplazar configuraciones al rechazar el HWID",
       "subHwidRejectWithConfigDesc": "Devolver HTTP 200 con un nodo no funcional en lugar de 404 si falta el HWID o se alcanza el límite de dispositivos. Las aplicaciones compatibles pueden reemplazar los nodos guardados al actualizar; las configuraciones copiadas siguen siendo válidas. Eliminar un dispositivo libera una plaza, pero no lo bloquea permanentemente.",
       "subDirectCountries": "Sitios nacionales sin el proxy",
-      "subDirectCountriesDesc": "Las suscripciones JSON y Clash envían los sitios de los países elegidos (sus dominios, la lista geosite de Irán y China y sus rangos IP) directamente por la conexión del propio usuario; el resto pasa por el servidor y muestra la IP del servidor. Los enlaces simples no llevan enrutamiento y no cambian.",
+      "subDirectCountriesDesc": "Las suscripciones JSON y Clash envían los sitios de los países elegidos (sus dominios, la lista geosite de Irán y China y sus rangos IP) directamente por la conexión del propio usuario; el resto pasa por el servidor y muestra la IP del servidor. Las apps compatibles (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) lo reciben con el enlace de suscripción normal; el usuario lo actualiza una vez tras cada cambio. Los enlaces de configuración sueltos no llevan enrutamiento.",
       "subInfoNodeEnable": "Configuración de información separada / Nodo ficticio",
       "subInfoNodeEnableDesc": "Si está activado, la información de tráfico y días restantes se muestra en un nodo SOCKS ficticio arriba, y las suscripciones caducadas o agotadas devuelven solo el estado.",
       "subCountryFlag": "Country flags",
@@ -2871,7 +2871,7 @@
         },
         "directCountries": {
           "title": "Sitios nacionales sin el proxy",
-          "body": "Solo el administrador lo activa, en Ajustes > General, eligiendo países como Irán; se aplica a todos los clientes. Quien importe la suscripción JSON o Clash abrirá los sitios de esos países con su propia conexión: no usa tráfico del servidor y el sitio ve su IP local. El resto sigue pasando por el servidor, así que los sitios de comprobación de IP muestran el país del servidor. Los dominios se comparan sin consulta DNS, así que nada se filtra. Los enlaces simples no cambian."
+          "body": "Solo el administrador lo activa, en Ajustes > General, eligiendo países como Irán; se aplica a todos los clientes. Quien importe la suscripción JSON o Clash abrirá los sitios de esos países con su propia conexión: no usa tráfico del servidor y el sitio ve su IP local. El resto sigue pasando por el servidor, así que los sitios de comprobación de IP muestran el país del servidor. Los dominios se comparan sin consulta DNS, así que nada se filtra. Las apps compatibles (v2rayNG, v2rayN, Streisand, Happ, INCY, Clash/Mihomo) lo reciben con el enlace de suscripción normal; el usuario lo actualiza una vez tras cada cambio. Los enlaces de configuración sueltos no llevan enrutamiento."
         },
         "routing": {
           "title": "Enrutamiento",

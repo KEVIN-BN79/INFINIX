@@ -535,9 +535,15 @@ func (a *SUBController) subs(c *gin.Context) {
 		return
 	}
 	format := hwidLinks
-	if !loon && shouldAutoServeClash(a.subClashAutoDetect, a.clashEnabled, false, userAgent, a.clashUserAgent) {
+	// Plain links carry no routing, so chosen direct countries switch the capable apps to a
+	// format that does, whatever the JSON and Clash settings say.
+	direct := len(a.directCountries) > 0
+	serveJSON := !loon && (shouldAutoServeJson(a.jsonAutoDetect, a.jsonEnabled, false, userAgent, a.jsonUserAgent) ||
+		direct && directJSONUserAgent.MatchString(userAgent))
+	if !loon && (shouldAutoServeClash(a.subClashAutoDetect, a.clashEnabled, false, userAgent, a.clashUserAgent) ||
+		direct && a.clashUserAgent != nil && a.clashUserAgent.MatchString(userAgent)) {
 		format = hwidClash
-	} else if !loon && shouldAutoServeJson(a.jsonAutoDetect, a.jsonEnabled, false, userAgent, a.jsonUserAgent) {
+	} else if serveJSON {
 		format = hwidJSONArray
 	}
 	if !a.enforceHwid(c, format) {
@@ -548,7 +554,7 @@ func (a *SUBController) subs(c *gin.Context) {
 		logSubscriptionRoute(userAgent, "clash")
 		return
 	}
-	if !loon && shouldAutoServeJson(a.jsonAutoDetect, a.jsonEnabled, false, userAgent, a.jsonUserAgent) && a.serveJsonBody(c, true, "application/json; charset=utf-8", false) {
+	if serveJSON && a.serveJsonBody(c, true, "application/json; charset=utf-8", false) {
 		a.recordSubscriptionFetch(c)
 		logSubscriptionRoute(userAgent, "json")
 		return
@@ -1118,6 +1124,7 @@ func (a *SUBController) ApplyCommonHeaders(
 			// A plain subscription has no routing of its own: Happ and INCY get the
 			// direct countries through this header.
 			rules = happDirectRouting(a.directCountries)
+			profileEnableRouting = profileEnableRouting || rules != "" && !incyClient
 		}
 	}
 	// The off values undo a previously pushed setting, so they ride the same
