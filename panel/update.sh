@@ -294,11 +294,21 @@ config_after_update() {
         access_scheme="https"
         access_host=$(basename "$(dirname "$existing_cert")")
     fi
+    local access_url="${access_scheme}://${access_host}:${existing_port}/${existing_webBasePath}"
+    # Behind the decoy website the panel port is local only; show the public address.
+    local decoy_conf=/etc/nginx/conf.d/infinix-decoy.conf
+    if [[ -f /etc/infinix/decoy.env && -f "${decoy_conf}" ]]; then
+        local decoy_domain decoy_port
+        decoy_domain=$(awk '$1 == "server_name" {gsub(";", "", $2); print $2; exit}' "${decoy_conf}")
+        decoy_port=$(awk '$1 == "listen" && $2 ~ /^[0-9]+$/ {print $2; exit}' "${decoy_conf}")
+        existing_webBasePath="${existing_webBasePath#/}"
+        access_url="https://${decoy_domain}:${decoy_port}/${existing_webBasePath%/}/"
+    fi
     echo ""
     echo -e "${green}═══════════════════════════════════════════${plain}"
     echo -e "${green}     Panel Access Information              ${plain}"
     echo -e "${green}═══════════════════════════════════════════${plain}"
-    echo -e "${green}Access URL: ${access_scheme}://${access_host}:${existing_port}/${existing_webBasePath}${plain}"
+    echo -e "${green}Access URL: ${access_url}${plain}"
     echo -e "${green}═══════════════════════════════════════════${plain}"
     if [[ -z "$existing_cert" ]]; then
         echo -e "${yellow}No SSL certificate is configured; the panel is served over HTTP.${plain}"

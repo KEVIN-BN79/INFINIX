@@ -390,6 +390,21 @@ read_menu_webbasepath() {
     printf '%s\n' "$path"
 }
 
+# Behind the decoy website the panel only listens on 127.0.0.1, so its public URL is
+# the decoy's domain and port, not the panel port. $1 is the web base path.
+decoy_url() {
+    local DECOY_CONF="" DECOY_PREV_LISTEN="" domain port
+    [[ -f "${decoy_state_file:-}" ]] || return 1
+    # shellcheck disable=SC1090
+    source "${decoy_state_file}"
+    [[ -f "${DECOY_CONF}" ]] || return 1
+    domain=$(awk '$1 == "server_name" {gsub(";", "", $2); print $2; exit}' "${DECOY_CONF}")
+    port=$(awk '$1 == "listen" && $2 ~ /^[0-9]+$/ {print $2; exit}' "${DECOY_CONF}")
+    [[ -n "${domain}" && -n "${port}" ]] || return 1
+    if [[ "${port}" == "443" ]]; then port=""; else port=":${port}"; fi
+    printf 'https://%s%s%s\n' "${domain}" "${port}" "$1"
+}
+
 reset_webbasepath() {
     echo -e "${yellow}Resetting Web Base Path${plain}"
     if ! confirm_menu_webbasepath 'Are you sure you want to change the web base path?'; then
@@ -460,6 +475,12 @@ reset_webbasepath() {
     fi
     echo 'Web Base Path updated successfully.'
     decoy_sync
+    local url
+    if url=$(decoy_url "${config_webBasePath}"); then
+        echo -e "${green}Access URL: ${url}${plain}"
+        restart
+        return
+    fi
     local port cert host="" scheme=http
     port=$("${xui_folder}/infinix" setting -show true 2> /dev/null | awk '/^port: [0-9]+$/ {print $2}')
     cert=$("${xui_folder}/infinix" setting -getCert true 2> /dev/null | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
@@ -544,7 +565,10 @@ check_config() {
         done
     fi
 
-    if [[ -n "$existing_cert" ]]; then
+    local url
+    if url=$(decoy_url "${existing_webBasePath}"); then
+        echo -e "${green}Access URL: ${url}${plain}"
+    elif [[ -n "$existing_cert" ]]; then
         local domain=$(basename "$(dirname "$existing_cert")")
         # The cert folder name is only the certificate's first domain. A
         # multidomain (SAN) certificate may be served under any name it covers,
