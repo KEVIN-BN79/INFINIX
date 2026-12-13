@@ -3004,7 +3004,7 @@
       "adminRejected": "❌ سفارش #{{ .Id }} رد شد.",
       "approved": "✅ <b>سفارش #{{ .Id }} فعال شد</b>\n<code>{{ .Email }}</code>",
       "rejected": "❌ سفارش #{{ .Id }} تأیید نشد.\nاگر پرداخت کرده‌ای با پشتیبانی تماس بگیر.",
-      "tunnelLogin": "🔐 <code>{{ .User }}</code> · <code>{{ .Pass }}</code>",
+      "tunnelLogin": "👤 نام کاربری: <code>{{ .User }}</code>\n🔑 رمز: <code>{{ .Pass }}</code>",
       "kindV2ray": "🚀 V2Ray",
       "kindOpenvpn": "🔐 OpenVPN",
       "kindL2tp": "🛡 L2TP",

@@ -3004,7 +3004,7 @@
       "adminRejected": "❌ Order #{{ .Id }} rejected.",
       "approved": "✅ <b>Order #{{ .Id }} is active</b>\n<code>{{ .Email }}</code>",
       "rejected": "❌ Order #{{ .Id }} was not confirmed.\nIf you paid, contact support.",
-      "tunnelLogin": "🔐 <code>{{ .User }}</code> · <code>{{ .Pass }}</code>",
+      "tunnelLogin": "👤 Username: <code>{{ .User }}</code>\n🔑 Password: <code>{{ .Pass }}</code>",
       "kindV2ray": "🚀 V2Ray",
       "kindOpenvpn": "🔐 OpenVPN",
       "kindL2tp": "🛡 L2TP",
