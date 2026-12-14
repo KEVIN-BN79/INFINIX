@@ -158,14 +158,14 @@ func (s *InboundService) applyTrafficMutationBatch(b *trafficMutationBatch) bool
 		}
 	}
 	if len(removed) > 0 {
-		// A restart or reconcile may have replaced the snapshot while an API
-		// call was running. Only amend the snapshot we applied against.
-		lock.Lock()
-		if process == currentXrayProcess() && process.IsRunning() &&
-			process.GetConfig() == original && process.DropInboundUsers(removed) {
-			persistHotConfig(process)
+		// A restart holds the package lock while it waits for this writer, so never block
+		// on it here; the holder leaves config.json current itself.
+		if process.DropInboundUsers(original, removed) && lock.TryLock() {
+			if process == currentXrayProcess() && process.IsRunning() {
+				persistHotConfig(process)
+			}
+			lock.Unlock()
 		}
-		lock.Unlock()
 	}
 	return needRestart
 }

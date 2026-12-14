@@ -138,6 +138,7 @@ func runWebServer() {
 	if err != nil {
 		log.Fatalf("Error starting sub server: %v", err)
 	}
+	markPanelStarted()
 
 	sigCh := make(chan os.Signal, 8)
 	// Trap shutdown signals
@@ -200,6 +201,7 @@ func runWebServer() {
 			if err != nil {
 				log.Fatalf("Error restarting sub server: %v", err)
 			}
+			markPanelStarted()
 			log.Println("Sub server restarted successfully.")
 		case sys.SIGUSR1:
 			logger.Info("Received USR1 signal, restarting xray-core...")
@@ -256,6 +258,12 @@ func resetSetting() error {
 		fmt.Println("Xray will not start until that inbound or the panel uses another port.")
 	}
 	return nil
+}
+
+// markPanelStarted touches the file systemd watches to run 'infinix nginx-sync', which points
+// nginx at a port, path or certificate changed on the settings page.
+func markPanelStarted() {
+	_ = os.WriteFile("/etc/infinix/panel.started", []byte("started\n"), 0o600)
 }
 
 // showSetting displays the current panel settings if show is true.

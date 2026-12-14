@@ -1268,7 +1268,7 @@
       "inboundTagsHint": "Seçim inbound etiketiyle eşleştirilir. Boş seçim hiçbir şeyi içe aktarmaz.",
       "inboundTagsPlaceholder": "Inbound'ları yükleyip seçin",
       "loadInbounds": "Inbound'ları düğümden yükle",
-      "inboundsLoaded": "{{count}} inbound yüklendi",
+      "inboundsLoaded": "{count} inbound yüklendi",
       "inboundsLoadFailed": "Inbound'lar yüklenemedi",
       "enable": "Etkin",
       "status": "Durum",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "Geçmişi temizle",
+      "clearOrdersConfirm": "Sipariş geçmişi temizlensin mi?",
+      "clearOrdersHint": "Onaylanan ve reddedilen siparişler kalıcı olarak silinir. Bekleyen siparişler, kullanıcılar ve yapılandırmaları kalır. Kullanıcısı zaten silinmiş eski bir alıcı artık mağaza bildirimlerini almaz."
     },
     "help": {
       "title": "Panel rehberi",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "Mağaza",
-          "body": "Telegram botu üzerinden plan satın. Kart numaranızı ve/veya USDT (Tether) adresinizi girin, ardından plan ekleyin: protokol (V2Ray, OpenVPN, L2TP veya hepsi), trafik, gün, IP sınırı ve fiyat. Müşteri botta /buy ile plan seçer, öder ve dekontu gönderir; yönetici botta onaylar ve hesap otomatik oluşturulup müşteriye gönderilir. Tüm siparişler burada listelenir."
+          "body": "Telegram botu üzerinden plan satın. Kart numaranızı ve/veya USDT (Tether) adresinizi girin, ardından plan ekleyin: protokol (V2Ray, OpenVPN, L2TP veya hepsi), trafik, gün, IP sınırı ve fiyat. Müşteri botta /buy ile plan seçer, öder ve dekontu gönderir; yönetici botta onaylar ve hesap otomatik oluşturulup müşteriye gönderilir. Tüm siparişler burada listelenir. \"Geçmişi temizle\" onaylanan ve reddedilen siparişleri siler; bekleyen siparişler ve kullanıcılar kalır. Bunu yalnızca ana yönetici yapabilir."
         },
         "outbounds": {
           "title": "Outbound'lar",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "Görünüm ve gezinme",
+          "body": "Kenar çubuğundaki tema düğmesiyle Açık, Koyu, Ultra koyu ve Sistem arasında geçiş yapın. Arama yapıp istediğiniz sayfaya gitmek için Ctrl+K (Mac'te ⌘K) tuşlarına basın. Açık kalması için kenar çubuğunu sabitleyin. Kullanıcılar sayfasında gösterilecek sütunları seçebilirsiniz. Panel tüm dillerde Vazirmatn Bold yazı tipini kullanır ve telefonda da çalışır."
+        },
+        "trafficMap": {
+          "title": "Trafik Haritası",
+          "body": "Bu sunucudan geçen trafiğin canlı görüntüsü: bir yanda inboundlar, ortada bu sunucu, diğer yanda hedef sunucular ve iki yöndeki anlık hız. Alttaki tablo en son trafiği tüneli, en yoğun kullanıcıları, boyutu ve hızıyla listeler. Yöne göre süzebilir, arama yapabilir veya rahat okumak için duraklatabilirsiniz. Kullanıcının yanındaki \"~\" aynı anda birden çok inboundda olduğunu gösterir; boyut toplamdır. Hedef sunucular trafik göstermiyorsa Xray ayarlarında iki giden istatistiğini de açın; kaydetmek Xray'i yeniden başlatır. \"Temizle\" düğmesi bu tabloyu boşaltır ve liste yeniden başlar; kullanıcıların kullanımı ve kotaları değişmez."
+        },
+        "shopTeam": {
+          "title": "Satış ekibi ve destek",
+          "body": "Mağaza sayfasında satış yöneticileri ekleyebilirsiniz: yalnızca mağazayı açan, ödeme bilgilerini görmeyen ve değiştiremeyen hesaplar. İki adımlı giriş açıksa herkes kendi kodunu kullanır. Siparişler panelde, Telegram'da veya Discord'da onaylanabilir ya da reddedilebilir; satışlar da aynı yerlerden açılıp kapatılabilir. Satış yöneticilerinin Telegram ve Discord kimliklerini bot ayarlarına girin.\nDestek sohbeti: müşteri Telegram botunda \"Destek\"e dokunup yazar. Yöneticiler Telegram'da ya da Discord'da !tickets, !reply, !close ve !delete ile yanıtlar, kapatır veya siler."
+        },
+        "decoy": {
+          "title": "Kılıf web sitesi",
+          "body": "Paneli, alan adınızdaki sıradan görünümlü bir web sitesinin arkasına gizler. Sunucuda infinix decoy komutunu çalıştırın, bu sunucuya yönlenen bir alan adı girin ve bir HTTPS portu seçin. Ziyaretçiler yalnızca siteyi görür; panel aynı adresin sonuna gizli yolunuz eklenince açılır, bu yüzden önce panel yolunu ayarlayın. Panelin kendi portunu kapatıp yalnızca site üzerinden erişilebilir yapabilirsiniz. Yeniden kurmak veya kaldırmak için aynı komutu tekrar çalıştırın."
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

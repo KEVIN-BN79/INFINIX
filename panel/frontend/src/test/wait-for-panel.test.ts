@@ -31,6 +31,19 @@ describe('PromiseUtil.waitForPanel (#7190)', () => {
     expect(fetchMock.mock.calls[0][1]).toMatchObject({ mode: 'same-origin', cache: 'no-store' });
   });
 
+  it('waits while nginx still answers 404 for the new path', async () => {
+    vi.stubGlobal('window', {
+      location: { href: 'https://panel.test/old/panel/settings', origin: 'https://panel.test' },
+    });
+    const fetchMock = vi.fn().mockResolvedValueOnce(answer(404)).mockResolvedValue(answer(200));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(
+      PromiseUtil.waitForPanel('https://panel.test/new/panel/settings', fast),
+    ).resolves.toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
   it('gives up after the timeout so the caller still navigates', async () => {
     vi.stubGlobal('window', {
       location: { href: 'https://panel.test/', origin: 'https://panel.test' },

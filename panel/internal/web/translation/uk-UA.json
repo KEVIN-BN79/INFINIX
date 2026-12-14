@@ -1268,7 +1268,7 @@
       "inboundTagsHint": "Вибір зіставляється за тегом інбаунду. Порожній список нічого не імпортує.",
       "inboundTagsPlaceholder": "Завантажте та виберіть інбаунди",
       "loadInbounds": "Завантажити інбаунди з вузла",
-      "inboundsLoaded": "Завантажено інбаундів: {{count}}",
+      "inboundsLoaded": "Завантажено інбаундів: {count}",
       "inboundsLoadFailed": "Не вдалося завантажити інбаунди",
       "enable": "Увімкнено",
       "status": "Статус",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "Очистити історію",
+      "clearOrdersConfirm": "Очистити історію замовлень?",
+      "clearOrdersHint": "Підтверджені та відхилені замовлення видаляються назавжди. Замовлення в очікуванні, клієнти та їхні конфігурації залишаються. Колишній покупець, чий клієнт уже видалений, більше не отримуватиме сповіщень магазину."
     },
     "help": {
       "title": "Посібник з панелі",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "Магазин",
-          "body": "Продавайте тарифи через Telegram-бота. Вкажіть номер картки та/або адресу USDT (Tether), потім додайте тарифи: протокол (V2Ray, OpenVPN, L2TP або всі), трафік, дні, ліміт IP і ціну. Покупець обирає тариф у боті командою /buy, оплачує й надсилає квитанцію; адміністратор підтверджує її в боті, і акаунт створюється та надсилається автоматично. Усі замовлення видно тут."
+          "body": "Продавайте тарифи через Telegram-бота. Вкажіть номер картки та/або адресу USDT (Tether), потім додайте тарифи: протокол (V2Ray, OpenVPN, L2TP або всі), трафік, дні, ліміт IP і ціну. Покупець обирає тариф у боті командою /buy, оплачує й надсилає квитанцію; адміністратор підтверджує її в боті, і акаунт створюється та надсилається автоматично. Усі замовлення видно тут. «Очистити історію» видаляє підтверджені та відхилені замовлення; замовлення в очікуванні й клієнти залишаються. Це може зробити лише головний адміністратор."
         },
         "outbounds": {
           "title": "Аутбаунди",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "Вигляд і навігація",
+          "body": "Кнопка теми в бічній панелі перемикає світлу, темну, ультратемну та системну теми. Натисніть Ctrl+K (⌘K на Mac), щоб знайти й відкрити будь-яку сторінку. Закріпіть бічну панель, щоб вона залишалася відкритою. На сторінці клієнтів можна вибрати стовпці для показу. Панель використовує шрифт Vazirmatn Bold у всіх мовах і працює на телефонах."
+        },
+        "trafficMap": {
+          "title": "Карта трафіку",
+          "body": "Жива картина трафіку, що проходить через цей сервер: інбаунди з одного боку, цей сервер посередині, сервери призначення з іншого, з поточною швидкістю в обидва боки. Таблиця нижче показує останній трафік: тунель, найактивніших клієнтів, обсяг і швидкість. Її можна фільтрувати за напрямком, шукати в ній або поставити на паузу. Знак «~» біля клієнта означає, що він був одразу на кількох інбаундах, тож обсяг загальний. Якщо сервери призначення не показують трафіку, увімкніть обидві статистики вихідних у налаштуваннях Xray; збереження перезапускає Xray. Кнопка «Очистити» очищає цю таблицю, і список починається заново; використання й ліміти клієнтів не змінюються."
+        },
+        "shopTeam": {
+          "title": "Відділ продажів і підтримка",
+          "body": "На сторінці магазину можна додати адміністраторів продажів: такі облікові записи відкривають лише магазин і не бачать та не змінюють платіжні дані. Якщо ввімкнено двофакторний вхід, кожен вводить власний код. Замовлення можна підтвердити або відхилити в панелі, Telegram чи Discord, там само відкриваються й закриваються продажі; вкажіть Telegram ID і Discord ID адміністраторів продажів у налаштуваннях ботів.\nЧат підтримки: клієнт натискає «Підтримка» в боті Telegram і пише повідомлення. Адміністратори відповідають, закривають або видаляють чат у Telegram чи в Discord командами !tickets, !reply, !close і !delete."
+        },
+        "decoy": {
+          "title": "Сайт-прикриття",
+          "body": "Ховає панель за звичайним на вигляд сайтом на вашому домені. Виконайте на сервері infinix decoy, введіть домен, що вказує на цей сервер, і виберіть порт HTTPS. Відвідувачі бачать лише сайт; панель відкривається за тією ж адресою з вашим секретним шляхом, тому спершу задайте шлях панелі. Можна також закрити власний порт панелі, щоб вона була доступна лише через сайт. Щоб перебудувати або видалити сайт, виконайте ту саму команду ще раз."
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

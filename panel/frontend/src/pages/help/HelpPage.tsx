@@ -10,7 +10,9 @@ import '@/pages/settings/SettingsPage.css';
 // One entry per panel area, in sidebar order; text lives in pages.help.sections.<id>.
 export const HELP_SECTIONS = [
   'start',
+  'appearance',
   'dashboard',
+  'trafficMap',
   'inbounds',
   'openvpn',
   'l2tp',
@@ -19,6 +21,7 @@ export const HELP_SECTIONS = [
   'nodes',
   'hosts',
   'shop',
+  'shopTeam',
   'outbounds',
   'routing',
   'directCountries',
@@ -28,6 +31,7 @@ export const HELP_SECTIONS = [
   'telegram',
   'backup',
   'migration',
+  'decoy',
   'security',
   'apiDocs',
 ] as const;

@@ -291,6 +291,8 @@ uninstall() {
         # Local drop-ins the operator added go with it, which is what an
         # uninstall is expected to do.
         rm -rf -- "${xui_service}/infinix.service.d"
+        systemctl disable --now infinix-nginx.path > /dev/null 2>&1
+        rm -f "${xui_service}/infinix-nginx.path" "${xui_service}/infinix-nginx.service"
         systemctl daemon-reload
         systemctl reset-failed
     fi
@@ -390,19 +392,45 @@ read_menu_webbasepath() {
     printf '%s\n' "$path"
 }
 
-# Behind the decoy website the panel only listens on 127.0.0.1, so its public URL is
-# the decoy's domain and port, not the panel port. $1 is the web base path.
-decoy_url() {
-    local DECOY_CONF="" DECOY_PREV_LISTEN="" domain port
-    [[ -f "${decoy_state_file:-}" ]] || return 1
-    # shellcheck disable=SC1090
-    source "${decoy_state_file}"
-    [[ -f "${DECOY_CONF}" ]] || return 1
-    domain=$(awk '$1 == "server_name" {gsub(";", "", $2); print $2; exit}' "${DECOY_CONF}")
-    port=$(awk '$1 == "listen" && $2 ~ /^[0-9]+$/ {print $2; exit}' "${DECOY_CONF}")
-    [[ -n "${domain}" && -n "${port}" ]] || return 1
-    if [[ "${port}" == "443" ]]; then port=""; else port=":${port}"; fi
-    printf 'https://%s%s%s\n' "${domain}" "${port}" "$1"
+# nginx_panel_url prints the public address of the first nginx server (the decoy website or the
+# administrator's own) that forwards base path $1 to the panel port $2; it fails without one.
+nginx_panel_url() {
+    command -v nginx > /dev/null 2>&1 || return 1
+    nginx -T 2> /dev/null | sed -E 's/(^|[[:space:]])#.*//' | tr '\t\r\n' '   ' | sed 's/[{;}]/&\n/g' \
+        | awk -v base="$1" -v port="$2" '
+        { gsub(/^ +| +$/, ""); last = substr($0, length($0)); sub(/ *[{;}]$/, ""); split("", a); n = split($0, a, / +/) }
+        last == "{" {
+            kind[++depth] = a[1]
+            if (a[1] == "server") { name = ""; plain = ""; tls = ""; hit = 0 }
+            if (a[1] == "location") loc = n > 2 ? a[3] : a[2]
+            next
+        }
+        last == "}" {
+            if (kind[depth] == "server" && hit && name != "") {
+                scheme = tls != "" ? "https" : "http"
+                p = tls != "" ? tls : (plain != "" ? plain : 80)
+                print scheme "://" name ((p == 443 && tls != "") || (p == 80 && tls == "") ? "" : ":" p) base
+                found = 1
+                exit
+            }
+            depth--
+            next
+        }
+        a[1] == "server_name" {
+            for (i = 2; i <= n; i++) if (name == "" && a[i] ~ /^[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/) name = a[i]
+        }
+        a[1] == "listen" {
+            p = a[2]; sub(/.*:/, "", p); if (p !~ /^[0-9]+$/) p = 80
+            ssl = 0; for (i = 3; i <= n; i++) if (a[i] == "ssl") ssl = 1
+            if (ssl) { if (tls == "" || p == 443) tls = p } else if (plain == "" || p == 80) plain = p
+        }
+        a[1] == "proxy_pass" {
+            t = a[2]; sub(/^https?:\/\//, "", t); uri = ""
+            if ((i = index(t, "/")) > 0) { uri = substr(t, i); t = substr(t, 1, i - 1) }
+            if ((t == "127.0.0.1:" port || t == "localhost:" port || t == "[::1]:" port) &&
+                index(base, loc) == 1 && (uri == "" || uri == loc)) hit = 1
+        }
+        END { exit !found }'
 }
 
 reset_webbasepath() {
@@ -463,6 +491,8 @@ reset_webbasepath() {
         return 0
     fi
 
+    # Records the old path, so the nginx configuration can be moved to the new one.
+    nginx_sync
     if ! settings_output=$("${xui_folder}/infinix" setting -webBasePath "${config_webBasePath}" 2>&1) ||
         ! grep -Fxq 'Base URI path set successfully' <<< "$settings_output"; then
         printf '%s\n' "$settings_output" >&2
@@ -474,15 +504,14 @@ reset_webbasepath() {
         return 1
     fi
     echo 'Web Base Path updated successfully.'
-    decoy_sync
-    local url
-    if url=$(decoy_url "${config_webBasePath}"); then
+    nginx_sync
+    local url port cert host="" scheme=http
+    port=$("${xui_folder}/infinix" setting -show true 2> /dev/null | awk '/^port: [0-9]+$/ {print $2}')
+    if url=$(nginx_panel_url "${config_webBasePath}" "${port}"); then
         echo -e "${green}Access URL: ${url}${plain}"
         restart
         return
     fi
-    local port cert host="" scheme=http
-    port=$("${xui_folder}/infinix" setting -show true 2> /dev/null | awk '/^port: [0-9]+$/ {print $2}')
     cert=$("${xui_folder}/infinix" setting -getCert true 2> /dev/null | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
     if [[ -n "$cert" ]]; then
         scheme=https
@@ -534,6 +563,11 @@ check_config() {
     local existing_webBasePath=$(echo "$info" | grep -Eo 'webBasePath: .+' | awk '{print $2}')
     local existing_port=$(echo "$info" | grep -Eo 'port: .+' | awk '{print $2}')
     local existing_cert=$(${xui_folder}/infinix setting -getCert true | grep 'cert:' | awk -F': ' '{print $2}' | tr -d '[:space:]')
+    local url
+    if url=$(nginx_panel_url "${existing_webBasePath}" "${existing_port}"); then
+        echo -e "${green}Access URL: ${url}${plain}"
+        return 0
+    fi
     local URL_lists=(
         "https://api4.ipify.org"
         "https://ipv4.icanhazip.com"
@@ -565,10 +599,7 @@ check_config() {
         done
     fi
 
-    local url
-    if url=$(decoy_url "${existing_webBasePath}"); then
-        echo -e "${green}Access URL: ${url}${plain}"
-    elif [[ -n "$existing_cert" ]]; then
+    if [[ -n "$existing_cert" ]]; then
         local domain=$(basename "$(dirname "$existing_cert")")
         # The cert folder name is only the certificate's first domain. A
         # multidomain (SAN) certificate may be served under any name it covers,
@@ -621,6 +652,7 @@ set_port() {
         before_show_menu
     else
         local output
+        nginx_sync
         output=$(${xui_folder}/infinix setting -port "${port}" 2>&1)
         echo "${output}"
         # The panel refuses a port one of its own inbounds listens on.
@@ -629,7 +661,7 @@ set_port() {
             before_show_menu
             return
         fi
-        decoy_sync
+        nginx_sync
         echo -e "The port is set, Please restart the panel now, and use the new port ${green}${port}${plain} to access web panel"
         confirm_restart
     fi
@@ -730,6 +762,7 @@ restart() {
         systemctl restart infinix
     fi
     sleep 2
+    nginx_sync
     check_status
     if [[ $? == 0 ]]; then
         LOGI "infinix and xray Restarted successfully"
@@ -3974,11 +4007,13 @@ decoy_proxy_location() {
     local path="$1" scheme="$2" port="$3" domain="$4"
     [[ -z "${path}" || "${path}" == "/" || -z "${port}" ]] && return 0
     [[ "${path}" == /* ]] || path="/${path}"
+    # The path is written into the configuration: one with a space or a brace would break it.
+    [[ "${path}" =~ ^[A-Za-z0-9_./~-]+$ ]] || return 0
     cat << EOF
     location ${path} {
         proxy_pass ${scheme}://127.0.0.1:${port};
         proxy_http_version 1.1;
-        proxy_set_header Host \$host;
+        proxy_set_header Host \$http_host;
         proxy_set_header X-Real-IP \$remote_addr;
         proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto https;
@@ -4048,12 +4083,107 @@ decoy_sync() {
     [[ -n "${domain}" && -n "${port}" && -n "${cert}" && -n "${key}" ]] || return 0
     cp -f "${DECOY_CONF}" "${DECOY_CONF}.bak"
     if decoy_write_conf "${DECOY_CONF}" "${port}" "${domain}" "${cert}" "${key}" && nginx -t > /dev/null 2>&1; then
-        systemctl reload nginx > /dev/null 2>&1
+        cmp -s "${DECOY_CONF}" "${DECOY_CONF}.bak" && return 0
+        nginx_reload
         LOGI "Decoy website updated for the new panel settings."
     else
         mv -f "${DECOY_CONF}.bak" "${DECOY_CONF}"
         LOGW "Could not update the decoy website; run 'infinix decoy' to rebuild it."
     fi
+}
+
+nginx_reload() {
+    nginx -s reload > /dev/null 2>&1 || systemctl restart nginx > /dev/null 2>&1 || rc-service nginx restart > /dev/null 2>&1
+}
+
+# nginx_follow moves the administrator's own nginx configuration from the panel's old port, base
+# path and scheme ($1-$3) to the new ones ($4-$6). A configuration nginx rejects is put back.
+nginx_follow() {
+    local from="$1" oldBase="${2%/}" to="$4" newBase="${5%/}" scheme="$6" file copy index=0
+    local local_host='(127\.0\.0\.1|localhost|\[::1\])' backups=/etc/infinix/nginx-backup changed=()
+    [[ "${oldBase}${newBase}" =~ ^[A-Za-z0-9_/-]*$ ]] || return 0
+    local rules=(
+        -e "s#https?(://${local_host}):${from}([^0-9]|\$)#${scheme}\\1:${to}\\3#g"
+        -e "s#${local_host}:${from}([^0-9]|\$)#\\1:${to}\\2#g"
+    )
+    [[ -z "${oldBase}" ]] || rules+=(-e "/(location|proxy_|return|rewrite)/ s#([[:space:]^]|:[0-9]+)${oldBase}([/;{[:space:]]|\$)#\\1${newBase}\\2#g")
+    mkdir -p "${backups}" && chmod 700 "${backups}"
+    while IFS= read -r file; do
+        [[ -f "${file}" && "${file}" != */infinix-decoy.conf ]] || continue
+        grep -Eq "${local_host}:${from}([^0-9]|\$)" "${file}" || continue
+        copy="${backups}/$((index++))-$(basename "${file}")"
+        cp -f "${file}" "${copy}" || return 1
+        sed -E "${rules[@]}" "${copy}" > "${copy}.new" || return 1
+        if ! cmp -s "${copy}" "${copy}.new"; then
+            # Written in place: the file is often a link from sites-enabled.
+            cat "${copy}.new" > "${file}"
+            changed+=("${file}" "${copy}")
+        fi
+        rm -f "${copy}.new"
+    done < <(nginx -T 2> /dev/null | sed -n 's/^# configuration file \(.*\):$/\1/p')
+    [[ ${#changed[@]} -gt 0 ]] || return 0
+    if nginx -t > /dev/null 2>&1; then
+        nginx_reload
+        for ((index = 0; index < ${#changed[@]}; index += 2)); do
+            LOGI "Updated ${changed[index]} for the new panel address (backup: ${changed[index + 1]})."
+        done
+    else
+        for ((index = 0; index < ${#changed[@]}; index += 2)); do
+            cat "${changed[index + 1]}" > "${changed[index]}"
+        done
+        LOGW "Could not update the nginx configuration; point it at ${scheme}://127.0.0.1:${to}${5} yourself."
+    fi
+}
+
+# nginx_watch_install makes systemd run 'infinix nginx-sync' each time the panel starts: the panel
+# itself may not write to /etc/nginx when its address is changed on the settings page.
+nginx_watch_install() {
+    [[ "${running_in_docker}" != "true" && ! -f "${xui_service}/infinix-nginx.path" ]] || return 0
+    command -v systemctl > /dev/null 2>&1 || return 0
+    cat > "${xui_service}/infinix-nginx.service" << EOF || return 0
+[Unit]
+Description=Keep nginx in step with the infinix panel address
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+Environment=XUI_MAIN_FOLDER=${xui_folder}
+ExecStart=/usr/bin/infinix nginx-sync
+EOF
+    cat > "${xui_service}/infinix-nginx.path" << EOF
+[Unit]
+Description=Watch for infinix panel starts
+
+[Path]
+PathChanged=/etc/infinix/panel.started
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    systemctl daemon-reload > /dev/null 2>&1
+    systemctl enable --now infinix-nginx.path > /dev/null 2>&1
+}
+
+# nginx_sync keeps the decoy website and the administrator's own nginx configuration pointing at
+# the panel; the last address it saw is in nginx_state_file ("port base scheme").
+nginx_state_file="/etc/infinix/nginx.state"
+nginx_sync() {
+    command -v nginx > /dev/null 2>&1 || return 0
+    (
+        flock -w 30 9 2> /dev/null
+        nginx_watch_install
+        port=$(decoy_setting port)
+        base=$(read_menu_webbasepath) && [[ "${port}" =~ ^[0-9]+$ ]] || exit 0
+        scheme="http"
+        ${xui_folder}/infinix setting -show true 2> /dev/null | grep -q "Panel is secure with SSL" && scheme="https"
+        decoy_sync
+        oldPort="" oldBase="" oldScheme=""
+        read -r oldPort oldBase oldScheme < "${nginx_state_file}" 2> /dev/null
+        if [[ "${oldPort}" =~ ^[0-9]+$ && "${oldPort} ${oldBase} ${oldScheme}" != "${port} ${base} ${scheme}" ]]; then
+            nginx_follow "${oldPort}" "${oldBase}" "${oldScheme}" "${port}" "${base}" "${scheme}"
+        fi
+        printf '%s %s %s\n' "${port}" "${base}" "${scheme}" > "${nginx_state_file}"
+    ) 9> /etc/infinix/nginx.lock
 }
 
 decoy_install() {
@@ -4143,6 +4273,7 @@ decoy_install() {
     local prevListen
     prevListen=$(${xui_folder}/infinix setting -getListen true 2> /dev/null | awk '/listenIP:/ {print $2}')
     printf 'DECOY_CONF=%q\nDECOY_PREV_LISTEN=%q\n' "${conf}" "${prevListen}" > "${decoy_state_file}"
+    nginx_sync
 
     local hide
     read -rp "Hide the panel's own port ${panelPort} so it is reachable only through the decoy website? [Y/n]: " hide
@@ -4368,6 +4499,12 @@ if [[ $# -gt 0 ]]; then
             ;;
         "decoy")
             check_install 0 && decoy_install
+            ;;
+        "nginx-sync")
+            nginx_sync
+            ;;
+        "panel-url")
+            nginx_panel_url "$(read_menu_webbasepath)" "$(decoy_setting port)"
             ;;
         "setup-fail2ban")
             setup_fail2ban_for_lifecycle "${2:-update}"

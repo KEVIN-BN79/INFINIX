@@ -76,6 +76,12 @@ func (s *ClientService) bulkAttachRecords(inboundSvc *InboundService, records []
 		return result, false, err
 	}
 
+	passwords := make([]*model.Client, len(records))
+	for i, rec := range records {
+		passwords[i] = &model.Client{Email: rec.Email, Password: rec.Password}
+	}
+	s.mintShadowsocksKeyFirst(inboundSvc, inboundIds, passwords...)
+
 	needRestart := false
 	// Prepared in order first, as in Create: fillProtocolDefaults mints the
 	// shared credentials, so only the node pushes below may overlap.
@@ -110,12 +116,13 @@ func (s *ClientService) bulkAttachRecords(inboundSvc *InboundService, records []
 		}
 
 		clientsToAdd := make([]model.Client, 0, len(records))
-		for _, rec := range records {
+		for i, rec := range records {
 			if _, attached := have[strings.ToLower(rec.Email)]; attached {
 				result.Skipped = append(result.Skipped, rec.Email)
 				continue
 			}
 			client := *rec.ToClient()
+			client.Password = passwords[i].Password
 			// Forwards are set per inbound; see Attach.
 			client.ForwardedPorts = nil
 			prepareWireguardDeviceAddresses(&client, inbound)

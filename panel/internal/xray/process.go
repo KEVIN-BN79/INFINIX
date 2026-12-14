@@ -350,11 +350,14 @@ func (p *Process) DropInbound(tag string) {
 	})
 }
 
-// DropInboundUsers records successful per-user removals from the running core.
-// The remaining settings and clients retain their existing values and order.
-func (p *Process) DropInboundUsers(removed map[string]map[string]struct{}) bool {
+// DropInboundUsers records per-user removals from the running core, unless a reconcile
+// replaced the from snapshot meanwhile. Other settings and clients stay as they were.
+func (p *Process) DropInboundUsers(from *Config, removed map[string]map[string]struct{}) bool {
 	changed := false
 	p.editInbounds(func(inbounds []InboundConfig) []InboundConfig {
+		if p.config != from {
+			return inbounds
+		}
 		for i := range inbounds {
 			inbound := &inbounds[i]
 			emails := removed[inbound.Tag]

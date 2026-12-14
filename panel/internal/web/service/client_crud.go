@@ -296,6 +296,7 @@ func (s *ClientService) Create(inboundSvc *InboundService, payload *ClientCreate
 	}
 	// Prepared before any inbound is written: fillProtocolDefaults mints the
 	// shared credentials on the first inbound and every later one reuses them.
+	s.mintShadowsocksKeyFirst(inboundSvc, payload.InboundIds, &client)
 	adds := make([]*model.Inbound, 0, len(payload.InboundIds))
 	for _, ibId := range payload.InboundIds {
 		inbound, getErr := inboundSvc.GetInbound(ibId)
@@ -521,6 +522,20 @@ func markInboundNodesDirty(inboundIds []int) error {
 		}
 		return nil
 	})
+}
+
+// mintShadowsocksKeyFirst settles the password the inbounds share before another protocol
+// mints one Shadowsocks 2022 refuses. The caller's own pass reports any error.
+func (s *ClientService) mintShadowsocksKeyFirst(inboundSvc *InboundService, inboundIds []int, clients ...*model.Client) {
+	for _, id := range inboundIds {
+		inbound, err := inboundSvc.GetInbound(id)
+		if err != nil || inbound.Protocol != model.Shadowsocks {
+			continue
+		}
+		for _, client := range clients {
+			_ = s.fillProtocolDefaults(client, inbound)
+		}
+	}
 }
 
 func (s *ClientService) fillProtocolDefaults(c *model.Client, ib *model.Inbound) error {
@@ -1298,6 +1313,7 @@ func (s *ClientService) Attach(inboundSvc *InboundService, id int, inboundIds []
 		}
 	}
 
+	s.mintShadowsocksKeyFirst(inboundSvc, inboundIds, clientWire)
 	adds := make([]*model.Inbound, 0, len(inboundIds))
 	for _, ibId := range inboundIds {
 		if _, attached := have[ibId]; attached {

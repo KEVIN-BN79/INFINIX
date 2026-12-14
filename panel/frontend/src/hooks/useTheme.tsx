@@ -106,7 +106,7 @@ const initialDark = resolveDark(initialMode, systemPrefersDark());
 applyDom(initialDark, initialUltra && initialDark);
 
 // Same neutral palette as the shadcn tokens in styles/infinix.css, one indigo accent.
-// --ix-font switches to Vazirmatn when <html lang> is Persian (styles/infinix.css).
+// --ix-font is Vazirmatn Bold in every language (styles/infinix.css).
 const BRAND_TOKENS = {
   borderRadius: 8,
   borderRadiusLG: 10,

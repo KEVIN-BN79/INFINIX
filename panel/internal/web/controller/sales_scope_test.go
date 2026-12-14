@@ -24,6 +24,7 @@ func TestSalesAPIAllowlist(t *testing.T) {
 	for _, denied := range [][2]string{
 		{"/shop/config", http.MethodPost},
 		{"/shop/plans", http.MethodPost},
+		{"/shop/orders/clear", http.MethodPost},
 		{"/salesAdmins", http.MethodGet},
 		{"/salesAdmins/add", http.MethodPost},
 		{"/setting/all", http.MethodPost},

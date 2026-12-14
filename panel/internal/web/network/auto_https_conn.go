@@ -6,8 +6,10 @@ import (
 	"bufio"
 	"bytes"
 	"fmt"
+	"io"
 	"net"
 	"net/http"
+	"strings"
 	"sync"
 )
 
@@ -32,7 +34,7 @@ func NewAutoHttpsConn(conn net.Conn) net.Conn {
 }
 
 func (c *AutoHttpsConn) readRequest() bool {
-	c.firstBuf = make([]byte, 2048)
+	c.firstBuf = make([]byte, 8192)
 	n, err := c.Conn.Read(c.firstBuf)
 	c.firstBuf = c.firstBuf[:n]
 	if err != nil {
@@ -44,13 +46,24 @@ func (c *AutoHttpsConn) readRequest() bool {
 	if err != nil {
 		return false
 	}
+	// nginx rejects a response without a real protocol version as "no valid HTTP/1.0 header".
 	resp := http.Response{
-		Header: http.Header{},
-
+		Header:     http.Header{},
+		ProtoMajor: 1,
+		ProtoMinor: 1,
+		Close:      true,
 		StatusCode: http.StatusTemporaryRedirect,
 	}
-	location := fmt.Sprintf("https://%v%v", request.Host, request.RequestURI)
-	resp.Header.Set("Location", location)
+	if strings.EqualFold(request.Header.Get("X-Forwarded-Proto"), "https") {
+		// The browser is on HTTPS already, so the redirect would send it in circles.
+		const hint = "The panel has its own certificate: use https:// in the proxy_pass of your reverse proxy.\n"
+		resp.StatusCode = http.StatusBadGateway
+		resp.Header.Set("Content-Type", "text/plain; charset=utf-8")
+		resp.ContentLength = int64(len(hint))
+		resp.Body = io.NopCloser(strings.NewReader(hint))
+	} else {
+		resp.Header.Set("Location", fmt.Sprintf("https://%v%v", request.Host, request.RequestURI))
+	}
 	_ = resp.Write(c.Conn)
 	c.Close()
 	c.firstBuf = nil

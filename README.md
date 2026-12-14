@@ -7,7 +7,7 @@
 ### پنل مدیریت سرور + کلاینت ویندوز و اندروید
 ### Server management panel + Windows & Android client
 
-![Panel](https://img.shields.io/badge/Panel-3.16.0-6C5CE7?style=for-the-badge)
+![Panel](https://img.shields.io/badge/Panel-3.17.1-6C5CE7?style=for-the-badge)
 ![Client](https://img.shields.io/badge/Client-Windows_1.2.0_%7C_Android_1.0.0-00B894?style=for-the-badge)
 ![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
@@ -53,6 +53,21 @@
 - 📖 **راهنمای داخلی** با توضیح همه بخش‌ها به هر ۱۴ زبان
 - 🧭 مسیریابی، اوت‌باند، 💾 بکاپ (همراه اطلاعات فروشگاه و OpenVPN/L2TP)، REST API و ۱۴ زبان
 
+#### 🆕 تازه در 3.17
+
+- 🎨 **ظاهر جدید:** نوار کناری، ورود، داشبورد، کلاینت‌ها، فروشگاه، مهاجرت و صفحه‌های OpenVPN و L2TP از نو طراحی شده‌اند؛ تم روشن، تیره و تیره فوق‌العاده، روی کامپیوتر و موبایل
+- 🔤 **فونت وزیرمتن بولد** در همه زبان‌ها و همه صفحه‌های پنل، ورود و سابسکریپشن
+- 🗺️ **نقشهٔ زندهٔ ترافیک:** از اینباند تا این سرور و سرورهای مقصد، با سرعت لحظه‌ای در هر دو جهت و نام پرمصرف‌ترین کلاینت‌ها؛ جدول ترافیک زنده با یک دکمه پاک می‌شود
+- 🚚 **مهاجرت به سرور جدید:** اطلاع به مشتری‌ها، بکاپ کامل، وارد کردن در سرور جدید و بازگشایی فروش، مرحله به مرحله
+- ❄️ **بررسی فیلتر و فریز خودکار:** اگر سرور از کشور انتخابی بسته باشد، زمان و حجم کاربران فریز و بعداً برگردانده می‌شود
+- 🧑‍💼 **ادمین فروش و چت پشتیبانی:** حسابی که فقط فروشگاه را می‌بیند؛ تأیید سفارش در پنل، تلگرام یا دیسکورد و پاسخ به مشتری در ربات
+- 🧹 **پاک کردن تاریخچه سفارش‌ها** با یک دکمه؛ سفارش‌های در انتظار و ناتمام دست نمی‌خورند
+- 🛡️ **پایداری بیشتر:** رفع قفل شدن پنل وقتی حجم یا زمان یک کلاینت درست هنگام اعمال تنظیمات تمام می‌شد؛ کلاینتی که هم‌زمان روی Trojan و Shadowsocks-2022 باشد دیگر Xray را از کار نمی‌اندازد
+- 🇮🇷 **سایت‌های داخلی بدون پروکسی** با همان لینک ساب معمولی، بدون مصرف ترافیک سرور
+- 🕶️ **سایت پوششی:** با `infinix decoy` پنل پشت یک سایت معمولی روی دامنهٔ خودتان پنهان می‌شود
+- 🔁 **هماهنگی خودکار با Nginx:** با تغییر مسیر، پورت یا گواهی پنل (از منو یا تنظیمات)، سایت پوششی و کانفیگ Nginx خودتان به‌روز می‌شود و آدرس درست نمایش داده می‌شود
+- 📖 **راهنمای پنل** برای همه این قابلیت‌ها به‌روز شده است
+
 #### ⚡ نصب (سرور لینوکس، با کاربر root)
 
 </div>
@@ -72,11 +87,15 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 | `infinix settings‎` | نمایش آدرس پنل، پورت و نام کاربری |
 | `infinix log‎` | لاگ‌های پنل |
 | `infinix update‎` | آپدیت به آخرین نسخه، اطلاعات حفظ می‌شود |
+| `infinix decoy‎` | ساخت یا حذف سایت پوششی |
 | `infinix uninstall‎` | ⚠️ حذف پنل **همراه دیتابیس** |
 
 📘 راهنمای کامل نصب، نصب خودکار و همه دستورها: [`panel/README.md`](panel/README.md)
 
 <p align="center">
+  <img src="screenshots/panel/panel-dark-traffic-map.png" width="98%" alt="نقشهٔ زندهٔ ترافیک">
+  <img src="screenshots/panel/panel-fa-dashboard.png" width="49%" alt="داشبورد فارسی">
+  <img src="screenshots/panel/panel-fa-help.png" width="49%" alt="راهنمای پنل">
   <img src="screenshots/panel/panel-dark-nodes.png" width="49%" alt="نودها">
   <img src="screenshots/panel/panel-light-dashboard.png" width="49%" alt="داشبورد">
   <img src="screenshots/panel/panel-light-shop.png" width="49%" alt="فروشگاه تلگرام">
@@ -171,7 +190,7 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 
 | 📁 Folder | 🧩 What it is | 🛠️ Stack |
 |---|---|---|
-| [`panel/`](panel) | 🖥️ **INFINIX Panel** — a web panel to run and manage Xray-core servers: inbounds, clients, traffic limits, subscriptions, nodes, routing | Go, React + Ant Design |
+| [`panel/`](panel) | 🖥️ **INFINIX Panel** — a web panel to run and manage Xray-core servers: inbounds, clients, traffic limits, subscriptions, nodes, routing | Go, React (shadcn/ui + Ant Design) |
 | [`client/`](client) | 📱 **INFINIX Client** — a desktop and mobile app that connects to servers you add (share links, subscriptions, QR codes, config files) | Electron (Windows), Kotlin (Android) |
 
 ### 🖥️ INFINIX Panel
@@ -186,6 +205,21 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 - 💬 **Discord bot** can list and approve shop orders; Discord and WeChat announce new orders
 - 📖 **Built-in Help page** explaining every panel section, in all 14 languages
 - 🧭 Routing, outbounds, 💾 backups (shop and tunnel data included), REST API and 14 interface languages
+
+#### 🆕 New in 3.17
+
+- 🎨 **New design** for the sidebar, login, dashboard, clients, shop, migration and OpenVPN / L2TP pages; light, dark and ultra-dark, on desktop and mobile
+- 🔤 **Vazirmatn Bold** in every language, on the panel, login and subscription pages
+- 🗺️ **Live traffic map:** inbounds → this server → destination servers, with the current speed both ways and the busiest clients named; one button clears the live table
+- 🚚 **Move to a new server:** notify customers, take a full backup, import it on the new server and reopen sales, step by step
+- ❄️ **Filter check and auto freeze:** when the server is unreachable from the country you pick, client time and traffic are frozen and given back later
+- 🧑‍💼 **Sales admins and support chat:** accounts that see only the shop; approve orders in the panel, Telegram or Discord, and answer customers in the bot
+- 🧹 **Clear order history** with one button; waiting and unfinished orders are kept
+- 🛡️ **More stable:** the panel no longer freezes when a client runs out exactly while settings are being applied, and a client on both Trojan and Shadowsocks-2022 no longer stops Xray
+- 🏠 **Domestic sites without the proxy** through the normal subscription link, using no server traffic
+- 🕶️ **Decoy website:** `infinix decoy` hides the panel behind an ordinary-looking site on your own domain
+- 🔁 **Stays in step with Nginx:** after a change of the panel path, port or certificate (menu or settings page), the decoy website and your own Nginx configuration are updated, and the address shown is the one that works
+- 📖 **The built-in Help page** covers all of the above
 
 #### ⚡ Install (Linux server, as root)
 
@@ -202,11 +236,13 @@ At the end the installer prints the panel address and login (also saved in `/etc
 | `infinix settings` | show the panel URL, port and login user |
 | `infinix log` | panel logs |
 | `infinix update` | update to the latest release, data is kept |
+| `infinix decoy` | set up or remove the decoy website |
 | `infinix uninstall` | ⚠️ remove the panel **and its database** |
 
 📘 Full install guide, automatic install options and all commands: [`panel/README.md`](panel/README.md)
 
 <p align="center">
+  <img src="screenshots/panel/panel-light-traffic-map.png" width="98%" alt="Live traffic map">
   <img src="screenshots/panel/panel-dark-inbounds.png" width="49%" alt="Inbounds">
   <img src="screenshots/panel/panel-dark-clients.png" width="49%" alt="Clients">
   <img src="screenshots/panel/panel-light-routing.png" width="49%" alt="Routing">
@@ -215,6 +251,8 @@ At the end the installer prints the panel address and login (also saved in `/etc
   <img src="screenshots/panel/panel-light-openvpn.png" width="49%" alt="OpenVPN server">
   <img src="screenshots/panel/panel-light-help.png" width="49%" alt="Help guide">
   <img src="screenshots/panel/panel-light-dashboard.png" width="49%" alt="Dashboard (light)">
+  <img src="screenshots/panel/panel-dark-migration.png" width="49%" alt="Migration to a new server">
+  <img src="screenshots/panel/panel-dark-help.png" width="49%" alt="Help guide (dark)">
 </p>
 
 ### 📱 INFINIX Client

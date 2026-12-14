@@ -1268,7 +1268,7 @@
       "inboundTagsHint": "Pilihan dicocokkan berdasarkan tag inbound. Pilihan kosong tidak mengimpor apa pun.",
       "inboundTagsPlaceholder": "Muat dan pilih inbound",
       "loadInbounds": "Muat inbound dari node",
-      "inboundsLoaded": "{{count}} inbound dimuat",
+      "inboundsLoaded": "{count} inbound dimuat",
       "inboundsLoadFailed": "Gagal memuat inbound",
       "enable": "Aktif",
       "status": "Status",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "Hapus riwayat",
+      "clearOrdersConfirm": "Hapus riwayat pesanan?",
+      "clearOrdersHint": "Pesanan yang disetujui dan ditolak dihapus permanen. Pesanan yang menunggu, klien, dan konfigurasinya tetap ada. Pembeli lama yang kliennya sudah dihapus tidak lagi menerima pemberitahuan toko."
     },
     "help": {
       "title": "Panduan panel",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "Toko",
-          "body": "Jual paket lewat bot Telegram. Masukkan nomor kartu dan/atau alamat USDT (Tether), lalu tambahkan paket: protokol (V2Ray, OpenVPN, L2TP, atau semua), trafik, hari, batas IP, dan harga. Pelanggan memilih paket di bot dengan /buy, membayar, dan mengirim bukti; admin menyetujuinya di bot lalu akun dibuat dan dikirim otomatis. Semua pesanan tercantum di sini."
+          "body": "Jual paket lewat bot Telegram. Masukkan nomor kartu dan/atau alamat USDT (Tether), lalu tambahkan paket: protokol (V2Ray, OpenVPN, L2TP, atau semua), trafik, hari, batas IP, dan harga. Pelanggan memilih paket di bot dengan /buy, membayar, dan mengirim bukti; admin menyetujuinya di bot lalu akun dibuat dan dikirim otomatis. Semua pesanan tercantum di sini. \"Hapus riwayat\" menghapus pesanan yang disetujui dan ditolak; pesanan yang menunggu dan klien tetap ada. Hanya admin utama yang dapat melakukannya."
         },
         "outbounds": {
           "title": "Outbound",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "Tampilan dan navigasi",
+          "body": "Gunakan tombol tema di bilah sisi untuk beralih antara Terang, Gelap, Gelap Ultra, dan Sistem. Tekan Ctrl+K (⌘K di Mac) untuk mencari dan langsung membuka halaman mana pun. Sematkan bilah sisi agar tetap terbuka. Di halaman Klien Anda dapat memilih kolom yang ditampilkan. Panel memakai Vazirmatn Bold di semua bahasa dan juga berfungsi di ponsel."
+        },
+        "trafficMap": {
+          "title": "Peta Trafik",
+          "body": "Gambaran langsung lalu lintas yang melewati server ini: inbound di satu sisi, server ini di tengah, dan server tujuan di sisi lain, dengan kecepatan saat ini di kedua arah. Tabel di bawahnya menampilkan lalu lintas terbaru beserta terowongan, klien tersibuk, ukuran, dan kecepatannya. Saring menurut arah, cari, atau jeda agar mudah dibaca. Tanda \"~\" di samping klien berarti ia berada di beberapa inbound sekaligus, jadi ukurannya adalah total. Jika server tujuan tidak menampilkan lalu lintas, aktifkan kedua statistik outbound di pengaturan Xray; menyimpan akan memulai ulang Xray. Tombol \"Bersihkan\" mengosongkan tabel ini dan daftar dimulai lagi; pemakaian dan kuota klien tidak berubah."
+        },
+        "shopTeam": {
+          "title": "Tim penjualan dan dukungan",
+          "body": "Di halaman Toko Anda dapat menambah admin penjualan: akun yang hanya membuka toko dan tidak pernah melihat atau mengubah detail pembayaran. Jika login dua faktor aktif, masing-masing memakai kodenya sendiri. Pesanan dapat disetujui atau ditolak di panel, Telegram, atau Discord, dan penjualan dapat dibuka atau ditutup dari tempat yang sama; masukkan ID Telegram dan Discord admin penjualan di pengaturan bot.\nObrolan dukungan: pelanggan mengetuk \"Dukungan\" di bot Telegram lalu menulis. Admin membalas, menutup, atau menghapus obrolan di Telegram, atau di Discord dengan !tickets, !reply, !close, dan !delete."
+        },
+        "decoy": {
+          "title": "Situs web penyamar",
+          "body": "Menyembunyikan panel di balik situs web yang tampak biasa di domain Anda. Jalankan \"infinix decoy\" di server, masukkan domain yang mengarah ke server itu, lalu pilih port HTTPS. Pengunjung hanya melihat situs; panel terbuka di alamat yang sama diikuti jalur rahasia Anda, jadi atur jalur panel terlebih dahulu. Anda juga dapat menutup port panel sendiri sehingga hanya bisa dibuka lewat situs. Jalankan perintah yang sama lagi untuk membangun ulang atau menghapusnya."
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

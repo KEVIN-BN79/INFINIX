@@ -1,6 +1,7 @@
 package service
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -81,7 +82,7 @@ var filterPollEvery = 3 * time.Second
 var filterHTTP = &http.Client{Timeout: 12 * time.Second}
 
 func filterGet(path string, out any) error {
-	req, err := http.NewRequest(http.MethodGet, filterAPI+path, nil)
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, filterAPI+path, nil)
 	if err != nil {
 		return err
 	}
@@ -232,7 +233,7 @@ func (s *FilterCheckService) Check(cc string, record bool) (FilterResult, error)
 				logger.Warning("filter check: unfreeze failed:", err)
 			}
 		}
-		if res.Blocked && !(prev.Blocked && prev.Country == cc) {
+		if res.Blocked && (!prev.Blocked || prev.Country != cc) {
 			filterHooks.RLock()
 			for _, fn := range filterHooks.announcers {
 				go fn(res)

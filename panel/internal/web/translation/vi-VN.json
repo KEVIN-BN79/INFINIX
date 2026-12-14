@@ -1268,7 +1268,7 @@
       "inboundTagsHint": "Lựa chọn được đối chiếu theo tag inbound. Lựa chọn trống sẽ không nhập gì.",
       "inboundTagsPlaceholder": "Tải và chọn inbound",
       "loadInbounds": "Tải inbound từ nút",
-      "inboundsLoaded": "Đã tải {{count}} inbound",
+      "inboundsLoaded": "Đã tải {count} inbound",
       "inboundsLoadFailed": "Không thể tải inbound",
       "enable": "Kích hoạt",
       "status": "Trạng thái",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "Xóa lịch sử",
+      "clearOrdersConfirm": "Xóa lịch sử đơn hàng?",
+      "clearOrdersHint": "Các đơn đã duyệt và đã từ chối bị xóa vĩnh viễn. Đơn đang chờ, khách hàng và cấu hình của họ được giữ lại. Người mua cũ có tài khoản đã bị xóa sẽ không còn nhận thông báo của cửa hàng."
     },
     "help": {
       "title": "Hướng dẫn bảng điều khiển",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "Cửa hàng",
-          "body": "Bán gói qua bot Telegram. Nhập số thẻ và/hoặc địa chỉ USDT (Tether), sau đó thêm gói: giao thức (V2Ray, OpenVPN, L2TP hoặc tất cả), lưu lượng, số ngày, giới hạn IP và giá. Khách hàng chọn gói trong bot bằng /buy, thanh toán và gửi biên lai; quản trị viên duyệt trong bot và tài khoản được tạo rồi gửi tự động. Mọi đơn hàng được liệt kê tại đây."
+          "body": "Bán gói qua bot Telegram. Nhập số thẻ và/hoặc địa chỉ USDT (Tether), sau đó thêm gói: giao thức (V2Ray, OpenVPN, L2TP hoặc tất cả), lưu lượng, số ngày, giới hạn IP và giá. Khách hàng chọn gói trong bot bằng /buy, thanh toán và gửi biên lai; quản trị viên duyệt trong bot và tài khoản được tạo rồi gửi tự động. Mọi đơn hàng được liệt kê tại đây. \"Xóa lịch sử\" xóa các đơn đã duyệt và đã từ chối; đơn đang chờ và khách hàng được giữ lại. Chỉ quản trị viên chính mới làm được."
         },
         "outbounds": {
           "title": "Outbound",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "Giao diện và điều hướng",
+          "body": "Dùng nút giao diện ở thanh bên để chuyển giữa Sáng, Tối, Siêu tối và Hệ thống. Nhấn Ctrl+K (⌘K trên Mac) để tìm và mở nhanh bất kỳ trang nào. Ghim thanh bên để luôn mở. Ở trang Khách hàng, bạn có thể chọn các cột hiển thị. Bảng điều khiển dùng phông Vazirmatn Bold cho mọi ngôn ngữ và chạy tốt trên điện thoại."
+        },
+        "trafficMap": {
+          "title": "Bản đồ lưu lượng",
+          "body": "Hình ảnh trực tiếp của lưu lượng đi qua máy chủ này: inbound ở một bên, máy chủ này ở giữa và các máy chủ đích ở bên kia, kèm tốc độ hiện tại theo cả hai chiều. Bảng bên dưới liệt kê lưu lượng mới nhất cùng đường hầm, khách hàng dùng nhiều nhất, dung lượng và tốc độ. Bạn có thể lọc theo chiều, tìm kiếm hoặc tạm dừng để đọc. Dấu \"~\" cạnh khách hàng nghĩa là họ ở trên nhiều inbound cùng lúc nên dung lượng là tổng. Nếu máy chủ đích không hiển thị lưu lượng, hãy bật cả hai thống kê outbound trong cài đặt Xray; khi lưu, Xray sẽ khởi động lại. Nút \"Xóa\" làm trống bảng này và danh sách bắt đầu lại; mức sử dụng và hạn mức của khách hàng không thay đổi."
+        },
+        "shopTeam": {
+          "title": "Đội bán hàng và hỗ trợ",
+          "body": "Ở trang Cửa hàng, bạn có thể thêm quản trị viên bán hàng: tài khoản chỉ mở được cửa hàng, không xem và không sửa được thông tin thanh toán. Khi bật đăng nhập hai lớp, mỗi người dùng mã riêng. Đơn hàng có thể được duyệt hoặc từ chối trong bảng điều khiển, Telegram hoặc Discord; việc mở hay đóng bán hàng cũng làm ở các nơi đó. Nhập ID Telegram và Discord của quản trị viên bán hàng trong cài đặt bot.\nTrò chuyện hỗ trợ: khách nhấn \"Hỗ trợ\" trong bot Telegram rồi viết. Quản trị viên trả lời, đóng hoặc xóa cuộc trò chuyện trong Telegram, hoặc trong Discord bằng !tickets, !reply, !close và !delete."
+        },
+        "decoy": {
+          "title": "Trang web ngụy trang",
+          "body": "Ẩn bảng điều khiển sau một trang web trông bình thường trên tên miền của bạn. Chạy infinix decoy trên máy chủ, nhập tên miền trỏ về máy chủ đó và chọn một cổng HTTPS. Khách truy cập chỉ thấy trang web; bảng điều khiển mở ở cùng địa chỉ kèm đường dẫn bí mật của bạn, vì vậy hãy đặt đường dẫn trước. Bạn cũng có thể đóng cổng riêng của bảng điều khiển để chỉ truy cập được qua trang web. Chạy lại lệnh này để dựng lại hoặc gỡ bỏ."
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

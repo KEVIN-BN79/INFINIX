@@ -23,6 +23,74 @@ _openapi:
       title: The newest 500 orders, pending, approved or rejected.
       url: '#the-newest-500-orders-pending-approved-or-rejected'
     - depth: 2
+      title: 'One page of the clients allowed on an OpenVPN or L2TP server:
+        ?kind=openvpn|l2tp&page=1&pageSize=20&search=. Returns {items, total}.'
+      url: '#one-page-of-the-clients-allowed-on-an-openvpn-or-l2tp-server-kindopenvpnl2tppage1pagesize20search-returns-items-total'
+    - depth: 2
+      title: 'Approve or reject a pending order (sales admins may call it); approving
+        creates the client and delivers it to the buyer. Body {"approve":
+        true}.'
+      url: '#approve-or-reject-a-pending-order-sales-admins-may-call-it-approving-creates-the-client-and-delivers-it-to-the-buyer-body-approve-true'
+    - depth: 2
+      title: Delete the history of approved and rejected orders. Pending orders and
+        the bought clients stay. Sales admins may not call it.
+      url: '#delete-the-history-of-approved-and-rejected-orders-pending-orders-and-the-bought-clients-stay-sales-admins-may-not-call-it'
+    - depth: 2
+      title: 'Open or close sales without touching payment details; sales admins may
+        call it. Body {"enabled": true}.'
+      url: '#open-or-close-sales-without-touching-payment-details-sales-admins-may-call-it-body-enabled-true'
+    - depth: 2
+      title: 'Progress of the running (or last) customer broadcast: running, kind,
+        total, sent.'
+      url: '#progress-of-the-running-or-last-customer-broadcast-running-kind-total-sent'
+    - depth: 2
+      title: Close sales and tell every Telegram customer the servers are being
+        changed. Body {"note"} is optional extra text.
+      url: '#close-sales-and-tell-every-telegram-customer-the-servers-are-being-changed-body-note-is-optional-extra-text'
+    - depth: 2
+      title: Open sales, resend active configs with their remaining days and tell past
+        buyers service is back. Run on the new server after importing the
+        database.
+      url: '#open-sales-resend-active-configs-with-their-remaining-days-and-tell-past-buyers-service-is-back-run-on-the-new-server-after-importing-the-database'
+    - depth: 2
+      title: The filter-check settings ({country, auto}) and the last result.
+      url: '#the-filter-check-settings-country-auto-and-the-last-result'
+    - depth: 2
+      title: Country codes the check service can probe from.
+      url: '#country-codes-the-check-service-can-probe-from'
+    - depth: 2
+      title: Set the country and whether to auto-check every 30 minutes. Body
+        {"country","auto"}.
+      url: '#set-the-country-and-whether-to-auto-check-every-30-minutes-body-countryauto'
+    - depth: 2
+      title: Probe this server from a country now (about 30 s). Sends the server IP
+        and ports to check-host.net. Body {"country"}.
+      url: '#probe-this-server-from-a-country-now-about-30-s-sends-the-server-ip-and-ports-to-check-hostnet-body-country'
+    - depth: 2
+      title: 'Who is signed in: role is "admin" or "sales". A sales admin sees only
+        plans and orders.'
+      url: '#who-is-signed-in-role-is-admin-or-sales-a-sales-admin-sees-only-plans-and-orders'
+    - depth: 2
+      title: 'List sales admins (main admin only): id, username and whether they have
+        a 2FA secret.'
+      url: '#list-sales-admins-main-admin-only-id-username-and-whether-they-have-a-2fa-secret'
+    - depth: 2
+      title: Create a sales admin (main admin only). Body {"username","password"} with
+        a password of 8-128 characters. Returns the admin, a one-time 2FA secret
+        and its otpauth URL.
+      url: '#create-a-sales-admin-main-admin-only-body-usernamepassword-with-a-password-of-8-128-characters-returns-the-admin-a-one-time-2fa-secret-and-its-otpauth-url'
+    - depth: 2
+      title: Delete a sales admin.
+      url: '#delete-a-sales-admin'
+    - depth: 2
+      title: Set a new password; the admin is signed out everywhere. Body
+        {"password"}.
+      url: '#set-a-new-password-the-admin-is-signed-out-everywhere-body-password'
+    - depth: 2
+      title: Issue a new 2FA secret (returned once); the old authenticator stops
+        working and the admin is signed out.
+      url: '#issue-a-new-2fa-secret-returned-once-the-old-authenticator-stops-working-and-the-admin-is-signed-out'
+    - depth: 2
       title: The shop switch and the card number / USDT address customers pay to.
       url: '#the-shop-switch-and-the-card-number--usdt-address-customers-pay-to'
     - depth: 2
@@ -40,6 +108,58 @@ _openapi:
         id: delete-a-plan-by-id-orders-already-placed-keep-their-copy-of-its-name
       - content: The newest 500 orders, pending, approved or rejected.
         id: the-newest-500-orders-pending-approved-or-rejected
+      - content: 'One page of the clients allowed on an OpenVPN or L2TP server:
+          ?kind=openvpn|l2tp&page=1&pageSize=20&search=. Returns {items,
+          total}.'
+        id: one-page-of-the-clients-allowed-on-an-openvpn-or-l2tp-server-kindopenvpnl2tppage1pagesize20search-returns-items-total
+      - content: 'Approve or reject a pending order (sales admins may call it);
+          approving creates the client and delivers it to the buyer. Body
+          {"approve": true}.'
+        id: approve-or-reject-a-pending-order-sales-admins-may-call-it-approving-creates-the-client-and-delivers-it-to-the-buyer-body-approve-true
+      - content: Delete the history of approved and rejected orders. Pending orders and
+          the bought clients stay. Sales admins may not call it.
+        id: delete-the-history-of-approved-and-rejected-orders-pending-orders-and-the-bought-clients-stay-sales-admins-may-not-call-it
+      - content: 'Open or close sales without touching payment details; sales admins may
+          call it. Body {"enabled": true}.'
+        id: open-or-close-sales-without-touching-payment-details-sales-admins-may-call-it-body-enabled-true
+      - content: 'Progress of the running (or last) customer broadcast: running, kind,
+          total, sent.'
+        id: progress-of-the-running-or-last-customer-broadcast-running-kind-total-sent
+      - content: Close sales and tell every Telegram customer the servers are being
+          changed. Body {"note"} is optional extra text.
+        id: close-sales-and-tell-every-telegram-customer-the-servers-are-being-changed-body-note-is-optional-extra-text
+      - content: Open sales, resend active configs with their remaining days and tell
+          past buyers service is back. Run on the new server after importing the
+          database.
+        id: open-sales-resend-active-configs-with-their-remaining-days-and-tell-past-buyers-service-is-back-run-on-the-new-server-after-importing-the-database
+      - content: The filter-check settings ({country, auto}) and the last result.
+        id: the-filter-check-settings-country-auto-and-the-last-result
+      - content: Country codes the check service can probe from.
+        id: country-codes-the-check-service-can-probe-from
+      - content: Set the country and whether to auto-check every 30 minutes. Body
+          {"country","auto"}.
+        id: set-the-country-and-whether-to-auto-check-every-30-minutes-body-countryauto
+      - content: Probe this server from a country now (about 30 s). Sends the server IP
+          and ports to check-host.net. Body {"country"}.
+        id: probe-this-server-from-a-country-now-about-30-s-sends-the-server-ip-and-ports-to-check-hostnet-body-country
+      - content: 'Who is signed in: role is "admin" or "sales". A sales admin sees only
+          plans and orders.'
+        id: who-is-signed-in-role-is-admin-or-sales-a-sales-admin-sees-only-plans-and-orders
+      - content: 'List sales admins (main admin only): id, username and whether they
+          have a 2FA secret.'
+        id: list-sales-admins-main-admin-only-id-username-and-whether-they-have-a-2fa-secret
+      - content: Create a sales admin (main admin only). Body {"username","password"}
+          with a password of 8-128 characters. Returns the admin, a one-time 2FA
+          secret and its otpauth URL.
+        id: create-a-sales-admin-main-admin-only-body-usernamepassword-with-a-password-of-8-128-characters-returns-the-admin-a-one-time-2fa-secret-and-its-otpauth-url
+      - content: Delete a sales admin.
+        id: delete-a-sales-admin
+      - content: Set a new password; the admin is signed out everywhere. Body
+          {"password"}.
+        id: set-a-new-password-the-admin-is-signed-out-everywhere-body-password
+      - content: Issue a new 2FA secret (returned once); the old authenticator stops
+          working and the admin is signed out.
+        id: issue-a-new-2fa-secret-returned-once-the-old-authenticator-stops-working-and-the-admin-is-signed-out
       - content: The shop switch and the card number / USDT address customers pay to.
         id: the-shop-switch-and-the-card-number--usdt-address-customers-pay-to
       - content: Replace the shop switch and payment details. Body is JSON. A blank card
@@ -55,7 +175,7 @@ export default function Layout(props) {
   return (
     <>
       {props.children}
-      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/shop/plans","method":"get"},{"path":"/panel/api/shop/plans/save","method":"post"},{"path":"/panel/api/shop/plans/{id}/del","method":"post"},{"path":"/panel/api/shop/orders","method":"get"},{"path":"/panel/api/shop/config","method":"get"},{"path":"/panel/api/shop/config","method":"post"}]} showTitle />
+      <OpenAPIPage document="./public/openapi.json" webhooks={[]} operations={[{"path":"/panel/api/shop/plans","method":"get"},{"path":"/panel/api/shop/plans/save","method":"post"},{"path":"/panel/api/shop/plans/{id}/del","method":"post"},{"path":"/panel/api/shop/orders","method":"get"},{"path":"/panel/api/clients/tunnel","method":"get"},{"path":"/panel/api/shop/orders/{id}/decide","method":"post"},{"path":"/panel/api/shop/orders/clear","method":"post"},{"path":"/panel/api/shop/enabled","method":"post"},{"path":"/panel/api/migration/status","method":"get"},{"path":"/panel/api/migration/announce","method":"post"},{"path":"/panel/api/migration/restore","method":"post"},{"path":"/panel/api/migration/filter","method":"get"},{"path":"/panel/api/migration/filter/countries","method":"get"},{"path":"/panel/api/migration/filter/config","method":"post"},{"path":"/panel/api/migration/filter/check","method":"post"},{"path":"/panel/api/shop/me","method":"get"},{"path":"/panel/api/salesAdmins","method":"get"},{"path":"/panel/api/salesAdmins/add","method":"post"},{"path":"/panel/api/salesAdmins/{id}/del","method":"post"},{"path":"/panel/api/salesAdmins/{id}/password","method":"post"},{"path":"/panel/api/salesAdmins/{id}/reset2fa","method":"post"},{"path":"/panel/api/shop/config","method":"get"},{"path":"/panel/api/shop/config","method":"post"}]} showTitle />
     </>
   );
 }

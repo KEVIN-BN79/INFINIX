@@ -49,6 +49,7 @@ export function useTrafficMap(search: string, paused: boolean) {
     setLog((prev) => appendLog(prev, event, now, tagsRef.current));
   }, []);
   useWebSocket({ traffic: onTraffic });
+  const clearLog = useCallback(() => setLog([]), []);
 
   const config = configQuery.data;
   const topology = useMemo(
@@ -73,6 +74,7 @@ export function useTrafficMap(search: string, paused: boolean) {
   return {
     topology,
     log,
+    clearLog,
     fetched: !inboundsQuery.isPending && !configQuery.isPending,
     fetchError: error ? error.message : '',
     refetch: () => Promise.all([inboundsQuery.refetch(), configQuery.refetch()]),

@@ -20042,6 +20042,36 @@
         }
       }
     },
+    "/panel/api/shop/orders/clear": {
+      "post": {
+        "tags": [
+          "Telegram Shop"
+        ],
+        "summary": "Delete the history of approved and rejected orders. Pending orders and the bought clients stay. Sales admins may not call it.",
+        "operationId": "post_panel_api_shop_orders_clear",
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean"
+                    },
+                    "msg": {
+                      "type": "string"
+                    },
+                    "obj": {}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/panel/api/shop/enabled": {
       "post": {
         "tags": [

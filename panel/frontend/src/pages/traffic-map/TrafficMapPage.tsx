@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { ConfigProvider, Layout, Result, Spin } from 'antd';
-import { CirclePause, CirclePlay, Globe, LogIn, Network, Server } from 'lucide-react';
+import { CirclePause, CirclePlay, Eraser, Globe, LogIn, Network, Server } from 'lucide-react';
 
 import { Alert } from '@/components/shadcn/alert';
 import { Badge } from '@/components/shadcn/badge';
@@ -49,7 +49,7 @@ export default function TrafficMapPage() {
   const [scope, setScope] = useState<LogScope | 'all'>('all');
   const boardRef = useRef<HTMLDivElement>(null);
 
-  const { topology, log, fetched, fetchError, refetch, outboundStatsOff } = useTrafficMap(
+  const { topology, log, clearLog, fetched, fetchError, refetch, outboundStatsOff } = useTrafficMap(
     search,
     paused,
   );
@@ -349,17 +349,23 @@ export default function TrafficMapPage() {
                         </>
                       }
                       action={
-                        <Segmented
-                          aria-label={t('pages.trafficMap.direction')}
-                          value={scope}
-                          onValueChange={setScope}
-                          options={[
-                            { value: 'all' as const, label: t('all') },
-                            { value: 'inbound' as const, label: scopeNames.inbound },
-                            { value: 'outbound' as const, label: scopeNames.outbound },
-                            { value: 'node' as const, label: scopeNames.node },
-                          ]}
-                        />
+                        <>
+                          <Segmented
+                            aria-label={t('pages.trafficMap.direction')}
+                            value={scope}
+                            onValueChange={setScope}
+                            options={[
+                              { value: 'all' as const, label: t('all') },
+                              { value: 'inbound' as const, label: scopeNames.inbound },
+                              { value: 'outbound' as const, label: scopeNames.outbound },
+                              { value: 'node' as const, label: scopeNames.node },
+                            ]}
+                          />
+                          <Button variant="outline" disabled={log.length === 0} onClick={clearLog}>
+                            <Eraser aria-hidden />
+                            {t('clear')}
+                          </Button>
+                        </>
                       }
                     />
                     <DataTable

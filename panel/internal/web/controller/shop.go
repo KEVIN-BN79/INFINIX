@@ -24,6 +24,7 @@ func NewShopController(g *gin.RouterGroup) *ShopController {
 	g.POST("/plans/:id/del", a.delPlan)
 	g.GET("/orders", a.orders)
 	g.POST("/orders/:id/decide", a.decideOrder)
+	g.POST("/orders/clear", a.clearOrders)
 	g.GET("/me", a.me)
 	g.GET("/config", a.config)
 	g.POST("/config", a.setConfig)
@@ -61,6 +62,11 @@ func (a *ShopController) delPlan(c *gin.Context) {
 func (a *ShopController) orders(c *gin.Context) {
 	orders, err := a.shop.ListOrders(500)
 	jsonObj(c, orders, err)
+}
+
+// clearOrders is the main admin's alone: salesAPIAllowed leaves it out, so sales staff cannot erase their record.
+func (a *ShopController) clearOrders(c *gin.Context) {
+	jsonMsg(c, I18nWeb(c, "pages.shop.deleted"), a.shop.ClearOrders())
 }
 
 // me tells the page who is looking, so a sales admin is not shown payment settings.

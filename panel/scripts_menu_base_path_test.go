@@ -94,6 +94,7 @@ func TestMenuWebBasePath(t *testing.T) {
 red= green= yellow= blue= plain=
 xui_folder=$TEST_MENU_CLI_DIR
 restart() { echo restart >> "$TEST_MENU_DIR/events"; }
+nginx_sync() { :; }
 gen_random_string() {
     [[ "$1" == 18 ]] || return 1
     echo random >> "$TEST_MENU_DIR/random"
@@ -101,7 +102,7 @@ gen_random_string() {
     printf '%s\n' "$TEST_MENU_RANDOM_VALUE"
 }
 `
-	for _, name := range []string{"normalize_menu_webbasepath", "confirm_menu_webbasepath", "read_menu_webbasepath", "decoy_url", "reset_webbasepath"} {
+	for _, name := range []string{"normalize_menu_webbasepath", "confirm_menu_webbasepath", "read_menu_webbasepath", "nginx_panel_url", "reset_webbasepath"} {
 		definition := menuBasePathFunction(source, name)
 		if definition == "" && name == "reset_webbasepath" {
 			t.Fatal("menu option 8 handler is missing")

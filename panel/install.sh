@@ -2215,4 +2215,8 @@ install_openvpn
 install_l2tp
 migrate_legacy_docker_panel
 install_x-ui $1
+# An nginx that already forwards to the panel has the address people really open.
+/usr/bin/infinix nginx-sync > /dev/null 2>&1
+proxy_url=$(/usr/bin/infinix panel-url 2> /dev/null | grep -E '^https?://')
+[[ -z "${proxy_url}" ]] || echo -e "${green}Access URL through nginx: ${proxy_url}${plain}"
 offer_decoy_site

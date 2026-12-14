@@ -107,4 +107,10 @@ describe('i18n keys', () => {
       expect(orphans, `${file} has keys absent from en-US:\n  ${orphans.join('\n  ')}`).toEqual([]);
     }
   });
+
+  // i18next runs with single braces, so "{{id}}" rendered as a stray "}" instead of the value.
+  it.each(readdirSync(translationDir))('%s has no double-brace frontend placeholder', (file) => {
+    const text = readFileSync(join(translationDir, file), 'utf8');
+    expect(text.match(/\{\{[a-z]\w*\}\}/g)).toBeNull();
+  });
 });

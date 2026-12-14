@@ -204,6 +204,13 @@ func (s *ShopService) ListOrders(limit int) ([]model.ShopOrder, error) {
 	return orders, database.GetDB().Order("id desc").Limit(limit).Find(&orders).Error
 }
 
+// ClearOrders deletes the decided orders and keeps the waiting ones. An approved order
+// without a client is still being fulfilled, and a failure puts it back to pending.
+func (s *ShopService) ClearOrders() error {
+	return database.GetDB().Where("status = ? OR (status = ? AND client_email <> '')", "rejected", "approved").
+		Delete(&model.ShopOrder{}).Error
+}
+
 // claim moves a pending order to status; only one admin's tap can win it.
 func (s *ShopService) claim(id int, status string) (*model.ShopOrder, error) {
 	res := database.GetDB().Model(&model.ShopOrder{}).Where("id = ? AND status = ?", id, "pending").

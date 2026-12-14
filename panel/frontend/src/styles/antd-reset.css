@@ -1,0 +1,3 @@
+/* Layered as in shadcn.css: vendor CSS is one chunk for every page, and an unlayered reset there
+   beats the button colours of the panel. */
+@import 'antd/dist/reset.css' layer(reset);

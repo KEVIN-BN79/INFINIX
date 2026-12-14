@@ -1268,7 +1268,7 @@
       "inboundTagsHint": "تتم المطابقة حسب وسم الاتصال الوارد. القائمة الفارغة لا تستورد أي اتصال.",
       "inboundTagsPlaceholder": "حمّل الاتصالات الواردة وحددها",
       "loadInbounds": "تحميل الاتصالات الواردة من العقدة",
-      "inboundsLoaded": "تم تحميل {{count}} اتصال وارد",
+      "inboundsLoaded": "تم تحميل {count} اتصال وارد",
       "inboundsLoadFailed": "فشل تحميل الاتصالات الواردة",
       "enable": "مفعل",
       "status": "الحالة",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "مسح السجل",
+      "clearOrdersConfirm": "هل تريد مسح سجل الطلبات؟",
+      "clearOrdersHint": "تُحذف الطلبات المقبولة والمرفوضة نهائيًا. تبقى الطلبات المنتظرة والعملاء وإعداداتهم. المشتري السابق الذي حُذف حسابه لن يتلقى إشعارات المتجر بعد الآن."
     },
     "help": {
       "title": "دليل اللوحة",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "المتجر",
-          "body": "بِع الخطط عبر بوت تيليجرام. أدخل رقم بطاقتك و/أو عنوان USDT (تيثر)، ثم أضف خططًا: البروتوكول (V2Ray أو OpenVPN أو L2TP أو الكل) والحركة والأيام وحد IP والسعر. يختار العميل خطة في البوت بالأمر /buy ويدفع ويرسل الإيصال؛ يوافق المسؤول في البوت فيُنشأ الحساب ويُرسل للعميل تلقائيًا. تظهر كل الطلبات هنا."
+          "body": "بِع الخطط عبر بوت تيليجرام. أدخل رقم بطاقتك و/أو عنوان USDT (تيثر)، ثم أضف خططًا: البروتوكول (V2Ray أو OpenVPN أو L2TP أو الكل) والحركة والأيام وحد IP والسعر. يختار العميل خطة في البوت بالأمر /buy ويدفع ويرسل الإيصال؛ يوافق المسؤول في البوت فيُنشأ الحساب ويُرسل للعميل تلقائيًا. تظهر كل الطلبات هنا. يحذف \"مسح السجل\" الطلبات المقبولة والمرفوضة، وتبقى الطلبات المنتظرة والعملاء. المدير الرئيسي وحده يمكنه ذلك."
         },
         "outbounds": {
           "title": "الاتصالات الصادرة",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "المظهر والتنقل",
+          "body": "استخدم زر السمة في الشريط الجانبي للتبديل بين الفاتح والداكن والداكن الفائق والنظام. اضغط Ctrl+K (أو ⌘K على ماك) للبحث والانتقال إلى أي صفحة. ثبّت الشريط الجانبي ليبقى مفتوحًا. في صفحة العملاء يمكنك اختيار الأعمدة الظاهرة. تستخدم اللوحة خط Vazirmatn العريض في كل اللغات وتعمل على الهاتف أيضًا."
+        },
+        "trafficMap": {
+          "title": "خريطة الترافيك",
+          "body": "صورة حية للترافيك المار عبر هذا الخادم: الاتصالات الواردة في جهة، وهذا الخادم في الوسط، وخوادم الوجهة في الجهة الأخرى، مع السرعة الحالية في الاتجاهين. يعرض الجدول أدناه أحدث الترافيك مع النفق والعملاء الأكثر استهلاكًا والحجم والسرعة. يمكنك التصفية حسب الاتجاه أو البحث أو الإيقاف المؤقت للقراءة. علامة \"~\" بجانب العميل تعني أنه كان على عدة اتصالات واردة في الوقت نفسه، فالحجم هو المجموع. إذا لم تعرض خوادم الوجهة أي ترافيك فشغّل إحصائيتي الصادر في إعدادات Xray؛ الحفظ يعيد تشغيل Xray. زر \"مسح\" يفرغ هذا الجدول وتبدأ القائمة من جديد؛ لا يتغير استهلاك العملاء ولا حصصهم."
+        },
+        "shopTeam": {
+          "title": "فريق المبيعات والدعم",
+          "body": "في صفحة المتجر يمكنك إضافة مديري مبيعات: حسابات تفتح المتجر فقط ولا ترى بيانات الدفع ولا تغيّرها. عند تفعيل المصادقة الثنائية يستخدم كل منهم رمزه الخاص. يمكن قبول الطلبات أو رفضها في اللوحة أو تيليجرام أو ديسكورد، وفتح المبيعات أو إغلاقها من الأماكن نفسها؛ أدخل معرّفات تيليجرام وديسكورد لمديري المبيعات في إعدادات البوتات.\nمحادثة الدعم: يضغط العميل على \"الدعم\" في بوت تيليجرام ويكتب رسالته. يرد المديرون أو يغلقون المحادثة أو يحذفونها في تيليجرام، أو في ديسكورد بالأوامر !tickets و !reply و !close و !delete."
+        },
+        "decoy": {
+          "title": "موقع التمويه",
+          "body": "يخفي اللوحة خلف موقع عادي المظهر على نطاقك. شغّل الأمر infinix decoy على الخادم، وأدخل نطاقًا يشير إليه، واختر منفذ HTTPS. يرى الزوار الموقع فقط، وتفتح اللوحة على العنوان نفسه متبوعًا بمسارك السري، لذا عيّن مسار اللوحة أولًا. يمكنك أيضًا إغلاق منفذ اللوحة نفسها لتصبح متاحة عبر الموقع فقط. شغّل الأمر نفسه مرة أخرى لإعادة بنائه أو إزالته."
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

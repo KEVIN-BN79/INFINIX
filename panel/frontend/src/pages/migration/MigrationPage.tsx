@@ -276,7 +276,7 @@ export default function MigrationPage() {
                   <div className="tw:flex tw:flex-wrap tw:items-center tw:gap-4">
                     <Select
                       aria-label={t('pages.migration.fCountry')}
-                      className="tw:w-36"
+                      className="tw:min-w-36 tw:whitespace-nowrap"
                       placeholder={t('pages.migration.fCountry')}
                       value={country}
                       options={countries.map((c) => ({ value: c, label: c.toUpperCase() }))}

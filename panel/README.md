@@ -13,6 +13,8 @@
 | <img src="../screenshots/panel/panel-dark-clients.png" alt="Clients"> | <img src="../screenshots/panel/panel-dark-nodes.png" alt="Nodes"> |
 | **Routing · مسیریابی** | **Settings · تنظیمات** |
 | <img src="../screenshots/panel/panel-dark-routing.png" alt="Routing"> | <img src="../screenshots/panel/panel-dark-settings.png" alt="Settings"> |
+| **Traffic map · نقشهٔ ترافیک** | **Migration · مهاجرت** |
+| <img src="../screenshots/panel/panel-dark-traffic-map.png" alt="Traffic map"> | <img src="../screenshots/panel/panel-dark-migration.png" alt="Migration"> |
 
 <details>
 <summary>Light theme · تم روشن</summary>
@@ -84,6 +86,7 @@ Type `infinix` for the full menu, or use a subcommand:
 | `infinix log` | panel logs |
 | `infinix banlog` | Fail2ban (IP limit) ban log |
 | `infinix update` | update to the latest release (users and settings are kept) |
+| `infinix decoy` | set up or remove the decoy website that hides the panel |
 | `infinix update-all-geofiles` | update the geoip / geosite files |
 | `infinix migrateDB [file]` | convert the SQLite database `.db` ↔ `.dump` |
 | `infinix install` | run the installer again |
@@ -204,6 +207,7 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 | `infinix log` | لاگ‌های پنل |
 | `infinix banlog` | لاگ مسدودسازی Fail2ban (محدودیت IP) |
 | `infinix update` | آپدیت به آخرین نسخه (کاربران و تنظیمات حفظ می‌شوند) |
+| `infinix decoy` | ساخت یا حذف سایت پوششی که پنل را پنهان می‌کند |
 | `infinix update-all-geofiles` | آپدیت فایل‌های geoip و geosite |
 | `infinix migrateDB [file]` | تبدیل دیتابیس SQLite بین `.db` و `.dump` |
 | `infinix install` | اجرای دوباره نصب |

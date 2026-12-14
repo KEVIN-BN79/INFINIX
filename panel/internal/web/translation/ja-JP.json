@@ -1268,7 +1268,7 @@
       "inboundTagsHint": "インバウンドタグで照合します。何も選択しない場合はインポートされません。",
       "inboundTagsPlaceholder": "インバウンドを読み込んで選択",
       "loadInbounds": "ノードからインバウンドを読み込む",
-      "inboundsLoaded": "{{count}}件のインバウンドを読み込みました",
+      "inboundsLoaded": "{count}件のインバウンドを読み込みました",
       "inboundsLoadFailed": "インバウンドを読み込めませんでした",
       "enable": "有効",
       "status": "ステータス",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "履歴を消去",
+      "clearOrdersConfirm": "注文履歴を消去しますか？",
+      "clearOrdersHint": "承認済みと拒否済みの注文は完全に削除されます。保留中の注文、クライアント、その設定は残ります。クライアントがすでに削除された過去の購入者には、ショップのお知らせが届かなくなります。"
     },
     "help": {
       "title": "パネルガイド",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "ショップ",
-          "body": "Telegram ボットでプランを販売します。カード番号や USDT（テザー）アドレスを入力し、プラン（プロトコル：V2Ray、OpenVPN、L2TP、すべて／容量／日数／IP 制限／価格）を追加します。顧客はボットで /buy からプランを選び、支払って領収書を送ります。管理者がボットで承認すると、アカウントが自動で作成され顧客に送信されます。すべての注文はここに表示されます。"
+          "body": "Telegram ボットでプランを販売します。カード番号や USDT（テザー）アドレスを入力し、プラン（プロトコル：V2Ray、OpenVPN、L2TP、すべて／容量／日数／IP 制限／価格）を追加します。顧客はボットで /buy からプランを選び、支払って領収書を送ります。管理者がボットで承認すると、アカウントが自動で作成され顧客に送信されます。すべての注文はここに表示されます。「履歴を消去」は承認済みと拒否済みの注文を削除します。保留中の注文とクライアントは残ります。実行できるのはメイン管理者だけです。"
         },
         "outbounds": {
           "title": "アウトバウンド",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "外観とナビゲーション",
+          "body": "サイドバーのテーマボタンで、ライト、ダーク、ウルトラダーク、システムを切り替えます。Ctrl+K（Mac は ⌘K）で検索し、どのページへも移動できます。サイドバーは固定すると開いたままになります。クライアントページでは表示する列を選べます。パネルはすべての言語で Vazirmatn Bold を使い、スマートフォンでも動作します。"
+        },
+        "trafficMap": {
+          "title": "トラフィックマップ",
+          "body": "このサーバーを通るトラフィックをリアルタイムで表示します。片側にインバウンド、中央にこのサーバー、反対側に宛先サーバーが並び、双方向の現在の速度が分かります。下の表には最新のトラフィックが、トンネル、使用量の多いクライアント、サイズ、速度とともに並びます。方向での絞り込み、検索、一時停止ができます。クライアント横の「~」は同時に複数のインバウンドを使っていたことを示し、サイズは合計です。宛先サーバーにトラフィックが出ない場合は、Xray 設定でアウトバウンド統計を両方オンにしてください。保存すると Xray が再起動します。「クリア」ボタンはこの表を空にして一覧を最初から始めます。クライアントの使用量や上限は変わりません。"
+        },
+        "shopTeam": {
+          "title": "販売チームとサポート",
+          "body": "ショップページで販売管理者を追加できます。このアカウントはショップだけを開け、支払い情報の閲覧や変更はできません。二要素認証がオンの場合、各自が自分のコードを使います。注文はパネル、Telegram、Discord で承認または拒否でき、販売の開始と停止も同じ場所から行えます。販売管理者の Telegram と Discord の ID はボット設定に入力します。\nサポートチャット：お客様は Telegram ボットで「サポート」を押してメッセージを書きます。管理者は Telegram、または Discord の !tickets、!reply、!close、!delete で返信、終了、削除します。"
+        },
+        "decoy": {
+          "title": "おとりサイト",
+          "body": "ドメイン上の普通に見えるウェブサイトの裏にパネルを隠します。サーバーで infinix decoy を実行し、このサーバーを指すドメインを入力して HTTPS ポートを選びます。訪問者にはサイトだけが見え、パネルは同じアドレスに秘密のパスを付けると開きます。先にパネルのパスを設定してください。パネル自身のポートを閉じ、サイト経由だけで開けるようにもできます。再構築や削除は同じコマンドをもう一度実行します。"
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

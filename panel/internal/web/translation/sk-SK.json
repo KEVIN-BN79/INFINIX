@@ -1389,7 +1389,7 @@
       "inboundTagsHint": "Výber sa páruje podľa značky vstupu. Prázdny výber neimportuje nič.",
       "inboundTagsPlaceholder": "Načítajte a vyberte vstupy",
       "loadInbounds": "Načítať vstupy zo servera",
-      "inboundsLoaded": "Načítané vstupy: {{count}}",
+      "inboundsLoaded": "Načítané vstupy: {count}",
       "inboundsLoadFailed": "Nepodarilo sa načítať vstupy",
       "enable": "Zapnutý",
       "status": "Stav",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "Vymazať históriu",
+      "clearOrdersConfirm": "Vymazať históriu objednávok?",
+      "clearOrdersHint": "Schválené a zamietnuté objednávky sa natrvalo odstránia. Čakajúce objednávky, klienti a ich konfigurácie zostanú. Bývalý kupujúci, ktorého klient už bol odstránený, nebude dostávať oznámenia obchodu."
     },
     "help": {
       "title": "Príručka panela",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "Obchod",
-          "body": "Predávajte plány cez Telegram bota. Zadajte číslo karty a/alebo adresu USDT (Tether) a pridajte plány: protokol (V2Ray, OpenVPN, L2TP alebo všetky), prevádzku, dni, limit IP a cenu. Zákazník vyberie plán v bote príkazom /buy, zaplatí a pošle doklad; správca ho v bote schváli a účet sa automaticky vytvorí a odošle. Všetky objednávky sú tu."
+          "body": "Predávajte plány cez Telegram bota. Zadajte číslo karty a/alebo adresu USDT (Tether) a pridajte plány: protokol (V2Ray, OpenVPN, L2TP alebo všetky), prevádzku, dni, limit IP a cenu. Zákazník vyberie plán v bote príkazom /buy, zaplatí a pošle doklad; správca ho v bote schváli a účet sa automaticky vytvorí a odošle. Všetky objednávky sú tu. „Vymazať históriu“ odstráni schválené a zamietnuté objednávky; čakajúce objednávky a klienti zostanú. Môže to urobiť iba hlavný správca."
         },
         "outbounds": {
           "title": "Outbounds",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "Vzhľad a navigácia",
+          "body": "Tlačidlom témy v bočnom menu prepínate medzi témami Svetlá, Tmavá, Ultra tmavá a Systém. Stlačením Ctrl+K (⌘K na Macu) vyhľadáte a otvoríte ktorúkoľvek stránku. Pripnite bočné menu, aby zostalo otvorené. Na stránke klientov si vyberiete zobrazené stĺpce. Panel používa písmo Vazirmatn Bold vo všetkých jazykoch a funguje aj na telefóne."
+        },
+        "trafficMap": {
+          "title": "Mapa prevádzky",
+          "body": "Živý obraz prevádzky prechádzajúcej týmto serverom: vstupy na jednej strane, tento server v strede a cieľové servery na druhej, s aktuálnou rýchlosťou v oboch smeroch. Tabuľka nižšie zobrazuje najnovšiu prevádzku s tunelom, najaktívnejšími klientmi, objemom a rýchlosťou. Môžete ju filtrovať podľa smeru, prehľadávať alebo pozastaviť. Znak „~“ pri klientovi znamená, že bol naraz na viacerých vstupoch, takže objem je celkový. Ak cieľové servery neukazujú prevádzku, zapnite obe štatistiky výstupov v nastaveniach Xray; uloženie reštartuje Xray. Tlačidlo „Vyčistiť“ vyprázdni túto tabuľku a zoznam začne odznova; spotreba ani limity klientov sa nemenia."
+        },
+        "shopTeam": {
+          "title": "Predajný tím a podpora",
+          "body": "Na stránke obchodu môžete pridať správcov predaja: účty, ktoré otvoria iba obchod a nikdy nevidia ani nemenia platobné údaje. Pri zapnutom dvojfaktorovom prihlásení používa každý vlastný kód. Objednávky možno schváliť alebo zamietnuť v paneli, v Telegrame alebo v Discorde a na tých istých miestach otvoriť či zatvoriť predaj; ID správcov predaja pre Telegram a Discord zadajte v nastaveniach botov.\nChat podpory: zákazník klepne v Telegram bote na „Podpora“ a napíše. Správcovia odpovedajú, zatvárajú alebo mažú chat v Telegrame alebo v Discorde príkazmi !tickets, !reply, !close a !delete."
+        },
+        "decoy": {
+          "title": "Krycia webstránka",
+          "body": "Skryje panel za bežne vyzerajúcu webstránku na vašej doméne. Na serveri spustite infinix decoy, zadajte doménu smerujúcu na tento server a vyberte port HTTPS. Návštevníci vidia iba stránku; panel sa otvorí na tej istej adrese s vašou tajnou cestou, preto najprv nastavte cestu panela. Môžete zatvoriť aj vlastný port panela, aby bol dostupný iba cez webstránku. Na opätovné vytvorenie alebo odstránenie spustite rovnaký príkaz znova."
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

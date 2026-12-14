@@ -47,6 +47,14 @@ panel.example.com {
 ## Tips
 
 - Keep the panel's **web base path** even behind a proxy; defense in depth.
+- On a Linux install with systemd, the panel keeps Nginx in step with itself. After a change of the
+  panel port, web base path or certificate, `infinix nginx-sync` runs on its own and updates every
+  Nginx file that forwards to `127.0.0.1:<panel port>`. A backup stays in
+  `/etc/infinix/nginx-backup`, and the old file returns if `nginx -t` rejects the new one. If you
+  install Nginx after the panel, run `infinix nginx-sync` once.
+- `infinix settings` shows the public address behind Nginx, not the panel's local port.
+- If the panel has its own certificate, use `proxy_pass https://127.0.0.1:<port>;`. With `http://`
+  the panel answers `502` and says so.
 - If you terminate TLS at the proxy, you may want `XUI_SKIP_HSTS=true` on the
   panel — see the [environment variables reference](/docs/reference/env-vars).
 - Proxy the [subscription](/docs/config/subscription) server too, so its contents

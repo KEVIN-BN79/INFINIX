@@ -57,11 +57,12 @@ func TestCommittedLocalDepletionReplacesOnlyTheRunningCore(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("the fake core is a shell script")
 	}
-	t.Run("restart enabled", func(t *testing.T) { checkCommittedLocalDepletion(t, true) })
-	t.Run("restart disabled and ordinary restarts enabled", func(t *testing.T) { checkCommittedLocalDepletion(t, false) })
+	t.Run("restart enabled", func(t *testing.T) { checkCommittedLocalDepletion(t, true, false) })
+	t.Run("restart disabled and ordinary restarts enabled", func(t *testing.T) { checkCommittedLocalDepletion(t, false, false) })
+	t.Run("found while a reconcile holds the lock", func(t *testing.T) { checkCommittedLocalDepletion(t, false, true) })
 }
 
-func checkCommittedLocalDepletion(t *testing.T, restart bool) {
+func checkCommittedLocalDepletion(t *testing.T, restart, duringReconcile bool) {
 	t.Helper()
 	setupConflictDB(t)
 	setRestartOnClientDisable(t, !restart)
@@ -125,11 +126,24 @@ func checkCommittedLocalDepletion(t *testing.T, restart bool) {
 		Updates(map[string]any{"enable": true, "total": 10, "up": 10}).Error; err != nil {
 		t.Fatal(err)
 	}
-	if _, disabled, err := (&InboundService{}).AddTraffic(nil, nil); err != nil || !disabled {
+	xraySvc := new(XrayService)
+	if duringReconcile {
+		StartTrafficWriter()
+		t.Cleanup(StopTrafficWriter)
+		done := make(chan error, 1)
+		go func() { done <- xraySvc.RestartXray(false) }()
+		select {
+		case err := <-done:
+			if err != nil {
+				t.Fatal(err)
+			}
+		case <-time.After(20 * time.Second):
+			t.Fatal("the reconcile and the traffic writer deadlocked")
+		}
+	} else if _, disabled, err := (&InboundService{}).AddTraffic(nil, nil); err != nil || !disabled {
 		t.Fatalf("depletion disabled = %t, error %v", disabled, err)
 	}
 
-	xraySvc := new(XrayService)
 	xraySvc.ApplyPendingDepletionRestart()
 	if len(applied) != 1 {
 		t.Fatal("depletion did not remove the client through the running core API")

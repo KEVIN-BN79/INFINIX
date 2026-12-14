@@ -181,7 +181,8 @@ export class PromiseUtil {
     });
   }
 
-  // After the restart delay, polls a same-origin target until it answers below 500; false on
+  // After the restart delay, polls a same-origin target until it answers below 500 and not 404
+  // (nginx in front still on the old path); false on
   // timeout. connect-src 'self' blocks every other origin, so such a target gets the delay only.
   static async waitForPanel(
     url: string,
@@ -199,7 +200,7 @@ export class PromiseUtil {
           mode: 'same-origin',
           signal: AbortSignal.timeout(Math.max(interval, 1000)),
         });
-        if (res.type === 'opaqueredirect' || res.status < 500) return true;
+        if (res.type === 'opaqueredirect' || (res.status < 500 && res.status !== 404)) return true;
       } catch {
         /* not listening yet */
       }

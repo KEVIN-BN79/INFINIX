@@ -1268,7 +1268,7 @@
       "inboundTagsHint": "依入站標籤比對。空白選取不會匯入任何入站。",
       "inboundTagsPlaceholder": "載入並選取入站",
       "loadInbounds": "從節點載入入站",
-      "inboundsLoaded": "已載入 {{count}} 個入站",
+      "inboundsLoaded": "已載入 {count} 個入站",
       "inboundsLoadFailed": "載入入站失敗",
       "enable": "已啟用",
       "status": "狀態",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "清除歷史",
+      "clearOrdersConfirm": "清除訂單歷史？",
+      "clearOrdersHint": "已核准和已拒絕的訂單將被永久刪除。等待中的訂單、客戶端及其設定會保留。客戶端已被刪除的舊買家將不再收到商店通知。"
     },
     "help": {
       "title": "面板指南",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "商店",
-          "body": "透過 Telegram 機器人販售方案。填寫銀行卡號和/或 USDT（泰達幣）地址，然後新增方案：協定（V2Ray、OpenVPN、L2TP 或全部）、流量、天數、IP 限制和價格。顧客在機器人中以 /buy 選擇方案、付款並傳送憑證；管理員在機器人中核准後，帳號會自動建立並傳送給顧客。所有訂單都列在這裡。"
+          "body": "透過 Telegram 機器人販售方案。填寫銀行卡號和/或 USDT（泰達幣）地址，然後新增方案：協定（V2Ray、OpenVPN、L2TP 或全部）、流量、天數、IP 限制和價格。顧客在機器人中以 /buy 選擇方案、付款並傳送憑證；管理員在機器人中核准後，帳號會自動建立並傳送給顧客。所有訂單都列在這裡。「清除歷史」會刪除已核准和已拒絕的訂單；等待中的訂單和客戶端會保留。只有主管理員可以執行。"
         },
         "outbounds": {
           "title": "出站",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "外觀與導覽",
+          "body": "使用側邊欄的主題按鈕在淺色、深色、極致深色和跟隨系統之間切換。按 Ctrl+K（Mac 為 ⌘K）可搜尋並跳到任何頁面。固定側邊欄可讓它保持展開。在客戶端頁面可以選擇顯示哪些欄位。面板在所有語言下都使用 Vazirmatn Bold 字型，也可在手機上使用。"
+        },
+        "trafficMap": {
+          "title": "流量地圖",
+          "body": "即時顯示經過本伺服器的流量：一側是入站，中間是本伺服器，另一側是目標伺服器，並顯示雙向的目前速度。下方表格列出最新流量及其隧道、最活躍的客戶端、大小和速度。可以依方向篩選、搜尋，或暫停以便閱讀。客戶端旁的「~」表示它同時使用多個入站，因此大小為總量。如果目標伺服器沒有顯示流量，請在 Xray 設定中開啟兩項出站統計；儲存會重新啟動 Xray。「清除」按鈕會清空此表並重新開始記錄；客戶端的用量和配額不變。"
+        },
+        "shopTeam": {
+          "title": "銷售團隊與客服",
+          "body": "在商店頁面可以新增銷售管理員：這種帳號只能開啟商店，不能查看或修改收款資訊。啟用兩步驟驗證後，每人使用自己的驗證碼。訂單可以在面板、Telegram 或 Discord 中核准或拒絕，也可以在這些地方開啟或關閉銷售；請在機器人設定中填寫銷售管理員的 Telegram 和 Discord ID。\n客服聊天：客戶在 Telegram 機器人中點「客服」並留言。管理員可以在 Telegram 中，或在 Discord 中用 !tickets、!reply、!close 和 !delete 回覆、關閉或刪除聊天。"
+        },
+        "decoy": {
+          "title": "偽裝網站",
+          "body": "把面板隱藏在您網域上一個外觀普通的網站後面。在伺服器上執行 infinix decoy，輸入指向該伺服器的網域並選擇一個 HTTPS 連接埠。訪客只能看到網站；在同一網址後加上您的秘密路徑即可開啟面板，因此請先設定面板路徑。您還可以關閉面板自身的連接埠，使其只能透過網站存取。再次執行同一指令即可重建或移除。"
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

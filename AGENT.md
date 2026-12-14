@@ -20,7 +20,7 @@ INFINIX Panel is a web panel for running and managing [Xray-core](https://github
 servers: inbounds, clients, traffic quotas, expiry dates, subscriptions, multi-node,
 routing, Telegram / Discord / WeChat bots and alerts, email alerts, a Telegram shop and a
 REST + MCP API. It is a rebranded fork of 3x-ui (GPL-3.0). Current version: see
-`internal/config/version` (3.17.0 at the time of writing).
+`internal/config/version` (3.17.1 at the time of writing).
 
 The Go backend is the source of truth. It stores inbounds, clients and settings in a DB,
 renders an Xray JSON config from that state, supervises the Xray child process and exposes
@@ -377,9 +377,13 @@ Later additions (all hook-based, so the bots never import each other):
 - Delivery (`tgbot_shop.go` `sendShopOutcome`): v2ray/all = one photo message, QR first and the delivery text as its caption (<=1024 runes, else text then QR); `all` = a single subscription link that holds every service; `openvpn` = text (link + login) then the `.ovpn` file, no QR; `l2tp` = link only, no QR/login. Account creation is per plan kind (`shop.go` `fulfil`).
 - Subscription link host (`buildSubscriptionURLs`): subDomain, webDomain, domain read from the sub cert, from the web cert, then public IP. Port/path always the sub's, never the panel's base path.
 - Panel can approve/reject orders: `POST /panel/api/shop/orders/:id/decide {approve}` (admin and sales; whitelisted in `salesAPIAllowed`), same `ShopService.Decide` the bots use.
+- `POST /panel/api/shop/orders/clear` (main admin only, not in `salesAPIAllowed`) deletes decided orders. It keeps `pending` rows and `approved` rows without a `client_email`: those are mid-`fulfil` and may fall back to pending.
+- **Lock order.** `restartXrayFrom` holds the package `lock` (`service/xray.go`) and waits for the traffic writer (`GetXrayConfig` calls `AddTraffic`). Code that runs on the writer must never block on that `lock`; use `TryLock` or a compare-and-swap (`DropInboundUsers`).
+- **One password per client.** Trojan, MASQUE, TUIC and Shadowsocks share `clients.password`. Shadowsocks 2022 needs a base64 key of the exact size, so `mintShadowsocksKeyFirst` runs before any other protocol mints one; `GetXrayConfig` leaves out a client whose key is invalid, because the core refuses to start over one.
+- **nginx in front of the panel** (`infinix.sh`): `nginx_sync` compares the current port, base path and scheme with `/etc/infinix/nginx.state`, rewrites the decoy site (`decoy_sync`) or the administrator's own configuration (`nginx_follow`, backup in `/etc/infinix/nginx-backup`, restored when `nginx -t` fails) and reloads. The panel's sandbox cannot write `/etc/nginx`, so `markPanelStarted` (`main.go`) touches `/etc/infinix/panel.started` and the `infinix-nginx.path` unit runs `infinix nginx-sync`. `nginx_panel_url` / `infinix panel-url` print the public address; use them instead of building one from the panel port. Tests: `scripts_nginx_test.go`.
 - OpenVPN CA is mirrored into setting `openvpnPki` (`openvpn.PKILoad/PKISave`, wired in `service/openvpn_pki_store.go`); the stored copy wins on `EnsurePKI`, so a DB backup/migration keeps customers' profiles valid.
 - OpenVPN/L2TP pages re-read settings + clients on open and every 30 s while nothing is unsaved (bots add users behind the page's back); the server status refreshes every 10 s.
-- Help page has a "migration" section (`pages.help.sections.migration`).
+- Help page (`pages/help/HelpPage.tsx`, `HELP_SECTIONS`): one collapsible section per feature, text in `pages.help.sections.<id>.{title,body}` in all 14 locales. A user-visible feature needs a section here; 3.17.1 added `appearance`, `trafficMap`, `shopTeam` and `decoy`.
 - Customer bot menu: one row per bought config (`screenClientHome`); tapping opens `screenClientLinks`, or `screenTunnelInfo` (`screen_client_tunnel.go`) for OpenVPN/L2TP-only configs (login/PSK in `<code>`, `.ovpn` file). "Get one" and invite-link buttons are gone. Every config screen has a one-tap copy button (`copySubRow`, Telegram `copy_text`).
 - Sales reopen: `ShopService.setEnabled(true, true)` also notices past buyers (`MigrationReopened`); migration restore passes false (own notice).
 - Filter freeze (`service/filter_freeze.go`): a blocked check snapshots usage and sets `filterFreeze`; `disableInvalidClients` skips while `IsFrozen()`; `Unfreeze` (on migration restore or when the block lifts) adds the elapsed days (ceil) and used bytes back, also for clients with no inbound. State lives in the DB so it travels with a backup.
@@ -412,7 +416,8 @@ destination servers on a canvas, plus a table of the last 200 samples with the b
 It is frontend-only: `useTrafficMap.ts` reads the existing `traffic` WebSocket event and
 `topology.ts` (pure, tested by `src/test/traffic-topology.test.ts`) builds the graph. Xray
 reports no inbound-to-outbound pairs, so every line goes through the server card. A client
-marked `~` was active on several inbounds in one poll: its size is the total.
+marked `~` was active on several inbounds in one poll: its size is the total. The Clear button
+(`clearLog`) only empties the in-memory table; it resets no counter or quota.
 
 ---
 
@@ -516,7 +521,8 @@ Releases are uploaded to the GitHub release tag `panel`:
    stale entry; `make verify` and `docs-ci.yml` fail on stale copies.
 4. **i18n:** a new English key goes into **all 14** files in `internal/web/translation/` and
    must be referenced from `frontend/src` or Go in the same commit
-   (`frontend/src/test/i18n-dead-keys.test.ts`). Interpolation uses `{var}`, not `{{var}}`.
+   (`frontend/src/test/i18n-dead-keys.test.ts`). Interpolation uses `{var}`, not `{{var}}`
+   (the same test rejects a lowercase `{{var}}`: it renders as a stray `}`).
 5. **DB/model change ⇒ migration** in `internal/database/db.go`.
 6. **Every state-changing inbound/client op goes through `runtime.Runtime`** — never straight
    to `internal/xray/api.go`, never from a controller or cron job. A direct call passes all
@@ -597,6 +603,7 @@ Definition of done: `make verify` passes and the diff is focused (refactors sepa
 
 ## 11. Frontend conventions
 
+- **Ant Design reset stays layered.** Never import `antd/dist/reset.css` from TS; use `styles/antd-reset.css` or `shadcn.css`. Vendor CSS is one chunk for all pages, so an unlayered copy overrides button colours everywhere.
 - **Two UI layers, one palette.** Sidebar, login, dashboard, clients, traffic map, shop, migration
   and OpenVPN/L2TP use shadcn components from `src/components/shadcn`. Every other page, and the
   large edit forms, stay on Ant Design 6. New screens use shadcn. Function components + hooks.
@@ -605,6 +612,9 @@ Definition of done: `make verify` passes and the diff is focused (refactors sepa
   (`tw:ms-2`, `tw:text-start`), never left/right ones.
 - Colours live once, in `styles/infinix.css` (light, dark, ultra-dark). `--ix-*` variables and the
   Ant Design tokens in `hooks/useTheme.tsx` map to them: change a colour there, not per page.
+- One font: `--ix-font` in `styles/infinix.css` is Vazirmatn Bold for every language and weight; the
+  system stack behind it only draws scripts the file lacks (Cyrillic, CJK). Code stays monospace.
+  Canvas text cannot read the variable, so `components/viz/Sparkline.tsx` names the font itself.
 - Ant Design injects an unlayered `a { color }`, so a link styled with Tailwind needs `!` on its
   colour.
 - `subpage.html` (the end users' page) must not import `src/components/shadcn` or `radix-ui`: it is

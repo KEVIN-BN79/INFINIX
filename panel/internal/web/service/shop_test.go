@@ -107,3 +107,52 @@ func TestShopRefusesUnpayableOrders(t *testing.T) {
 		t.Fatalf("order past the pending cap = %v", err)
 	}
 }
+
+// Clearing the history must keep orders that still wait for money to be checked or a client
+// to be created, the bought clients, and the id sequence the client emails are built from.
+func TestShopClearOrdersKeepsUnfinishedOrders(t *testing.T) {
+	shop, _ := seedShop(t)
+	plan, err := shop.SavePlan(&model.ShopPlan{Name: "ovpn", Kind: "openvpn", Days: 10, Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	order := func(tgID int64) int {
+		t.Helper()
+		o, err := shop.CreateOrder(tgID, "", plan.Id, "card", "tx", "text")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return o.Id
+	}
+	pending, inFlight, rejected, bought := order(1), order(2), order(3), order(4)
+	if _, err := shop.claim(inFlight, "approved"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := shop.Reject(rejected); err != nil {
+		t.Fatal(err)
+	}
+	approved, err := shop.Approve(bought)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := shop.ClearOrders(); err != nil {
+		t.Fatal(err)
+	}
+	left, err := shop.ListOrders(10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []int
+	for _, o := range left {
+		ids = append(ids, o.Id)
+	}
+	if !slices.Equal(ids, []int{inFlight, pending}) {
+		t.Fatalf("orders left = %v, want [%d %d]", ids, inFlight, pending)
+	}
+	if _, err := (&ClientService{}).GetRecordByEmail(nil, approved.ClientEmail); err != nil {
+		t.Fatalf("bought client was removed: %v", err)
+	}
+	if next := order(4); next <= bought {
+		t.Fatalf("order id %d was reused after the clear", next)
+	}
+}

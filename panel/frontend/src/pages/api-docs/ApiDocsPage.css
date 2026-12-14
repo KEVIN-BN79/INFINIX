@@ -67,7 +67,7 @@
 }
 
 .api-docs-page .swagger-ui {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--ix-font);
 }
 
 /* ──────────────────────────────────────────────────────────────────

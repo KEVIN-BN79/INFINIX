@@ -1389,7 +1389,7 @@
       "inboundTagsHint": "Selection is matched by the inbound tag. An empty selection imports none.",
       "inboundTagsPlaceholder": "Load and select inbounds",
       "loadInbounds": "Load inbounds from node",
-      "inboundsLoaded": "Loaded {{count}} inbounds",
+      "inboundsLoaded": "Loaded {count} inbounds",
       "inboundsLoadFailed": "Failed to load inbounds",
       "enable": "Enabled",
       "status": "Status",
@@ -2823,8 +2823,11 @@
       "saleOff": "Sales closed",
       "approve": "Approve",
       "reject": "Reject",
-      "approveConfirm": "Approve order #{{id}}?",
-      "rejectConfirm": "Reject order #{{id}}?"
+      "approveConfirm": "Approve order #{id}?",
+      "rejectConfirm": "Reject order #{id}?",
+      "clearOrders": "Clear history",
+      "clearOrdersConfirm": "Clear the order history?",
+      "clearOrdersHint": "Approved and rejected orders are deleted for good. Waiting orders, clients and their configs stay. A past buyer whose client was already deleted will no longer get shop notices."
     },
     "help": {
       "title": "Panel guide",
@@ -2869,7 +2872,7 @@
         },
         "shop": {
           "title": "Shop",
-          "body": "Sell plans through the Telegram bot. Enter your card number and/or USDT (Tether) address, then add plans: protocol (V2Ray, OpenVPN, L2TP or all), traffic, days, IP limit and price. Customers choose a plan in the bot with /buy, pay and send the receipt; an admin approves it in the bot and the account is created and sent to the customer automatically. All orders are listed here."
+          "body": "Sell plans through the Telegram bot. Enter your card number and/or USDT (Tether) address, then add plans: protocol (V2Ray, OpenVPN, L2TP or all), traffic, days, IP limit and price. Customers choose a plan in the bot with /buy, pay and send the receipt; an admin approves it in the bot and the account is created and sent to the customer automatically. All orders are listed here. \"Clear history\" deletes the approved and rejected orders; waiting orders and the clients stay. Only the main admin can do this."
         },
         "outbounds": {
           "title": "Outbounds",
@@ -2914,6 +2917,22 @@
         "migration": {
           "title": "Moving to a new server",
           "body": "To move the whole panel and its bots to a new server, use the Migration page in order:\n1) \"Announce server change\": sales close and every customer is told in the Telegram, Discord and WeChat bots. You can add your own note.\n2) \"Download full backup\": the database file. It holds everything: clients, inbounds, plans and orders, sales admins, bot settings, users and logins for OpenVPN and L2TP, and the OpenVPN server CA.\n3) Install the panel on the new server and import that file on its Migration page. The bots reconnect from the same database, no setup again, and OpenVPN profiles customers already have stay valid.\n4) Once the new server works, press \"Reopen sales\". Current customers get their subscription link and remaining days, and past buyers are told.\nTip: point the domain at the new IP before sending the notice so links are built right. \"Filter check\" tests from a country you pick whether the server is reachable and warns you in the panel and bots.\nAuto freeze: when the filter check finds the server blocked from the chosen country, every client's time and traffic are frozen (nobody is disabled for expiry or quota). On \"Reopen sales\" (or when the block lifts) the days and the traffic used meanwhile are given back."
+        },
+        "appearance": {
+          "title": "Look and navigation",
+          "body": "Use the theme button in the sidebar to switch between Light, Dark, Ultra Dark and System. Press Ctrl+K (⌘K on a Mac) to search and jump to any page. Pin the sidebar to keep it open. On the Clients page you can choose which columns are shown. The panel is set in Vazirmatn Bold in every language and works on phones too."
+        },
+        "trafficMap": {
+          "title": "Traffic Map",
+          "body": "A live picture of the traffic passing through this server: inbounds on one side, this server in the middle and the destination servers on the other, with the current speed in both directions. The table below lists the latest traffic with its tunnel, busiest clients, size and speed. Filter it by direction, search it, or pause it to read calmly. A \"~\" next to a client means it was on several inbounds at once, so the size is its total. If the destination servers show no traffic, turn on both outbound statistics in the Xray settings; saving restarts Xray. The \"Clear\" button empties this table and starts the list again; client usage and quotas do not change."
+        },
+        "shopTeam": {
+          "title": "Sales team and support",
+          "body": "On the Shop page you can add sales admins: accounts that open only the shop and never see or change the payment details. With two-factor login on, each one uses their own code. Orders can be approved or rejected in the panel, in Telegram or in Discord, and sales can be opened or closed from the same places; enter the Telegram and Discord IDs of the sales admins in the bot settings.\nSupport chat: customers tap \"Support\" in the Telegram bot and write. Admins answer, close or delete the chat in Telegram, or in Discord with !tickets, !reply, !close and !delete."
+        },
+        "decoy": {
+          "title": "Decoy website",
+          "body": "Hides the panel behind an ordinary-looking website on your domain. Run \"infinix decoy\" on the server, enter a domain that points to it and choose an HTTPS port. Visitors see only the website; the panel opens at the same address followed by your secret path, so set a web base path first. You can also close the panel's own port so that it is reachable only through the website. Run the same command again to rebuild or remove it."
         }
       }
     },
@@ -2932,8 +2951,8 @@
       "loginShared": "The same login is used for OpenVPN and L2TP.",
       "usernameRule": "3-32 letters, digits, dots, dashes or underscores",
       "passwordRule": "6-64 characters without spaces, quotes, backslash or #",
-      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {{kind}} access, or delete the client everywhere?",
-      "removeHere": "Only from {{kind}}",
+      "deleteShared": "This client also has v2ray inbounds or the other tunnel. Remove only its {kind} access, or delete the client everywhere?",
+      "removeHere": "Only from {kind}",
       "deleteEverywhere": "Delete everywhere"
     },
     "l2tp": {

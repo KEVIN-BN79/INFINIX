@@ -308,8 +308,10 @@ var iptables = func(args ...string) error { return run("iptables", args...) }
 // does; a rule a crashed panel left behind is deleted first so none pile up.
 func (m *Manager) openListenPort(d Desired) error {
 	m.closeListenPort()
-	rule := []string{"INPUT", "-p", serverProto(d.Proto), "--dport", strconv.Itoa(d.Port),
-		"-m", "comment", "--comment", "infinix-openvpn", "-j", "ACCEPT"}
+	rule := []string{
+		"INPUT", "-p", serverProto(d.Proto), "--dport", strconv.Itoa(d.Port),
+		"-m", "comment", "--comment", "infinix-openvpn", "-j", "ACCEPT",
+	}
 	_ = iptables(append([]string{"-D"}, rule...)...)
 	if err := iptables(append([]string{"-I", rule[0], "1"}, rule[1:]...)...); err != nil {
 		return err

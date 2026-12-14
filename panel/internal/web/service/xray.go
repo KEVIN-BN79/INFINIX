@@ -300,6 +300,11 @@ func (s *XrayService) GetXrayConfig() (*xray.Config, error) {
 					entry["flow"] = flow
 				}
 			case model.Shadowsocks:
+				// The core does not start at all over one key of the wrong size.
+				if method, _ := settings["method"].(string); xray.Shadowsocks2022KeyBytes(method) > 0 && !xray.ValidShadowsocks2022Key(method, c.Password) {
+					logger.Warningf("inbound %s: client %s left out, its password is not a valid %s key", inbound.Tag, c.Email, method)
+					continue
+				}
 				if c.Password != "" {
 					entry["password"] = c.Password
 				}

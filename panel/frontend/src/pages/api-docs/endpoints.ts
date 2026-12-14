@@ -3284,36 +3284,48 @@ export const sections: readonly Section[] = [
       {
         method: 'GET',
         path: '/panel/api/clients/tunnel',
-        summary: 'One page of the clients allowed on an OpenVPN or L2TP server: ?kind=openvpn|l2tp&page=1&pageSize=20&search=. Returns {items, total}.',
+        summary:
+          'One page of the clients allowed on an OpenVPN or L2TP server: ?kind=openvpn|l2tp&page=1&pageSize=20&search=. Returns {items, total}.',
       },
       {
         method: 'POST',
         path: '/panel/api/shop/orders/:id/decide',
-        summary: 'Approve or reject a pending order (sales admins may call it); approving creates the client and delivers it to the buyer. Body {"approve": true}.',
+        summary:
+          'Approve or reject a pending order (sales admins may call it); approving creates the client and delivers it to the buyer. Body {"approve": true}.',
         params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Order id.' }],
         body: '{\n  "approve": true\n}',
       },
       {
         method: 'POST',
+        path: '/panel/api/shop/orders/clear',
+        summary:
+          'Delete the history of approved and rejected orders. Pending orders and the bought clients stay. Sales admins may not call it.',
+      },
+      {
+        method: 'POST',
         path: '/panel/api/shop/enabled',
-        summary: 'Open or close sales without touching payment details; sales admins may call it. Body {"enabled": true}.',
+        summary:
+          'Open or close sales without touching payment details; sales admins may call it. Body {"enabled": true}.',
         body: '{\n  "enabled": false\n}',
       },
       {
         method: 'GET',
         path: '/panel/api/migration/status',
-        summary: 'Progress of the running (or last) customer broadcast: running, kind, total, sent.',
+        summary:
+          'Progress of the running (or last) customer broadcast: running, kind, total, sent.',
       },
       {
         method: 'POST',
         path: '/panel/api/migration/announce',
-        summary: 'Close sales and tell every Telegram customer the servers are being changed. Body {"note"} is optional extra text.',
+        summary:
+          'Close sales and tell every Telegram customer the servers are being changed. Body {"note"} is optional extra text.',
         body: '{\n  "note": ""\n}',
       },
       {
         method: 'POST',
         path: '/panel/api/migration/restore',
-        summary: 'Open sales, resend active configs with their remaining days and tell past buyers service is back. Run on the new server after importing the database.',
+        summary:
+          'Open sales, resend active configs with their remaining days and tell past buyers service is back. Run on the new server after importing the database.',
       },
       {
         method: 'GET',
@@ -3328,24 +3340,28 @@ export const sections: readonly Section[] = [
       {
         method: 'POST',
         path: '/panel/api/migration/filter/config',
-        summary: 'Set the country and whether to auto-check every 30 minutes. Body {"country","auto"}.',
+        summary:
+          'Set the country and whether to auto-check every 30 minutes. Body {"country","auto"}.',
         body: '{\n  "country": "ir",\n  "auto": true\n}',
       },
       {
         method: 'POST',
         path: '/panel/api/migration/filter/check',
-        summary: 'Probe this server from a country now (about 30 s). Sends the server IP and ports to check-host.net. Body {"country"}.',
+        summary:
+          'Probe this server from a country now (about 30 s). Sends the server IP and ports to check-host.net. Body {"country"}.',
         body: '{\n  "country": "ir"\n}',
       },
       {
         method: 'GET',
         path: '/panel/api/shop/me',
-        summary: 'Who is signed in: role is "admin" or "sales". A sales admin sees only plans and orders.',
+        summary:
+          'Who is signed in: role is "admin" or "sales". A sales admin sees only plans and orders.',
       },
       {
         method: 'GET',
         path: '/panel/api/salesAdmins',
-        summary: 'List sales admins (main admin only): id, username and whether they have a 2FA secret.',
+        summary:
+          'List sales admins (main admin only): id, username and whether they have a 2FA secret.',
       },
       {
         method: 'POST',
@@ -3370,7 +3386,8 @@ export const sections: readonly Section[] = [
       {
         method: 'POST',
         path: '/panel/api/salesAdmins/:id/reset2fa',
-        summary: 'Issue a new 2FA secret (returned once); the old authenticator stops working and the admin is signed out.',
+        summary:
+          'Issue a new 2FA secret (returned once); the old authenticator stops working and the admin is signed out.',
         params: [{ name: 'id', in: 'path', type: 'integer', desc: 'Sales admin id.' }],
       },
       {

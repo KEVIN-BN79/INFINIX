@@ -204,6 +204,11 @@ export default function ShopPage() {
     if (msg?.success) setConfig((c) => ({ ...c, enabled }));
   }
 
+  async function clearOrders() {
+    const msg = await HttpUtil.post('/panel/api/shop/orders/clear');
+    if (msg?.success) await load();
+  }
+
   async function deletePlan(id: number) {
     const msg = await HttpUtil.post(`/panel/api/shop/plans/${id}/del`);
     if (msg?.success) void load();
@@ -271,10 +276,31 @@ export default function ShopPage() {
                 <CardHeader
                   title={t('pages.shop.orders')}
                   action={
-                    <Button variant="outline" onClick={load}>
-                      <RefreshCw aria-hidden />
-                      {t('pages.openvpn.refresh')}
-                    </Button>
+                    <>
+                      {role !== 'sales' && (
+                        <Confirm
+                          title={t('pages.shop.clearOrdersConfirm')}
+                          description={t('pages.shop.clearOrdersHint')}
+                          confirmText={t('delete')}
+                          onConfirm={clearOrders}
+                        >
+                          {(ask) => (
+                            <Button
+                              variant="outline-destructive"
+                              disabled={orders.every((o) => o.status === 'pending')}
+                              onClick={ask}
+                            >
+                              <Trash2 aria-hidden />
+                              {t('pages.shop.clearOrders')}
+                            </Button>
+                          )}
+                        </Confirm>
+                      )}
+                      <Button variant="outline" onClick={load}>
+                        <RefreshCw aria-hidden />
+                        {t('pages.openvpn.refresh')}
+                      </Button>
+                    </>
                   }
                 />
                 <DataTable<ShopOrder>
