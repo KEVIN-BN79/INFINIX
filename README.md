@@ -8,7 +8,7 @@
 ### Server management panel + Windows & Android client
 
 ![Panel](https://img.shields.io/badge/Panel-3.17.1-6C5CE7?style=for-the-badge)
-![Client](https://img.shields.io/badge/Client-Windows_1.2.2_%7C_Android_1.0.0-00B894?style=for-the-badge)
+![Client](https://img.shields.io/badge/Client-Windows_1.2.2_%7C_Android_1.0.1-00B894?style=for-the-badge)
 ![Go](https://img.shields.io/badge/Go-00ADD8?style=for-the-badge&logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React-20232A?style=for-the-badge&logo=react&logoColor=61DAFB)
 ![Electron](https://img.shields.io/badge/Electron-2B2E3A?style=for-the-badge&logo=electron&logoColor=9FEAF9)
@@ -113,6 +113,12 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
 
 > 💡 کلاینت سرور ندارد: از سرورهای خودتان (مثلاً ساخته‌شده با پنل اینفینیکس) یا سابسکریپشن ارائه‌دهنده‌تان استفاده کنید.
 
+#### تازه در اندروید 1.0.1
+
+- هنگام قطعی اینترنت یا تونل، اعلان نمایش داده می‌شود و برنامه برای اتصال مجدد به همان کانفیگ تلاش می‌کند.
+- ترافیک برنامه‌های تحت پوشش تونل هنگام اتصال مجدد مسدود می‌ماند. مسیریابی WebRTC/STUN و کنترل IPv6 هم بهبود یافته‌اند.
+- برای حفظ کانفیگ‌ها، APK متناسب با گوشی را روی نسخه امضاشده ۱.۰.۰ نصب کنید و برنامه را حذف نکنید.
+
 #### 🆕 تازه در 1.2.2 (فقط ویندوز): رفتار درست هنگام قطعی
 
 - ⚡ جدا شدن کابل LAN یا Wi‑Fi فوری نشان داده می‌شود؛ مودم بی‌اینترنت یا سرور خاموش در چند ثانیه
@@ -167,16 +173,16 @@ bash <(curl -Ls https://github.com/KEVIN-BN79/INFINIX/releases/download/panel/in
   <img src="screenshots/client/dark-live-apps.png" width="49%" alt="برنامه‌هایی که از کلاینت استفاده می‌کنند">
 </p>
 
-#### ⬇️ دانلود (ویندوز 1.2.2 · اندروید 1.0.0)
+#### ⬇️ دانلود (ویندوز 1.2.2 · اندروید 1.0.1)
 
 | 💻 سیستم | 📦 فایل |
 |---|---|
 | 🪟 ویندوز ۱۰ و ۱۱ (۶۴ و ۳۲ بیتی) | [InfinixClient-Setup-1.2.2.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.2/InfinixClient-Setup-1.2.2.exe) |
-| 🤖 اندروید ۱۱ به بالا — بیشتر گوشی‌ها | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
-| 🤖 اندروید — گوشی‌های قدیمی ۳۲ بیتی | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
-| 🤖 اندروید — شبیه‌ساز و کروم‌بوک | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
+| 🤖 اندروید ۱۱ به بالا — بیشتر گوشی‌ها | [InfinixClient-1.0.1-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/InfinixClient-1.0.1-arm64-v8a.apk) |
+| 🤖 اندروید — گوشی‌های قدیمی ۳۲ بیتی | [InfinixClient-1.0.1-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/InfinixClient-1.0.1-armeabi-v7a.apk) |
+| 🤖 اندروید — شبیه‌ساز و کروم‌بوک | [InfinixClient-1.0.1-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/InfinixClient-1.0.1-x86_64.apk) |
 
-🔏 هش فایل‌ها: [ویندوز](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.2/SHA256SUMS.txt) · [اندروید](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 همه فایل‌ها: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
+🔏 هش فایل‌ها: [ویندوز](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.2/SHA256SUMS.txt) · [اندروید](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/SHA256SUMS.txt) · 📂 همه فایل‌ها: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
 
 - 🪟 **ویندوز:** فایل نصب را اجرا کنید. هنوز امضای دیجیتال ندارد؛ اگر پیام «Windows protected your PC» آمد، *More info* و بعد *Run anyway* را بزنید.
 - 🤖 **اندروید:** فایل APK را باز کنید و اجازه «نصب برنامه‌های ناشناس» را به مرورگر یا فایل‌منیجر بدهید. بار اول اتصال، درخواست اتصال اندروید را تأیید کنید.
@@ -278,6 +284,12 @@ At the end the installer prints the panel address and login (also saved in `/etc
 
 > 💡 The client does not include servers: use your own servers (for example from INFINIX Panel) or a subscription from your provider.
 
+#### New in Android 1.0.1
+
+- Shows an outage notification and retries the selected configuration when the network or tunnel drops.
+- Blocks traffic for apps covered by the tunnel during recovery and improves WebRTC/STUN routing and IPv6 handling.
+- Install the matching APK over the signed 1.0.0 build to keep your saved configurations.
+
 #### 🆕 New in 1.2.2 (Windows only): Outages handled properly
 
 - ⚡ A pulled LAN cable or lost Wi‑Fi shows at once; a modem without internet or a dead server within seconds
@@ -332,16 +344,16 @@ The **Tracer** page shows live where every app connects, which way the traffic g
   <img src="screenshots/client/light-trace.png" width="49%" alt="Network tracer, light theme">
 </p>
 
-#### ⬇️ Download (Windows 1.2.2 · Android 1.0.0)
+#### ⬇️ Download (Windows 1.2.2 · Android 1.0.1)
 
 | 💻 Platform | 📦 File |
 |---|---|
 | 🪟 Windows 10 / 11 (64 and 32-bit) | [InfinixClient-Setup-1.2.2.exe](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.2/InfinixClient-Setup-1.2.2.exe) |
-| 🤖 Android 11+ — most phones | [InfinixClient-1.0.0-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-arm64-v8a.apk) |
-| 🤖 Android 11+ — older 32-bit phones | [InfinixClient-1.0.0-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-armeabi-v7a.apk) |
-| 🤖 Android 11+ — emulators, Chromebooks | [InfinixClient-1.0.0-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/InfinixClient-1.0.0-x86_64.apk) |
+| 🤖 Android 11+ — most phones | [InfinixClient-1.0.1-arm64-v8a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/InfinixClient-1.0.1-arm64-v8a.apk) |
+| 🤖 Android 11+ — older 32-bit phones | [InfinixClient-1.0.1-armeabi-v7a.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/InfinixClient-1.0.1-armeabi-v7a.apk) |
+| 🤖 Android 11+ — emulators, Chromebooks | [InfinixClient-1.0.1-x86_64.apk](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/InfinixClient-1.0.1-x86_64.apk) |
 
-🔏 Checksums: [Windows](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.2/SHA256SUMS.txt) · [Android](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.0/SHA256SUMS.txt) · 📂 All files: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
+🔏 Checksums: [Windows](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.2.2/SHA256SUMS.txt) · [Android](https://github.com/KEVIN-BN79/INFINIX/releases/download/v1.0.1/SHA256SUMS.txt) · 📂 All files: [Releases](https://github.com/KEVIN-BN79/INFINIX/releases)
 
 - 🪟 **Windows:** run the installer. It is not code-signed yet: on "Windows protected your PC" choose *More info → Run anyway*.
 - 🤖 **Android:** open the APK and allow "install unknown apps" for your browser or file manager. Accept the connection request the first time you connect.
